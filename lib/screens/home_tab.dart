@@ -273,7 +273,8 @@ class _HomeTabState extends ConsumerState<HomeTab>
       _lastSearchQuery = null;
       _activeSearchInput = null;
     });
-    if (text.length >= _minSubmitSearchChars && !looksLikeUrlOrSpotifyUri(text)) {
+    if (text.length >= _minSubmitSearchChars &&
+        !looksLikeUrlOrSpotifyUri(text)) {
       _performSearch(text);
     }
   }
@@ -1044,10 +1045,13 @@ class _HomeTabState extends ConsumerState<HomeTab>
       extensions,
     );
     final searchToolbar = _offersLibraryScope;
-    final builtIn = ref.watch(settingsProvider.select((s) => s.usesBuiltInPlayer));
+    final builtIn = ref.watch(
+      settingsProvider.select((s) => s.usesBuiltInPlayer),
+    );
     final canStream = builtIn && !looksLikeUrlOrSpotifyUri(searchText);
     final streamSearch = canStream && _streamSearch;
-    final showStreamsShelf = _showsHome &&
+    final showStreamsShelf =
+        _showsHome &&
         builtIn &&
         !ref.watch(homeOfflineProvider.select((s) => s.value ?? false));
     // Search opens on the feed when one shows or may still arrive. The
@@ -1225,54 +1229,56 @@ class _HomeTabState extends ConsumerState<HomeTab>
                 if (!hasSearchInput || _activeSearchInput == searchText)
                   FroggyStreams(query: searchText),
               ] else ...[
-              _buildHomeIntroSliver(
-                sectionMotion: sectionMotion,
-                colorScheme: colorScheme,
-                screenHeight: screenHeight,
-                showEmptyHomeState: showEmptyHomeState,
-              ),
-              if (hasActiveSearchSurface &&
-                  !showRecentAccess &&
-                  !showLibraryResults)
-                _buildSearchFilterSliver(
+                _buildHomeIntroSliver(
+                  sectionMotion: sectionMotion,
                   colorScheme: colorScheme,
-                  defaultSearchTab: defaultSearchTab,
+                  screenHeight: screenHeight,
+                  showEmptyHomeState: showEmptyHomeState,
                 ),
-              if (showFeedError)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      16 + homeContentInset(context),
-                      8,
-                      16 + homeContentInset(context),
-                      8,
-                    ),
-                    child: ErrorCard(
-                      error: context.l10n.searchFeedLoadFailed,
-                      colorScheme: colorScheme,
-                      onRetry: () =>
-                          ref.read(exploreProvider.notifier).refresh(),
+                if (hasActiveSearchSurface &&
+                    !showRecentAccess &&
+                    !showLibraryResults)
+                  _buildSearchFilterSliver(
+                    colorScheme: colorScheme,
+                    defaultSearchTab: defaultSearchTab,
+                  ),
+                if (showFeedError)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        16 + homeContentInset(context),
+                        8,
+                        16 + homeContentInset(context),
+                        8,
+                      ),
+                      child: ErrorCard(
+                        error: context.l10n.searchFeedLoadFailed,
+                        colorScheme: colorScheme,
+                        onRetry: () =>
+                            ref.read(exploreProvider.notifier).refresh(),
+                      ),
                     ),
                   ),
-                ),
-              if (showRecentAccess && !showLibraryResults && !showLibraryPrompt)
-                _buildRecentAccessSliver(colorScheme: colorScheme),
-              if (showLibraryResults) _buildLibrarySearchSliver(),
-              if (showLibraryPrompt) _buildLibraryPromptSliver(),
-              if (searchToolbar &&
-                  !hasSearchInput &&
-                  !_searchingLibrary &&
-                  !homeFeedDisabled)
-                _buildBrowseSliver(),
-              _buildHomeSectionsSliver(sectionMotion),
-              if (showExplore) _buildExploreSliver(colorScheme: colorScheme),
-              if (showExploreLoading) _buildExploreLoadingSliver(),
-              if (showsResultState && !showLibraryResults)
-                _buildSearchResultsSliver(
-                  colorScheme: colorScheme,
-                  hasActiveSearchSurface: hasActiveSearchSurface,
-                  showEmptySearchResult: showEmptySearchResult,
-                ),
+                if (showRecentAccess &&
+                    !showLibraryResults &&
+                    !showLibraryPrompt)
+                  _buildRecentAccessSliver(colorScheme: colorScheme),
+                if (showLibraryResults) _buildLibrarySearchSliver(),
+                if (showLibraryPrompt) _buildLibraryPromptSliver(),
+                if (searchToolbar &&
+                    !hasSearchInput &&
+                    !_searchingLibrary &&
+                    !homeFeedDisabled)
+                  _buildBrowseSliver(),
+                _buildHomeSectionsSliver(sectionMotion),
+                if (showExplore) _buildExploreSliver(colorScheme: colorScheme),
+                if (showExploreLoading) _buildExploreLoadingSliver(),
+                if (showsResultState && !showLibraryResults)
+                  _buildSearchResultsSliver(
+                    colorScheme: colorScheme,
+                    hasActiveSearchSurface: hasActiveSearchSurface,
+                    showEmptySearchResult: showEmptySearchResult,
+                  ),
               ],
               const NavBarSliverSpacer(),
             ],

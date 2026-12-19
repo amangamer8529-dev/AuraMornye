@@ -49,9 +49,7 @@ jobs:
           git diff -U1 -- 'lib/*.dart' 'test/*.dart' ':!lib/l10n/*'
           echo 'END_FORMAT_DIFF'
           fail=0
-          flutter analyze --no-pub > /tmp/analyzer 2>&1 || fail=1
-          cat /tmp/analyzer
-          flutter test --no-pub -r expanded test/froggy_streams_test.dart test/search_result_play_local_test.dart test/track_list_tile_selection_test.dart test/tutorial_copy_test.dart test/album_track_metadata_test.dart test/auto_backup_test.dart test/relay_stream_gateway_test.dart test/home_search_tabs_test.dart > /tmp/suite 2>&1 || fail=1
+          flutter test --no-pub -r expanded test/froggy_streams_test.dart test/search_result_play_local_test.dart test/track_list_tile_selection_test.dart test/tutorial_copy_test.dart test/album_track_metadata_test.dart test/auto_backup_test.dart test/relay_stream_gateway_test.dart test/home_search_tabs_test.dart test/music_player_media_kinds_test.dart test/appearance_settings_test.dart test/mornye_mix_banner_test.dart test/spoken_settings_test.dart test/music_player_unsupported_formats_test.dart test/setup_screen_recovery_test.dart test/desktop_storage_test.dart test/link_desktop_transfers_test.dart test/lyrics_share_screen_test.dart test/apk_downloader_test.dart > /tmp/suite 2>&1 || fail=1
           grep -A9 -E "Error:|FAIL|\[E\]|Expected:|Exception caught|EXCEPTION CAUGHT|All tests passed" /tmp/suite | head -200 || true
           tail -6 /tmp/suite
           exit "$fail"

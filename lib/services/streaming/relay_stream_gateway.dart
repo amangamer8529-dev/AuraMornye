@@ -118,7 +118,12 @@ class RelayStreamGateway implements StreamGateway {
         }
         return (await _relay.openLive(media.id, stream)).toString();
       case MediaKind.song:
-        if (url.scheme == 'https') return media.source;
+        if (url.scheme == 'https' ||
+            url.host == '127.0.0.1' ||
+            url.host == '::1' ||
+            url.host == 'localhost') {
+          return media.source;
+        }
         return (await _relay.openFile(media.id, url)).toString();
       case MediaKind.episode:
         final target = await _redirectTarget(url);

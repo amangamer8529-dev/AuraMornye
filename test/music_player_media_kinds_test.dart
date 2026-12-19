@@ -260,6 +260,25 @@ void main() {
   void kindTest(String description, Future<void> Function() body) =>
       test(description, () => time.run(body));
 
+  kindTest('HTTPS songs stream without a file and retain queue controls', () async {
+    const online = PlayableMedia(
+      id: 'audius:test',
+      source: 'https://api.audius.co/v1/tracks/test/stream',
+      title: 'Streaming song',
+      artist: 'Test artist',
+      duration: Duration(minutes: 3),
+    );
+    await handler.setQueueAndPlay([online, _song]);
+    await until(() => source() == _Gateway.urlOf(online.id));
+    expect(gateway.opened, [online.id]);
+    expect(handler.mediaItem.value!.title, online.title);
+    expect(handler.mediaItem.value!.isLive, isFalse);
+    expect(handler.queue.value, hasLength(2));
+    await handler.skipToNext();
+    await until(() => source() == _song.source);
+    expect(gateway.closed, contains(online.id));
+  });
+
   group('a station', () {
     kindTest('opens through the gateway, which closes it after', () async {
       await handler.setQueueAndPlay([_station, _song]);

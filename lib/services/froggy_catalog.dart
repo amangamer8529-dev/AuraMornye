@@ -88,7 +88,8 @@ class FroggyCatalog {
       source: 'audius',
       duration: duration.round(),
       genre: row['genre']?.toString(),
-      coverUrl: cover != null &&
+      coverUrl:
+          cover != null &&
               cover.scheme == 'https' &&
               cover.host.isNotEmpty &&
               cover.userInfo.isEmpty

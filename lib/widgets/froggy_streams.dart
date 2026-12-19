@@ -59,10 +59,12 @@ class FroggyStreams extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
             child: Text(
-              query.isEmpty ? context.l10n.streamTrending : context.l10n.streamSongs,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              query.isEmpty
+                  ? context.l10n.streamTrending
+                  : context.l10n.streamSongs,
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
           ),
         ),
@@ -129,10 +131,7 @@ class _StreamTile extends ConsumerWidget {
         ], initialIndex: index);
       } catch (_) {
         if (!context.mounted) return;
-        showAppSnackBar(
-          context,
-          content: Text(context.l10n.streamCannotPlay),
-        );
+        showAppSnackBar(context, content: Text(context.l10n.streamCannotPlay));
       }
     }
 
@@ -153,7 +152,9 @@ class _StreamTile extends ConsumerWidget {
             dimension: 18,
             child: CircularProgressIndicator(strokeWidth: 2),
           )
-        : Icon(playback.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded);
+        : Icon(
+            playback.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+          );
     final title = Text(
       song.name,
       style: theme.textTheme.titleSmall?.copyWith(
@@ -165,7 +166,9 @@ class _StreamTile extends ConsumerWidget {
     );
     final artist = Text(
       song.artistName,
-      style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: colors.onSurfaceVariant,
+      ),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );

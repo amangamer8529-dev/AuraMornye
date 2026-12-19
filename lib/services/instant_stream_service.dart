@@ -35,7 +35,6 @@ class InstantStreamService {
       return false;
     }
     final source = track.source;
-    var current = track;
     var stream = playableUrl(track.streamUrl);
     try {
       if (stream == null && source != null && source.isNotEmpty) {
@@ -57,29 +56,6 @@ class InstantStreamService {
     }
     if (!context.mounted) return false;
 
-    if (stream == null &&
-        !track.hasPreview &&
-        source != null &&
-        source.isNotEmpty) {
-      try {
-        final results = await PlatformBridge.searchTracksWithMetadataProvider(
-          source,
-          '${track.name} ${track.artistName}',
-          limit: 10,
-        ).timeout(_timeout);
-        for (final result in results) {
-          final candidate = Track.fromBackendMap(result, source: source);
-          if (candidate.id != track.id) continue;
-          current = candidate;
-          stream = playableUrl(candidate.streamUrl);
-          break;
-        }
-      } catch (_) {
-        _log.d('The selected provider could not refresh this track');
-      }
-    }
-    if (!context.mounted) return false;
-
     if (stream == null) return false;
     try {
       final player = ref.read(musicPlayerControllerProvider);
@@ -87,7 +63,7 @@ class InstantStreamService {
         return false;
       }
       if (!context.mounted) return false;
-      await player.playSingle(playableFromTrack(current, stream));
+      await player.playSingle(playableFromTrack(track, stream));
       return true;
     } catch (_) {
       _log.w('Playback could not start from the selected source');

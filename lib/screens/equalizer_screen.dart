@@ -154,7 +154,7 @@ class _EqualizerScreenState extends ConsumerState<EqualizerScreen> {
             ),
           ],
           fileNameOverrides: [
-            filters ? 'mornye-filters.txt' : 'mornye-equalizer.json',
+            filters ? 'Froggy-filters.txt' : 'Froggy-equalizer.json',
           ],
           sharePositionOrigin: box == null
               ? null
