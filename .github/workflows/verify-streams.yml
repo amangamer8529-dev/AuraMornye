@@ -1,0 +1,43 @@
+name: Verify Froggy streaming
+on:
+  push:
+    branches: [froggy/verify-streaming]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check branding and streaming provider
+        run: |
+          python3 - <<'PY'
+          import re, pathlib, json, urllib.request as u
+          for root,ext in [('lib','dart'),('android/app/src/main','kt'),('test','dart')]:
+              for path in pathlib.Path(root).rglob('*.'+ext):
+                  for i,line in enumerate(path.read_text().splitlines(),1):
+                      line=line.strip()
+                      if line.startswith(('//','import ','export ','part ','*')) or 'Log.' in line: continue
+                      if re.search(r"""['"][^'"]*\b(Mornye|Moryne)\b""",line) or 'mornye-lockup' in line or 'mornye-wordmark' in line:
+                          if root=='test' and line.startswith(('test(', 'testWidgets(', 'group(')): continue
+                          print(f'{path}:{i} {line[:130]}')
+          for route in ['tracks/search?query=piano&limit=8','tracks/trending?limit=8']:
+              url='https://api.audius.co/v1/'+route+'&app_name=Froggy'
+              try:
+                  with u.urlopen(url,timeout=12) as f:
+                      tracks=json.load(f)['data']
+                      print('Response',route,f.status,len(tracks))
+                  for t in tracks[:3]:
+                      print({k:t.get(k) for k in ['is_streamable','is_stream_gated','is_unlisted','is_delete','duration','access','allowed_api_keys']})
+                  for t in tracks:
+                      if not re.fullmatch(r'[A-Za-z0-9_-]+',t['id']) or t.get('is_stream_gated') or t.get('is_streamable') is False or t.get('access',{}).get('stream') is False: continue
+                      req=u.Request('https://api.audius.co/v1/tracks/'+t['id']+'/stream?app_name=Froggy',headers={'Range':'bytes=0-1023'})
+                      with u.urlopen(req,timeout=12) as stream:
+                          print('Stream probe',stream.status,stream.headers.get('Content-Type'),len(stream.read(1024)),stream.headers.get('Content-Range'))
+                      break
+              except Exception as exc:
+                  print('Provider probe failed',str(exc)[:90])
+          PY
