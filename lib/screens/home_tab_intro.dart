@@ -1739,8 +1739,8 @@ class _HomeRecommendationsShelf extends StatelessWidget {
   );
 }
 
-/// A recommended song. A tap downloads it and a long press opens its
-/// actions, as on search results; the button on the cover plays its preview.
+/// A recommended song. Tap to play; long press opens its download and
+/// collection actions, and the cover button plays its preview.
 /// Learning logs that it showed at [rank] and what the listener did with it;
 /// without a rank, nothing.
 class _HomeRecommendationTile extends ConsumerStatefulWidget {
@@ -1816,9 +1816,10 @@ class _HomeRecommendationTileState
         title: track.name,
         subtitle: track.artistName,
         explicit: track.isExplicit,
-        semanticLabel:
-            '${context.l10n.dialogDownload}: '
-            '${track.name}, ${track.artistName}',
+        semanticLabel: context.l10n.a11yOpenTrackByArtist(
+          track.name,
+          track.artistName,
+        ),
         cover: PlayerArtwork(
           artUri: track.coverUrl,
           colorScheme: Theme.of(context).colorScheme,
@@ -1832,9 +1833,14 @@ class _HomeRecommendationTileState
           overArtwork: true,
           onPreview: () => _acted(SuggestionAction.previewed),
         ),
-        onTap: () {
-          _acted(SuggestionAction.downloaded);
-          downloadSingleTrack(context, ref, track);
+        onTap: () async {
+          _acted(SuggestionAction.opened);
+          if (await playLocalIfAvailable(context, ref, track)) return;
+          if (!context.mounted) return;
+          if (await InstantStreamService.streamTrack(context, ref, track)) {
+            return;
+          }
+          if (context.mounted) showOptions();
         },
         onLongPress: () => showOptions(held: true),
       ),

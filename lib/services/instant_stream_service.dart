@@ -102,7 +102,10 @@ class InstantStreamService {
           .play(preview, refresh: () => refresh(current));
       if (!context.mounted) return true;
       if (!ref.read(previewPlayerProvider).isActiveUrl(preview)) return false;
-      showAppSnackBar(context, content: const Text('Playing available preview'));
+      showAppSnackBar(
+        context,
+        content: const Text('Playing available preview'),
+      );
       return true;
     } catch (_) {
       _log.w('Playback could not start from the selected source');
