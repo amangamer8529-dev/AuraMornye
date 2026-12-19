@@ -16,28 +16,47 @@ jobs:
         run: |
           python3 - <<'PY'
           import re, pathlib, json, urllib.request as u
-          for root,ext in [('lib','dart'),('android/app/src/main','kt'),('test','dart')]:
-              for path in pathlib.Path(root).rglob('*.'+ext):
-                  for i,line in enumerate(path.read_text().splitlines(),1):
-                      line=line.strip()
-                      if line.startswith(('//','import ','export ','part ','*')) or 'Log.' in line: continue
-                      if re.search(r"""['"][^'"]*\b(Mornye|Moryne)\b""",line) or 'mornye-lockup' in line or 'mornye-wordmark' in line:
-                          if root=='test' and line.startswith(('test(', 'testWidgets(', 'group(')): continue
-                          print(f'{path}:{i} {line[:130]}')
-          for route in ['tracks/search?query=piano&limit=8','tracks/trending?limit=8']:
-              url='https://api.audius.co/v1/'+route+'&app_name=Froggy'
+          headers={'User-Agent':'Froggy/5.5.8 (https://github.com/amangamer8529-dev/AuraMornye)','Accept':'application/json'}
+          def get(url):
+              with u.urlopen(u.Request(url,headers=headers),timeout=10) as f:
+                  print('response',f.status,f.headers.get('Content-Type'))
+                  return json.load(f)
+          def probe(url):
+              with u.urlopen(u.Request(url,headers={'User-Agent':headers['User-Agent'],'Range':'bytes=0-1023'}),timeout=12) as f:
+                  print('Stream probe',f.status,f.headers.get('Content-Type'),len(f.read(1024)),f.headers.get('Content-Range'))
+          from urllib.parse import quote
+          urls={
+              'Audius':'https://api.audius.co/v1/tracks/search?query=piano&limit=8',
+              'Archive':'https://archive.org/advancedsearch.php?q=collection%3Anetlabels%20AND%20mediatype%3Aaudio%20AND%20licenseurl%3A%2A%20AND%20format%3A%22VBR%20MP3%22%20AND%20piano&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=creator&sort%5B%5D=downloads+desc&rows=5&output=json',
+              'Commons':'https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch=piano%20filetype%3Aaudio&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url%7Cmime%7Csize',
+              'Openverse':'https://api.openverse.org/v1/audio/?q=piano&category=music&page_size=5'
+          }
+          for name,url in urls.items():
+              print(name)
               try:
-                  with u.urlopen(url,timeout=12) as f:
-                      tracks=json.load(f)['data']
-                      print('Response',route,f.status,len(tracks))
-                  for t in tracks[:3]:
+                  d=get(url)
+                  if name=='Audius':
+                      t=d['data'][0]
                       print({k:t.get(k) for k in ['is_streamable','is_stream_gated','is_unlisted','is_delete','duration','access','allowed_api_keys']})
-                  for t in tracks:
-                      if not re.fullmatch(r'[A-Za-z0-9_-]+',t['id']) or t.get('is_stream_gated') or t.get('is_streamable') is False or t.get('access',{}).get('stream') is False: continue
-                      req=u.Request('https://api.audius.co/v1/tracks/'+t['id']+'/stream?app_name=Froggy',headers={'Range':'bytes=0-1023'})
-                      with u.urlopen(req,timeout=12) as stream:
-                          print('Stream probe',stream.status,stream.headers.get('Content-Type'),len(stream.read(1024)),stream.headers.get('Content-Range'))
-                      break
+                      if not t.get('is_stream_gated') and t.get('is_streamable') and re.fullmatch(r'[a-zA-Z0-9_-]+',t['id']): probe('https://api.audius.co/v1/tracks/'+t['id']+'/stream')
+                  if name=='Archive':
+                      rows=d['response']['docs']
+                      print('releases',len(rows))
+                      for row in rows[:2]:
+                          identifier=quote(row['identifier'],safe='')
+                          blob=get('https://archive.org/metadata/'+identifier)
+                          songs=[f for f in blob['files'] if f.get('format')=='VBR MP3' and not f.get('private')]
+                          if not songs: continue
+                          print('MP3s',len(songs),'fields',list(songs[0].keys()),'license',str(blob['metadata'].get('licenseurl'))[:55])
+                          probe('https://archive.org/download/'+identifier+'/'+quote(songs[0]['name']))
+                          break
+                  if name=='Commons':
+                      info=next(iter(d['query']['pages'].values()))['imageinfo'][0]
+                      if info['url'].startswith('https://upload.wikimedia.org/'): probe(info['url'])
+                  if name=='Openverse':
+                      print('tracks',len(d['results']),[t['source'] for t in d['results']])
+              except u.HTTPError as exc:
+                  print('Service error',exc.code,exc.read(160).decode(errors='replace'))
               except Exception as exc:
-                  print('Provider probe failed',str(exc)[:90])
+                  print('Could not verify',type(exc).__name__)
           PY
