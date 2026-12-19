@@ -346,11 +346,19 @@ extension _HomeTabExploreUI on _HomeTabState {
           coverUrl: item.coverUrl,
           source: extensionId,
           explicit: item.explicit,
+          streamUrl: item.streamUrl,
+          previewUrl: item.previewUrl,
         );
         if (await playLocalIfAvailable(context, ref, exploreTrack)) return;
-        if (await InstantStreamService.streamTrack(context, ref, exploreTrack)) {
+        if (!mounted || !itemContext.mounted) return;
+        if (await InstantStreamService.streamTrack(
+          context,
+          ref,
+          exploreTrack,
+        )) {
           return;
         }
+        if (!mounted || !itemContext.mounted) return;
         _showTrackBottomSheet(
           item,
           itemContext,

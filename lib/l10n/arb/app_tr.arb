@@ -63,7 +63,7 @@
   "@linkFileJobsView": {
     "description": "Snackbar action that opens the file changes list to see which songs failed"
   },
-  "linkFileJobsUnsupported": "Müzik dosyalarını bu telefondan yönetmek için bilgisayarınızda Mornye'yi güncelleyin.",
+  "linkFileJobsUnsupported": "Müzik dosyalarını bu telefondan yönetmek için bilgisayarınızda Froggy'yi güncelleyin.",
   "linkFileSelectionOneDevice": "Şarkıları aynı anda tek bir bağlı bilgisayardan seçin (en fazla 100 şarkı).",
   "linkFileJobProgress": "{finished} / {total} {total, plural, =1{şarkı} other{şarkı}}",
   "@linkFileJobProgress": {
@@ -178,7 +178,7 @@
   "@networkErrorPermission": {
     "description": "Network access error when the server denies account permissions for a shared folder; distinct from the device's local network permission"
   },
-  "networkErrorLocalPermission": "Yerel ağ erişimine izin verilmiyor. Android uygulama ayarlarından Mornye için Yakındaki cihazlar iznini verin, ardından tekrar deneyin.",
+  "networkErrorLocalPermission": "Yerel ağ erişimine izin verilmiyor. Android uygulama ayarlarından Froggy için Yakındaki cihazlar iznini verin, ardından tekrar deneyin.",
   "@networkErrorLocalPermission": {
     "description": "Network access error when Android denies local network permission; Nearby devices is the Android app permission setting"
   },
@@ -287,7 +287,7 @@
   "usbBitPerfectDescription": "Uyumlu çıkışlarda kaynağın hassasiyetini korur. Aşağıdan doğrudan USB veya AAudio özel modunu seçin; aksi halde Android USB çıkışı Android 14 veya üstünü gerektirir. AutoMix ve normalizasyon olmadan bir sonraki parçadan itibaren uygulanır. Sistem ses düzeyi doğrudan USB'yi kontrol etmeyebilir.",
   "usbHardwareVolume": "DAC donanım ses düzeyi",
   "usbVolumeWarningTitle": "Dinleme ses düzeyinizi kontrol edin",
-  "usbVolumeWarning": "Doğrudan USB sesi normal oynatmadan çok daha yüksek olabilir ve telefonun ses düğmeleri bunu denetlemeyebilir. Başlamadan önce DAC veya amplifikatör sesini kısın. Desteklendiğinde Mornye, bağlantı sırasında DAC'ı en fazla −40 dB'ye ayarlar; bu, her amplifikatörde veya kulaklıkta güvenli bir dinleme seviyesi garanti etmez.",
+  "usbVolumeWarning": "Doğrudan USB sesi normal oynatmadan çok daha yüksek olabilir ve telefonun ses düğmeleri bunu denetlemeyebilir. Başlamadan önce DAC veya amplifikatör sesini kısın. Desteklendiğinde Froggy, bağlantı sırasında DAC'ı en fazla −40 dB'ye ayarlar; bu, her amplifikatörde veya kulaklıkta güvenli bir dinleme seviyesi garanti etmez.",
   "usbVolumeAccept": "Anladım",
   "usbVolumeUnavailable": "Bu DAC'te doğrulanmış donanım ses kontrolü olmadığı için oynatma duraklatıldı. DAC veya amplifikatör sesini düşürün, gerekirse sabit ses düzeyli çıkışı etkinleştirin ve parçayı yeniden seçin.",
   "usbFixedVolume": "Sabit ses düzeyli USB çıkışına izin ver",
@@ -299,8 +299,8 @@
   "exclusiveOutputWindows": "WASAPI özel modu",
   "exclusiveOutputMacos": "Özel erişim (hog modu)",
   "exclusiveOutputLinux": "Doğrudan ALSA çıkışı",
-  "exclusiveOutputDescriptionWindows": "Çıkışın her parçanın örnekleme hızını ve bit derinliğini izlemesi için Windows mikserini atlayın. Mornye aygıtı tutarken diğer uygulamalar ses çalamaz. Bu modda AutoMix ve önizlemeler kapalıdır. Bit-perfect çıkış için sesi %100'de tutun ve ekolayzer ile normalizasyonu kapatın.",
-  "exclusiveOutputDescriptionMacos": "Çıkış aygıtını yalnızca Mornye için tutun ve her parçanın örnekleme hızına ve bit derinliğine geçirin; böylece Core Audio yeniden örnekleme yapmaz. Mornye aygıtı tutarken diğer uygulamalar ses çalamaz. Bu modda AutoMix ve önizlemeler kapalıdır. Bit-perfect çıkış için sesi %100'de tutun ve ekolayzer ile normalizasyonu kapatın.",
+  "exclusiveOutputDescriptionWindows": "Çıkışın her parçanın örnekleme hızını ve bit derinliğini izlemesi için Windows mikserini atlayın. Froggy aygıtı tutarken diğer uygulamalar ses çalamaz. Bu modda AutoMix ve önizlemeler kapalıdır. Bit-perfect çıkış için sesi %100'de tutun ve ekolayzer ile normalizasyonu kapatın.",
+  "exclusiveOutputDescriptionMacos": "Çıkış aygıtını yalnızca Froggy için tutun ve her parçanın örnekleme hızına ve bit derinliğine geçirin; böylece Core Audio yeniden örnekleme yapmaz. Froggy aygıtı tutarken diğer uygulamalar ses çalamaz. Bu modda AutoMix ve önizlemeler kapalıdır. Bit-perfect çıkış için sesi %100'de tutun ve ekolayzer ile normalizasyonu kapatın.",
   "exclusiveOutputDescriptionLinux": "PipeWire veya PulseAudio'yu atlayarak doğrudan bir ALSA donanım aygıtına çalın; böylece çıkış her parçanın örnekleme hızını ve bit derinliğini izler. Aygıt boşta olmalıdır: ses sunucusu boştaki kartı birkaç saniye sonra bırakır veya profilini Kapalı olarak ayarlayın. Bu modda AutoMix ve önizlemeler kapalıdır.",
   "exclusiveOutputPending": "Bir parça çalındığında aygıtı alır.",
   "exclusiveOutputActive": "Özel modda çalıyor.",
@@ -337,8 +337,8 @@
   "appearanceAccentPink": "Pembe",
   "appearanceGlassClarity": "Cam netliği",
   "appearanceGlassOutlines": "Cam kenarlıkları",
-  "appearanceGlassOutlinesSubtitle": "Mornye camı çevresinde dekoratif kenarlıklar gösterir. Kapatıldığında bulanıklık ve kırılma korunur.",
-  "appearanceGlassClaritySubtitle": "Mornye menülerinde ve gezinmede saydamlığı ayarlayın. Metin kontrastı korunur.",
+  "appearanceGlassOutlinesSubtitle": "Froggy camı çevresinde dekoratif kenarlıklar gösterir. Kapatıldığında bulanıklık ve kırılma korunur.",
+  "appearanceGlassClaritySubtitle": "Froggy menülerinde ve gezinmede saydamlığı ayarlayın. Metin kontrastı korunur.",
   "appearanceGlassTinted": "Renkli",
   "appearanceGlassClear": "Şeffaf",
   "appearanceGlassClearPerformance": "Çok şeffaf cam, eski cihazlarda daha fazla güç tüketebilir ve daha az akıcı hissettirebilir. Gerekirse netliği düşürün.",
@@ -367,7 +367,7 @@
   },
   "@@locale": "tr",
   "@@last_modified": "2026-04-28",
-  "appName": "Mornye",
+  "appName": "Froggy",
   "@appName": {
     "description": "App name - DO NOT TRANSLATE"
   },
@@ -1089,7 +1089,7 @@
   "@setupStorageRequired": {
     "description": "Title when storage permission needed"
   },
-  "setupStorageDescription": "Mornye'nin şarkılarınızı kaydetmek için depolama iznine ihtiyacı var.",
+  "setupStorageDescription": "Froggy'nin şarkılarınızı kaydetmek için depolama iznine ihtiyacı var.",
   "@setupStorageDescription": {
     "description": "Explanation for storage permission"
   },
@@ -1129,7 +1129,7 @@
   "@setupNearbyEnable": {
     "description": "Setup step title and button for the Android Nearby devices permission; Nearby devices is the Android permission name"
   },
-  "setupNearbyDescription": "Mornye Link bunu aynı ağdaki bilgisayarınızı bulmak için, ağ depolaması ise evdeki bir sunucuya ulaşmak için kullanır.",
+  "setupNearbyDescription": "Froggy Link bunu aynı ağdaki bilgisayarınızı bulmak için, ağ depolaması ise evdeki bir sunucuya ulaşmak için kullanır.",
   "@setupNearbyDescription": {
     "description": "Setup step explaining why Android's Nearby devices permission is needed"
   },
@@ -1153,7 +1153,7 @@
   "@whatsNewNearbyTitle": {
     "description": "Title of the What's New page that asks for Android's Nearby devices permission; use Android's name for this permission"
   },
-  "whatsNewNearbyDesc": "Android artık bir uygulama ağınızdaki diğer cihazlara erişmeden önce izin istiyor. Mornye buna şunlar için ihtiyaç duyar:",
+  "whatsNewNearbyDesc": "Android artık bir uygulama ağınızdaki diğer cihazlara erişmeden önce izin istiyor. Froggy buna şunlar için ihtiyaç duyar:",
   "@whatsNewNearbyDesc": {
     "description": "Description on the Nearby devices page of the What's New tour, followed by a list of uses"
   },
@@ -1161,7 +1161,7 @@
   "@whatsNewNearbyLinkTitle": {
     "description": "Use of the Nearby devices permission: Mornye Link finds the computer"
   },
-  "whatsNewNearbyLinkBody": "Mornye Link, bilgisayarınızı aynı Wi-Fi'de arar ve bağlantıyı sürdürür.",
+  "whatsNewNearbyLinkBody": "Froggy Link, bilgisayarınızı aynı Wi-Fi'de arar ve bağlantıyı sürdürür.",
   "@whatsNewNearbyLinkBody": {
     "description": "Explains how Mornye Link uses the Nearby devices permission"
   },
@@ -1177,11 +1177,11 @@
   "@whatsNewNearbyPrivateTitle": {
     "description": "Reassurance on the Nearby devices page of the What's New tour"
   },
-  "whatsNewNearbyPrivateBody": "Mornye bunu yalnızca ağınızdaki cihazlara ulaşmak için kullanır, konumunuzu bulmak için asla.",
+  "whatsNewNearbyPrivateBody": "Froggy bunu yalnızca ağınızdaki cihazlara ulaşmak için kullanır, konumunuzu bulmak için asla.",
   "@whatsNewNearbyPrivateBody": {
     "description": "Explains that the Nearby devices permission is not used for location"
   },
-  "whatsNewNearbyRefused": "İzin verilmedi. Android ayarlarından Mornye için Yakındaki cihazlar iznini verene kadar Mornye Link ve ağ depolaması kapalı kalır.",
+  "whatsNewNearbyRefused": "İzin verilmedi. Android ayarlarından Froggy için Yakındaki cihazlar iznini verene kadar Froggy Link ve ağ depolaması kapalı kalır.",
   "@whatsNewNearbyRefused": {
     "description": "Shown on the Nearby devices page of the What's New tour after the permission is refused"
   },
@@ -1833,15 +1833,15 @@
   "@updateStartingInstaller": {
     "description": "Update status on Windows - the downloaded installer is starting and the app will close"
   },
-  "updateMacInstallHint": "Disk görüntüsü Finder'da açıldı. Mornye'den çıkın, ardından Mornye'yi disk görüntüsünden Uygulamalar'a sürükleyip eski kopyanın yerine koyun.",
+  "updateMacInstallHint": "Disk görüntüsü Finder'da açıldı. Froggy'den çıkın, ardından Froggy'yi disk görüntüsünden Uygulamalar'a sürükleyip eski kopyanın yerine koyun.",
   "@updateMacInstallHint": {
     "description": "Update instructions on macOS after the downloaded disk image opens"
   },
-  "updateQuitApp": "Mornye'den Çık",
+  "updateQuitApp": "Froggy'den Çık",
   "@updateQuitApp": {
     "description": "Update button on macOS - quit the app so the new version can replace it"
   },
-  "updateReadyToRestart": "Güncelleme yüklendi. Kullanmak için Mornye'yi yeniden başlatın.",
+  "updateReadyToRestart": "Güncelleme yüklendi. Kullanmak için Froggy'yi yeniden başlatın.",
   "@updateReadyToRestart": {
     "description": "Update status on Linux after the AppImage was replaced"
   },
@@ -3127,7 +3127,7 @@
   "@libraryRemoveFolder": {
     "description": "Action to remove one indexed library source"
   },
-  "libraryRemoveFolderMessage": "Bu klasör ve dizinlenmiş parçaları Mornye'den kaldırılsın mı? Depolamadaki ses dosyaları silinmez.",
+  "libraryRemoveFolderMessage": "Bu klasör ve dizinlenmiş parçaları Froggy'den kaldırılsın mı? Depolamadaki ses dosyaları silinmez.",
   "@libraryRemoveFolderMessage": {
     "description": "Confirmation shown before removing a library source"
   },
@@ -3317,7 +3317,7 @@
   "@libraryStorageAccessRequired": {
     "description": "Dialog title for storage permission"
   },
-  "libraryStorageAccessMessage": "Mornye, müzik kitaplığınızı tarayabilmek için depolama alanına erişime ihtiyaç duyar. Lütfen ayarlar bölümünden izin verin.",
+  "libraryStorageAccessMessage": "Froggy, müzik kitaplığınızı tarayabilmek için depolama alanına erişime ihtiyaç duyar. Lütfen ayarlar bölümünden izin verin.",
   "@libraryStorageAccessMessage": {
     "description": "Dialog message for storage permission"
   },
@@ -3475,11 +3475,11 @@
       }
     }
   },
-  "tutorialWelcomeTitle": "Mornye'ye hoş geldiniz!",
+  "tutorialWelcomeTitle": "Froggy'ye hoş geldiniz!",
   "@tutorialWelcomeTitle": {
     "description": "Tutorial welcome page title"
   },
-  "tutorialWelcomeDesc": "Uzantılarla müzik bulmayı, istediğiniz kaliteyi seçmeyi ve Mornye'de indirmeleri yönetmeyi öğrenin.",
+  "tutorialWelcomeDesc": "Uzantılarla müzik bulmayı, istediğiniz kaliteyi seçmeyi ve Froggy'de indirmeleri yönetmeyi öğrenin.",
   "@tutorialWelcomeDesc": {
     "description": "Tutorial welcome page description"
   },
@@ -3575,7 +3575,7 @@
   "@tutorialReadyMessage": {
     "description": "Tutorial completion message"
   },
-  "whatsNewIntroTitle": "Mornye {version} geldi",
+  "whatsNewIntroTitle": "Froggy {version} geldi",
   "@whatsNewIntroTitle": {
     "description": "First page of the tour shown once after updating; version is like 5.3",
     "placeholders": {
@@ -3585,8 +3585,8 @@
     }
   },
   "whatsNewIntroDesc": "Şimdiye kadarki en büyük güncellememiz. Yeniliklerimize hızlıca bir göz atın.",
-  "whatsNewLinkTitle": "Mornye Link",
-  "whatsNewLinkDesc": "Telefonunuzu ve bilgisayarınızı aynı ağda eşleştirin. Mornye Link beta aşamasındadır.",
+  "whatsNewLinkTitle": "Froggy Link",
+  "whatsNewLinkDesc": "Telefonunuzu ve bilgisayarınızı aynı ağda eşleştirin. Froggy Link beta aşamasındadır.",
   "whatsNewLinkPlayTitle": "Cihazlar arasında çalın",
   "whatsNewLinkPlayBody": "Bilgisayarınızın kitaplığına telefonunuzdan göz atın, ne çaldığını denetleyin ve kaldığınız yeri kaybetmeden oynatmayı devredin.",
   "whatsNewLinkTransferTitle": "Şarkıları iki yönde taşıyın",
@@ -3600,7 +3600,7 @@
   "whatsNewHomeAutoplayTitle": "Daha akıllı otomatik oynatma",
   "whatsNewHomeAutoplayBody": "Otomatik oynatma dinleme oturumunuzu izler ve favorilerinizden, çalma listelerinizden ve tekrarlarınızdan öğrenir.",
   "whatsNewHomeAnalysisTitle": "Şarkı analizi",
-  "whatsNewHomeAnalysisBody": "Mornye daha isabetli seçimler için şarkılarınızın nasıl kulağa geldiğini analiz edebilir. Ayarlar'dan açana kadar kapalı kalır.",
+  "whatsNewHomeAnalysisBody": "Froggy daha isabetli seçimler için şarkılarınızın nasıl kulağa geldiğini analiz edebilir. Ayarlar'dan açana kadar kapalı kalır.",
   "whatsNewPlayerTitle": "Oynatıcı ve şarkı sözleri",
   "whatsNewPlayerDesc": "Daha akıcı oynatma ve her dilde şarkı sözleri.",
   "whatsNewPlayerGaplessTitle": "Gapless oynatma",
@@ -4670,7 +4670,7 @@
   "@safMigrationTitle": {
     "description": "Title of SAF migration dialog"
   },
-  "safMigrationMessage1": "Mornye artık indirmeler için Android Depolama Erişim Çerçevesi'ni (SAF) kullanıyor. Bu, Android 10+ sürümlerindeki \"izin reddedildi\" hatalarını giderir.",
+  "safMigrationMessage1": "Froggy artık indirmeler için Android Depolama Erişim Çerçevesi'ni (SAF) kullanıyor. Bu, Android 10+ sürümlerindeki \"izin reddedildi\" hatalarını giderir.",
   "@safMigrationMessage1": {
     "description": "First paragraph of SAF migration dialog"
   },
@@ -4750,7 +4750,7 @@
   "@backupRestoreFailed": {
     "description": "Snackbar when restore fails"
   },
-  "backupInvalidFile": "Bu dosya geçerli bir Mornye yedeği değil",
+  "backupInvalidFile": "Bu dosya geçerli bir Froggy yedeği değil",
   "@backupInvalidFile": {
     "description": "Snackbar when the chosen file is not a valid backup"
   },
@@ -4936,7 +4936,7 @@
   "storageAutomaticFolder": "Otomatik klasör",
   "storageAutomaticDownloadFolder": "Yazılabilirse Download/Mornye kullanılır, aksi halde uygulama depolaması",
   "storageSafRecommended": "Klasör seç (Önerilen)",
-  "storageDownloadFolderHint": "Android klasör seçicide Download klasörünü açıp Mornye'yi seçin. Yoksa Yeni klasör ile oluşturun, ardından erişim vermek için Bu klasörü kullan'a dokunun.",
+  "storageDownloadFolderHint": "Android klasör seçicide Download klasörünü açıp Froggy'yi seçin. Yoksa Yeni klasör ile oluşturun, ardından erişim vermek için Bu klasörü kullan'a dokunun.",
   "downloadFolderAccessLostTitle": "İndirme klasörü erişimi kaybedildi",
   "@downloadFolderAccessLostTitle": {
     "description": "Title of the warning banner shown in Files settings when the saved SAF folder grant is no longer valid"
@@ -5949,7 +5949,7 @@
       }
     }
   },
-  "notifDownloadingUpdate": "Mornye v{version} indiriliyor",
+  "notifDownloadingUpdate": "Froggy v{version} indiriliyor",
   "@notifDownloadingUpdate": {
     "description": "Notification title while downloading an app update",
     "placeholders": {
@@ -5977,7 +5977,7 @@
   "@notifUpdateReady": {
     "description": "Notification title when app update download is complete"
   },
-  "notifUpdateReadyBody": "Mornye v{version} indirildi. Yüklemek için dokunun.",
+  "notifUpdateReadyBody": "Froggy v{version} indirildi. Yüklemek için dokunun.",
   "@notifUpdateReadyBody": {
     "description": "Notification body when app update is ready to install",
     "placeholders": {
@@ -6745,7 +6745,7 @@
   "@extensionCustomUrlHandlingSubtitle": {
     "description": "Extension detail subtitle for custom URL handling"
   },
-  "extensionCustomUrlHandlingShareHint": "Bu sitelerdeki bağlantıları Mornye ile paylaşın; bu uzantı onları işleyecektir.",
+  "extensionCustomUrlHandlingShareHint": "Bu sitelerdeki bağlantıları Froggy ile paylaşın; bu uzantı onları işleyecektir.",
   "@extensionCustomUrlHandlingShareHint": {
     "description": "Extension detail hint explaining share-to-app URL handling"
   },
@@ -6955,7 +6955,7 @@
   "@libraryBuiltInPreviewPlayer": {
     "description": "Setting option to use the built-in preview player"
   },
-  "libraryBuiltInPreviewPlayerSubtitle": "Müziğinizi doğrudan Mornye içinde çalın",
+  "libraryBuiltInPreviewPlayerSubtitle": "Müziğinizi doğrudan Froggy içinde çalın",
   "@libraryBuiltInPreviewPlayerSubtitle": {
     "description": "Subtitle for built-in preview player option"
   },
@@ -7992,11 +7992,11 @@
   "@extensionVerificationHelpTitleWaiting": {
     "description": "Dialog title when verification is taking longer than expected"
   },
-  "extensionVerificationHelpMessageManual": "Mornye tarayıcıyı otomatik açamadı. Bu bağlantıyı tarayıcınızda açın veya elle kopyalayın.",
+  "extensionVerificationHelpMessageManual": "Froggy tarayıcıyı otomatik açamadı. Bu bağlantıyı tarayıcınızda açın veya elle kopyalayın.",
   "@extensionVerificationHelpMessageManual": {
     "description": "Dialog message when automatic browser launch for verification fails"
   },
-  "extensionVerificationHelpMessageWaiting": "Tarayıcı açılmadıysa veya doğrulama tamamlanıp Mornye'ye dönmediyse bu bağlantıyı tekrar açın ya da elle kopyalayın.",
+  "extensionVerificationHelpMessageWaiting": "Tarayıcı açılmadıysa veya doğrulama tamamlanıp Froggy'ye dönmediyse bu bağlantıyı tekrar açın ya da elle kopyalayın.",
   "@extensionVerificationHelpMessageWaiting": {
     "description": "Dialog message when verification may need manual browser help"
   },
@@ -8156,7 +8156,7 @@
   "@playerCoverStyleFullScreen": {
     "description": "Cover art style: artwork fills the top of the player"
   },
-  "playerCoverStyleFullScreenDescription": "Albüm kapağı oynatıcının üst kısmını doldurur ve bulanıklığa karışır. Hareketli kapaklar Mornye'de her zaman tam ekrandır",
+  "playerCoverStyleFullScreenDescription": "Albüm kapağı oynatıcının üst kısmını doldurur ve bulanıklığa karışır. Hareketli kapaklar Froggy'de her zaman tam ekrandır",
   "@playerCoverStyleFullScreenDescription": {
     "description": "Subtitle of the full screen cover art style"
   },
@@ -8813,7 +8813,7 @@
   "equalizerPresetName": "Ön ayar adı",
   "equalizerImport": "Ön ayar içe aktar",
   "equalizerExport": "Ön ayarı paylaş",
-  "equalizerImportInvalid": "Geçerli bir Mornye ekolayzer ön ayarı seçin (JSON, en fazla 64 KB).",
+  "equalizerImportInvalid": "Geçerli bir Froggy ekolayzer ön ayarı seçin (JSON, en fazla 64 KB).",
   "equalizerSaved": "Ön ayar kaydedildi",
   "equalizerResetTitle": "Ekolayzer sıfırlansın mı?",
   "equalizerResetDescription": "Düz bir eğri ile varsayılan ton ve dinamik ayarlarını geri yükleyin. Kaydedilen ön ayarlar korunur.",
@@ -8893,7 +8893,7 @@
   "audioInfoLocationLocal": "Cihaz depolaması",
   "audioInfoLocationShared": "Paylaşılan klasör",
   "audioInfoLocationNetwork": "Ağ depolaması",
-  "audioInfoLocationLink": "{device} (Mornye Link üzerinden)",
+  "audioInfoLocationLink": "{device} (Froggy Link üzerinden)",
   "@audioInfoLocationLink": {
     "description": "Audio info location of a song played from a paired computer or phone over Mornye Link; device is that device's name",
     "placeholders": {
@@ -8930,7 +8930,7 @@
   "audioInfoOff": "Kapalı",
   "audioInfoBypassed": "Doğrudan çıkış tarafından atlandı",
   "audioInfoPlayer": "Oynatıcı",
-  "audioInfoPlayerValue": "Mornye yerleşik oynatıcısı",
+  "audioInfoPlayerValue": "Froggy yerleşik oynatıcısı",
   "audioInfoSignalPath": "Sinyal yolu",
   "audioInfoPathSystem": "Sistem mikseri",
   "audioInfoPathDirect": "Doğrudan USB, sistem mikserini atlar",
@@ -9158,7 +9158,7 @@
   "@desktopDownloadsCancel": {
     "description": "Tooltip of the button that cancels one download in the desktop downloads popover"
   },
-  "linkDesktopSettingsTitle": "Telefonunuzdaki Mornye",
+  "linkDesktopSettingsTitle": "Telefonunuzdaki Froggy",
   "@linkDesktopSettingsTitle": {
     "description": "Desktop Settings page that shares this computer's library with the Mornye phone app over the local network"
   },
@@ -9166,7 +9166,7 @@
   "@linkDesktopSettingsSubtitle": {
     "description": "Subtitle of the Mornye on your phone entry in desktop Settings"
   },
-  "linkDesktopEnableTitle": "Telefonunuzdaki Mornye ile paylaş",
+  "linkDesktopEnableTitle": "Telefonunuzdaki Froggy ile paylaş",
   "@linkDesktopEnableTitle": {
     "description": "Switch that turns on the local server phones connect to"
   },
@@ -9196,7 +9196,7 @@
       }
     }
   },
-  "linkDesktopFirewallHint": "Bilgisayarınız Mornye'nin gelen ağ bağlantılarını kabul edip edemeyeceğini sorabilir. Telefonunuzun bağlanabilmesi için izin verin.",
+  "linkDesktopFirewallHint": "Bilgisayarınız Froggy'nin gelen ağ bağlantılarını kabul edip edemeyeceğini sorabilir. Telefonunuzun bağlanabilmesi için izin verin.",
   "@linkDesktopFirewallHint": {
     "description": "Hint shown while the phone link server is on, about the operating system firewall prompt"
   },
@@ -9350,7 +9350,7 @@
       }
     }
   },
-  "linkDesktopPairInstructions": "Telefonunuzda Mornye'yi açın, bu bilgisayarı seçin ve bu kodu girin.",
+  "linkDesktopPairInstructions": "Telefonunuzda Froggy'yi açın, bu bilgisayarı seçin ve bu kodu girin.",
   "@linkDesktopPairInstructions": {
     "description": "Instructions in the pairing dialog above the code"
   },
@@ -9544,7 +9544,7 @@
   "@desktopShortcutToggleSidebar": {
     "description": "Keyboard Shortcuts row for the shortcut that collapses or expands the desktop sidebar"
   },
-  "linkSettingsTitle": "Bilgisayarınızdaki Mornye",
+  "linkSettingsTitle": "Bilgisayarınızdaki Froggy",
   "@linkSettingsTitle": {
     "description": "Phone Settings entry that pairs the phone with the Mornye desktop app on the local network"
   },
@@ -9556,7 +9556,7 @@
   "@linkPageTitle": {
     "description": "Title of the page listing computers running Mornye that the phone can pair with; kept short for the large title"
   },
-  "linkPageDescription": "Kitaplığını bu telefonda çalmak ve ne çaldığını denetlemek için bilgisayarınızdaki Mornye ile eşleştirin. Her iki cihaz da aynı ağda olmalıdır.",
+  "linkPageDescription": "Kitaplığını bu telefonda çalmak ve ne çaldığını denetlemek için bilgisayarınızdaki Froggy ile eşleştirin. Her iki cihaz da aynı ağda olmalıdır.",
   "@linkPageDescription": {
     "description": "Introduction at the top of the computers page"
   },
@@ -9596,7 +9596,7 @@
   "@linkNoneFoundTitle": {
     "description": "Row shown when the phone is not searching and found no computer"
   },
-  "linkNoneFound": "Bilgisayarınızda Mornye'yi açın ve ayarlarından Telefonunuzdaki Mornye ile paylaş seçeneğini açın.",
+  "linkNoneFound": "Bilgisayarınızda Froggy'yi açın ve ayarlarından Telefonunuzdaki Froggy ile paylaş seçeneğini açın.",
   "@linkNoneFound": {
     "description": "Hint under the search row when no computer was found yet; Share with Mornye on your phone is the name of the desktop setting"
   },
@@ -9612,7 +9612,7 @@
   "@linkManualPort": {
     "description": "Field label for the network port of the Mornye desktop server"
   },
-  "linkManualMessage": "Bilgisayarınızdaki Mornye, paylaşımı açtığınız yerde adresini ve bağlantı noktasını gösterir.",
+  "linkManualMessage": "Bilgisayarınızdaki Froggy, paylaşımı açtığınız yerde adresini ve bağlantı noktasını gösterir.",
   "@linkManualMessage": {
     "description": "Explains where to find the address and port to type"
   },
@@ -9687,7 +9687,7 @@
       }
     }
   },
-  "linkPinNotOpen": "Eşleştirme henüz açık değil. PIN göstermek için bilgisayarınızdaki Mornye'de eşleştirmeyi başlatın.",
+  "linkPinNotOpen": "Eşleştirme henüz açık değil. PIN göstermek için bilgisayarınızdaki Froggy'de eşleştirmeyi başlatın.",
   "@linkPinNotOpen": {
     "description": "Note in the PIN dialog when the computer reports that no pairing window is open"
   },
@@ -9979,11 +9979,11 @@
   "@linkErrorCertificate": {
     "description": "Warning shown when the certificate seen during the connection differs from the computer's reported fingerprint"
   },
-  "linkErrorIncompatible": "Bu bilgisayar, bu telefonla eşleşemeyen bir Mornye sürümü çalıştırıyor. Mornye'yi her iki cihazda da güncelleyin.",
+  "linkErrorIncompatible": "Bu bilgisayar, bu telefonla eşleşemeyen bir Froggy sürümü çalıştırıyor. Froggy'yi her iki cihazda da güncelleyin.",
   "@linkErrorIncompatible": {
     "description": "Pairing error when the computer is not a compatible Mornye desktop"
   },
-  "linkErrorUnreachable": "Bilgisayara ulaşılamadı. Mornye'nin açık olduğunu ve iki cihazın da aynı ağda olduğunu kontrol edin.",
+  "linkErrorUnreachable": "Bilgisayara ulaşılamadı. Froggy'nin açık olduğunu ve iki cihazın da aynı ağda olduğunu kontrol edin.",
   "@linkErrorUnreachable": {
     "description": "Pairing error when the computer cannot be reached"
   },
@@ -10003,7 +10003,7 @@
   "@linkLocalNetworkTitle": {
     "description": "Title of the notice shown when the phone is not allowed to use the local network"
   },
-  "linkLocalNetworkMessage": "Mornye'nin bilgisayarınızı bulmak ve ona bağlanmak için yerel ağ erişimine ihtiyacı var.",
+  "linkLocalNetworkMessage": "Froggy'nin bilgisayarınızı bulmak ve ona bağlanmak için yerel ağ erişimine ihtiyacı var.",
   "@linkLocalNetworkMessage": {
     "description": "Explains why local network access is needed"
   },
@@ -10028,7 +10028,7 @@
       }
     }
   },
-  "linkIssueCertificate": "{name} farklı bir güvenlik sertifikası sundu. Yalnızca o bilgisayarda Mornye'yi yeniden yüklediyseniz veya sıfırladıysanız tekrar eşleştirin.",
+  "linkIssueCertificate": "{name} farklı bir güvenlik sertifikası sundu. Yalnızca o bilgisayarda Froggy'yi yeniden yüklediyseniz veya sıfırladıysanız tekrar eşleştirin.",
   "@linkIssueCertificate": {
     "description": "Warning when a paired computer's certificate changed",
     "placeholders": {
@@ -10037,7 +10037,7 @@
       }
     }
   },
-  "linkIssueIncompatible": "Bağlanmak için Mornye'yi bu telefonda ve {name} cihazında güncelleyin.",
+  "linkIssueIncompatible": "Bağlanmak için Froggy'yi bu telefonda ve {name} cihazında güncelleyin.",
   "@linkIssueIncompatible": {
     "description": "Notice when the paired computer speaks another protocol version",
     "placeholders": {
@@ -10228,7 +10228,7 @@
   "@recognizePermissionTitle": {
     "description": "Title when microphone permission was denied"
   },
-  "recognizePermissionMessage": "Mornye mikrofonu yalnızca bir şarkıyı tanımlarken kullanır.",
+  "recognizePermissionMessage": "Froggy mikrofonu yalnızca bir şarkıyı tanımlarken kullanır.",
   "@recognizePermissionMessage": {
     "description": "Explanation when microphone permission was denied"
   },
@@ -10236,11 +10236,11 @@
   "@recognizePermissionAllow": {
     "description": "Button that asks for microphone permission again"
   },
-  "recognizePlay": "Mornye'de çal",
+  "recognizePlay": "Froggy'de çal",
   "@recognizePlay": {
     "description": "Button that plays the identified song from the downloads or library"
   },
-  "recognizeSearch": "Mornye'de ara",
+  "recognizeSearch": "Froggy'de ara",
   "@recognizeSearch": {
     "description": "Button that searches for the identified song when it is not in the library"
   },
@@ -10308,7 +10308,7 @@
   "@reorganizeLibraryNothingTitle": {
     "description": "Dialog title when every downloaded file already follows the rules"
   },
-  "reorganizeLibraryNothingMessage": "{count, plural, =0{There are no tracks in your download folder to reorganize. Files Mornye did not download are included once the folder is added and scanned in Local Library.} =1{The track in your download folder already follows the current rules.} other{All {count} tracks in your download folder already follow the current rules.}}",
+  "reorganizeLibraryNothingMessage": "{count, plural, =0{There are no tracks in your download folder to reorganize. Files Froggy did not download are included once the folder is added and scanned in Local Library.} =1{The track in your download folder already follows the current rules.} other{All {count} tracks in your download folder already follow the current rules.}}",
   "@reorganizeLibraryNothingMessage": {
     "description": "Dialog message when there is nothing to move",
     "placeholders": {
@@ -10379,15 +10379,15 @@
       }
     }
   },
-  "reorganizeLibraryScanHint": "Files Mornye did not download are only included after their folder is added and scanned in Local Library.",
+  "reorganizeLibraryScanHint": "Files Froggy did not download are only included after their folder is added and scanned in Local Library.",
   "@reorganizeLibraryScanHint": {
     "description": "Hint in the reorganize confirmation dialog about which files are covered"
   },
-  "reorganizeLibraryKeepsPlaylistFolders": "Your folder rule uses the playlist name, which Mornye doesn't keep for past downloads, so files stay in their current folder and are only renamed.",
+  "reorganizeLibraryKeepsPlaylistFolders": "Your folder rule uses the playlist name, which Froggy doesn't keep for past downloads, so files stay in their current folder and are only renamed.",
   "@reorganizeLibraryKeepsPlaylistFolders": {
     "description": "Warning in the reorganize confirmation dialog when the folder rule depends on the playlist"
   },
-  "reorganizeLibraryDropsPlaylistFolders": "Mornye doesn't keep which playlist a past download came from, so tracks inside playlist folders will be moved out of them.",
+  "reorganizeLibraryDropsPlaylistFolders": "Froggy doesn't keep which playlist a past download came from, so tracks inside playlist folders will be moved out of them.",
   "@reorganizeLibraryDropsPlaylistFolders": {
     "description": "Warning in the reorganize confirmation dialog when playlist folders are enabled"
   },

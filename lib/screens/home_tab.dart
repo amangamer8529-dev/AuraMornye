@@ -6,7 +6,6 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoButton, CupertinoIcons;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/services/instant_stream_service.dart';
 import 'package:mornye/widgets/app_snack_bar.dart';
 import 'package:mornye/widgets/tv_navigation.dart';
 import 'package:mornye/theme/app_tokens.dart';
@@ -109,6 +108,7 @@ import 'package:mornye/screens/queue_tab.dart';
 import 'package:mornye/services/album_completeness.dart';
 import 'package:mornye/services/home_recommendations.dart'
     show homeRecommendationShelvesApart;
+import 'package:mornye/services/instant_stream_service.dart';
 import 'package:mornye/services/library_database.dart';
 import 'package:mornye/services/library_mixes.dart'
     show LibraryMixKind, stableTextHash;
@@ -135,7 +135,6 @@ import 'package:mornye/widgets/desktop/desktop_commands.dart'
     show openDesktopNowPlaying;
 import 'package:mornye/widgets/desktop/desktop_window.dart'
     show desktopTitleBarHeightFor, desktopTitleBarInContentFor;
-import 'package:mornye/utils/file_access.dart';
 import 'package:mornye/utils/home_greeting.dart';
 import 'package:mornye/screens/playlist_screen.dart';
 import 'package:mornye/screens/downloaded_album_screen.dart';

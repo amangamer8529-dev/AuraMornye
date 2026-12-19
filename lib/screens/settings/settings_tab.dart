@@ -18,7 +18,6 @@ import 'package:mornye/screens/settings/app_settings_page.dart';
 import 'package:mornye/screens/settings/appearance_settings_page.dart';
 import 'package:mornye/screens/settings/backup_restore_page.dart';
 import 'package:mornye/screens/settings/cache_management_page.dart';
-import 'package:mornye/screens/settings/donate_page.dart';
 import 'package:mornye/screens/settings/download_settings_page.dart';
 import 'package:mornye/screens/settings/extensions_page.dart';
 import 'package:mornye/screens/settings/files_settings_page.dart';
@@ -69,7 +68,6 @@ final settingsLinkInUseProvider = Provider.autoDispose<bool>((ref) {
 
 /// Names a Settings page, so the open one stays open when the list changes.
 enum _Page {
-  donate,
   appearance,
   playback,
   lyrics,
@@ -170,8 +168,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
   bool? _cachedLinkListed;
   List<_Group>? _cachedGroups;
   String _query = '';
-  late final AppRemoteConfigService _remoteConfigService =
-      widget.remoteConfigService ?? AppRemoteConfigService();
 
   /// Desktop list-detail: the selected category ([_profileSelection] for the
   /// profile), the setting a search result points at, and the detail pane's
@@ -234,15 +230,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       androidAudio: Platform.isAndroid,
       builtInPlayer: builtInPlayer,
       showsRadioTab: settings.showsRadioTab,
-    );
-    final donate = _Destination(
-      id: _Page.donate,
-      icon: Icons.favorite_outline,
-      iconColor: Colors.pink,
-      title: l10n.settingsDonate,
-      subtitle: l10n.settingsDonateSubtitle,
-      keywords: const ['support', 'ko-fi', 'sponsor'],
-      pageBuilder: () => DonatePage(remoteConfigService: _remoteConfigService),
     );
     final appearance = _Destination(
       id: _Page.appearance,

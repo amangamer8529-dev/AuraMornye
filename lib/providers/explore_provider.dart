@@ -51,6 +51,8 @@ class ExploreItem {
   final String? albumId;
   final String? albumName;
   final String? releaseDate;
+  final String? streamUrl;
+  final String? previewUrl;
   final int durationMs;
 
   const ExploreItem({
@@ -68,6 +70,8 @@ class ExploreItem {
     this.albumId,
     this.albumName,
     this.releaseDate,
+    this.streamUrl,
+    this.previewUrl,
     this.durationMs = 0,
   });
 
@@ -87,6 +91,8 @@ class ExploreItem {
       albumId: json['album_id'] as String?,
       albumName: json['album_name'] as String?,
       releaseDate: json['release_date']?.toString(),
+      streamUrl: normalizeRemoteHttpUrl(json['stream_url']?.toString()),
+      previewUrl: json['preview_url']?.toString(),
       durationMs: json['duration_ms'] as int? ?? 0,
     );
   }
@@ -106,6 +112,8 @@ class ExploreItem {
     'album_id': albumId,
     'album_name': albumName,
     'release_date': releaseDate,
+    if (streamUrl != null) 'stream_url': streamUrl,
+    if (previewUrl != null) 'preview_url': previewUrl,
     'duration_ms': durationMs,
   };
 }

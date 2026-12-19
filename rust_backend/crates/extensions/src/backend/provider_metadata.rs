@@ -371,6 +371,10 @@ fn track(value: &Value, cover: &str, index: usize) -> Value {
             "upc",
         ],
     );
+    let stream = text(value, "stream_url");
+    if !stream.is_empty() {
+        result.insert("stream_url".into(), json!(stream));
+    }
     let cover = [text(value, "cover_url"), text(value, "images"), cover]
         .into_iter()
         .find(|value| !value.is_empty())

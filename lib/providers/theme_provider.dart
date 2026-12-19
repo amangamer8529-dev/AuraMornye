@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -73,30 +71,14 @@ class DynamicColors {
   }
 }
 
-/// The accent to load, moving an install off the old default once. Every
-/// theme save wrote the accent, so a stored red usually only means red was
-/// the default. Red picked after this stays.
-MornyeAccent _loadMornyeAccent(SharedPreferences prefs) {
-  final stored = prefs.getString(kMornyeAccentKey);
-  if (prefs.getBool(kMornyeAccentMovedToBlueKey) ?? false) {
-    return mornyeAccentFromString(stored);
-  }
-  unawaited(prefs.setBool(kMornyeAccentMovedToBlueKey, true));
-  if (stored == MornyeAccent.red.name) {
-    unawaited(prefs.setString(kMornyeAccentKey, MornyeAccent.blue.name));
-    return MornyeAccent.blue;
-  }
-  return mornyeAccentFromString(stored);
-}
-
 ThemeSettings loadBootstrapThemeSettings(SharedPreferences prefs) {
   return ThemeSettings(
     themeMode: themeModeFromString(prefs.getString(kThemeModeKey)),
-    useDynamicColor: prefs.getBool(kUseDynamicColorKey) ?? true,
+    useDynamicColor: prefs.getBool(kUseDynamicColorKey) ?? false,
     seedColorValue: prefs.getInt(kSeedColorKey) ?? kDefaultSeedColor,
-    useAmoled: prefs.getBool(kUseAmoledKey) ?? false,
+    useAmoled: prefs.getBool(kUseAmoledKey) ?? true,
     style: themeStyleFromString(prefs.getString(kThemeStyleKey)),
-    mornyeAccent: _loadMornyeAccent(prefs),
+    mornyeAccent: mornyeAccentFromString(prefs.getString(kMornyeAccentKey)),
     useSystemFont: prefs.getBool(kUseSystemFontKey) ?? false,
     customFontId: prefs.getString(kCustomFontIdKey) ?? '',
     customFontName: prefs.getString(kCustomFontNameKey) ?? '',
@@ -109,7 +91,7 @@ ThemeSettings loadBootstrapThemeSettings(SharedPreferences prefs) {
       prefs.getDouble(kMornyeGlassClarityKey),
     ),
     mornyeGlassOutlines: prefs.getBool(kMornyeGlassOutlinesKey) ?? true,
-    mornyeFullLiquidGlass: prefs.getBool(kMornyeFullLiquidGlassKey) ?? false,
+    mornyeFullLiquidGlass: prefs.getBool(kMornyeFullLiquidGlassKey) ?? true,
   );
 }
 

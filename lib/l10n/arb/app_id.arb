@@ -43,7 +43,7 @@
   "linkFileDeleting": "Menghapus...",
   "linkFileReading": "Membaca tag...",
   "linkFileSavingCover": "Menyimpan cover art...",
-  "linkFileJobsUnsupported": "Perbarui Mornye di komputer agar file musiknya bisa dikelola dari HP ini.",
+  "linkFileJobsUnsupported": "Perbarui Froggy di komputer agar file musiknya bisa dikelola dari HP ini.",
   "linkFileSelectionOneDevice": "Pilih lagu dari satu komputer yang terhubung (maksimal 100 lagu).",
   "linkFileChangesUnavailable": "Lagu di {name} tidak dapat diubah dari ponsel ini.",
   "linkFileCancelHint": "Hentikan setelah lagu yang sedang diproses",
@@ -166,7 +166,7 @@
   "@networkErrorPermission": {
     "description": "Network access error when the server denies account permissions for a shared folder; distinct from the device's local network permission"
   },
-  "networkErrorLocalPermission": "Akses jaringan lokal tak diizinkan. Izinkan Perangkat di sekitar untuk Mornye di Setelan Android, lalu coba lagi.",
+  "networkErrorLocalPermission": "Akses jaringan lokal tak diizinkan. Izinkan Perangkat di sekitar untuk Froggy di Setelan Android, lalu coba lagi.",
   "@networkErrorLocalPermission": {
     "description": "Network access error when Android denies local network permission; Nearby devices is the Android app permission setting"
   },
@@ -330,7 +330,7 @@
   "usbBitPerfectDescription": "Pertahankan kualitas audio di perangkat output yang didukung. Pilih Direct USB atau AAudio Exclusive di bawah; juga, output USB Android butuh Android 14+. Berlaku di lagu selanjutnya, tanpa AutoMix & normalisasi. Mungkin Anda tidak dapat mengatur volume.",
   "usbHardwareVolume": "Volume hardware DAC",
   "usbVolumeWarningTitle": "Periksa volume Anda",
-  "usbVolumeWarning": "Memutar dengan Direct USB akan membuat suara lebih keras dari biasanya, dan tombol volume mungkin tidak akan berfungsi. Pelankan volume DAC atau amplifier Anda sebelum mendengar. Bila mendukung, Mornye mengatur volume DAC pada -40dB saat terhubung; tapi ini tidak menjamin suara akan berada di batas aman.",
+  "usbVolumeWarning": "Memutar dengan Direct USB akan membuat suara lebih keras dari biasanya, dan tombol volume mungkin tidak akan berfungsi. Pelankan volume DAC atau amplifier Anda sebelum mendengar. Bila mendukung, Froggy mengatur volume DAC pada -40dB saat terhubung; tapi ini tidak menjamin suara akan berada di batas aman.",
   "usbVolumeAccept": "Saya paham",
   "usbVolumeUnavailable": "Pemutaran dijeda karena kontrol volume pada hardware DAC tidak dapat diverifikasi. Turunkan volume DAC atau Amplifier, lalu hidupkan volume output tetap bila dibutuhkan lalu putar lagi.",
   "usbFixedVolume": "Izinkan volume tetap output USB",
@@ -342,8 +342,8 @@
   "exclusiveOutputWindows": "Mode eksklusif WASAPI",
   "exclusiveOutputMacos": "Akses eksklusif (hog mode)",
   "exclusiveOutputLinux": "Output ALSA langsung",
-  "exclusiveOutputDescriptionWindows": "Lewati mixer Windows agar output mengikuti sample rate dan bit depth tiap lagu. Aplikasi lain tidak bisa memutar suara selama Mornye memegang perangkat. AutoMix dan preview mati di mode ini. Untuk output bit-perfect, biarkan volume di 100% dengan equalizer dan normalisasi mati.",
-  "exclusiveOutputDescriptionMacos": "Pegang perangkat output khusus untuk Mornye dan ubah ke sample rate dan bit depth tiap lagu, agar Core Audio tidak melakukan resampling. Aplikasi lain tidak bisa memutar suara selama Mornye memegang perangkat. AutoMix dan preview mati di mode ini. Untuk output bit-perfect, biarkan volume di 100% dengan equalizer dan normalisasi mati.",
+  "exclusiveOutputDescriptionWindows": "Lewati mixer Windows agar output mengikuti sample rate dan bit depth tiap lagu. Aplikasi lain tidak bisa memutar suara selama Froggy memegang perangkat. AutoMix dan preview mati di mode ini. Untuk output bit-perfect, biarkan volume di 100% dengan equalizer dan normalisasi mati.",
+  "exclusiveOutputDescriptionMacos": "Pegang perangkat output khusus untuk Froggy dan ubah ke sample rate dan bit depth tiap lagu, agar Core Audio tidak melakukan resampling. Aplikasi lain tidak bisa memutar suara selama Froggy memegang perangkat. AutoMix dan preview mati di mode ini. Untuk output bit-perfect, biarkan volume di 100% dengan equalizer dan normalisasi mati.",
   "exclusiveOutputDescriptionLinux": "Putar langsung ke perangkat hardware ALSA, melewati PipeWire atau PulseAudio, agar output mengikuti sample rate dan bit depth tiap lagu. Perangkat harus bebas: sound server melepas kartu yang menganggur setelah beberapa detik, atau ubah profilnya ke Off. AutoMix dan preview mati di mode ini.",
   "exclusiveOutputPending": "Perangkat diambil saat lagu diputar.",
   "exclusiveOutputActive": "Diputar dalam mode eksklusif.",
@@ -436,7 +436,7 @@
   },
   "@@locale": "id",
   "@@last_modified": "2026-04-28",
-  "appName": "Mornye",
+  "appName": "Froggy",
   "@appName": {
     "description": "App name - DO NOT TRANSLATE"
   },
@@ -1312,7 +1312,7 @@
   "@setupStorageRequired": {
     "description": "Title when storage permission needed"
   },
-  "setupStorageDescription": "Mornye butuh akses penyimpanan untuk menyimpan hasil download.",
+  "setupStorageDescription": "Froggy butuh akses penyimpanan untuk menyimpan hasil download.",
   "@setupStorageDescription": {
     "description": "Explanation for storage permission"
   },
@@ -1349,7 +1349,7 @@
     "description": "Skip button text"
   },
   "setupNearbyEnable": "Izinkan Perangkat di Sekitar",
-  "setupNearbyDescription": "Mornye Link memakainya untuk menemukan perangkatmu yang lain di jaringan yang sama, dan penyimpanan jaringan memerlukannya untuk menjangkau server di rumah.",
+  "setupNearbyDescription": "Froggy Link memakainya untuk menemukan perangkatmu yang lain di jaringan yang sama, dan penyimpanan jaringan memerlukannya untuk menjangkau server di rumah.",
   "setupNearbyGranted": "Perangkat di Sekitar Diizinkan!",
   "permissionNearbyDevices": "Perangkat di sekitar",
   "setupNext": "Lanjut",
@@ -1571,8 +1571,8 @@
     }
   },
   "duplicatesKeep": "Simpan",
-  "duplicatesVerificationNote": "File akan dihapus secara permanen. Mornye melewati salinan jika tidak dapat memastikan kedua file berisi lagu yang sama dan audio yang disimpan bisa diputar.",
-  "duplicatesVerificationFailed": "Sebagian file tetap disimpan karena Mornye tidak bisa memastikan kecocokan lagu atau membaca audio yang akan disimpan. Periksa akses folder dan coba fitur Cari Download yang Dipindah.",
+  "duplicatesVerificationNote": "File akan dihapus secara permanen. Froggy melewati salinan jika tidak dapat memastikan kedua file berisi lagu yang sama dan audio yang disimpan bisa diputar.",
+  "duplicatesVerificationFailed": "Sebagian file tetap disimpan karena Froggy tidak bisa memastikan kecocokan lagu atau membaca audio yang akan disimpan. Periksa akses folder dan coba fitur Cari Download yang Dipindah.",
   "duplicatesChecking": "Memeriksa audio lagu {current} dari {total}…",
   "duplicatesEmpty": "Tidak menemukan lagu duplikat.",
   "@duplicatesEmpty": {
@@ -2131,15 +2131,15 @@
   "@updateStartingInstaller": {
     "description": "Update status on Windows - the downloaded installer is starting and the app will close"
   },
-  "updateMacInstallHint": "Image disk terbuka di Finder. Keluar dari Mornye, lalu tarik Mornye dari image disk ke Aplikasi dan ganti versi lamanya.",
+  "updateMacInstallHint": "Image disk terbuka di Finder. Keluar dari Froggy, lalu tarik Froggy dari image disk ke Aplikasi dan ganti versi lamanya.",
   "@updateMacInstallHint": {
     "description": "Update instructions on macOS after the downloaded disk image opens"
   },
-  "updateQuitApp": "Keluar Mornye",
+  "updateQuitApp": "Keluar Froggy",
   "@updateQuitApp": {
     "description": "Update button on macOS - quit the app so the new version can replace it"
   },
-  "updateReadyToRestart": "Update diinstal. Restart Mornye untuk menggunakannya.",
+  "updateReadyToRestart": "Update diinstal. Restart Froggy untuk menggunakannya.",
   "@updateReadyToRestart": {
     "description": "Update status on Linux after the AppImage was replaced"
   },
@@ -3576,7 +3576,7 @@
   "@libraryRemoveFolder": {
     "description": "Action to remove one indexed library source"
   },
-  "libraryRemoveFolderMessage": "Hapus folder ini dan lagu di dalamnya dari Mornye? File audio di perangkat tidak akan dihapus.",
+  "libraryRemoveFolderMessage": "Hapus folder ini dan lagu di dalamnya dari Froggy? File audio di perangkat tidak akan dihapus.",
   "@libraryRemoveFolderMessage": {
     "description": "Confirmation shown before removing a library source"
   },
@@ -3807,7 +3807,7 @@
   "@libraryStorageAccessRequired": {
     "description": "Dialog title for storage permission"
   },
-  "libraryStorageAccessMessage": "Mornye butuh akses penyimpanan untuk memindai Koleksi musik Anda. Mohon berikan perizinan di Setelan.",
+  "libraryStorageAccessMessage": "Froggy butuh akses penyimpanan untuk memindai Koleksi musik Anda. Mohon berikan perizinan di Setelan.",
   "@libraryStorageAccessMessage": {
     "description": "Dialog message for storage permission"
   },
@@ -3962,7 +3962,7 @@
       }
     }
   },
-  "tutorialWelcomeTitle": "Selamat datang di Mornye!",
+  "tutorialWelcomeTitle": "Selamat datang di Froggy!",
   "@tutorialWelcomeTitle": {
     "description": "Tutorial welcome page title"
   },
@@ -5350,7 +5350,7 @@
   "@safMigrationTitle": {
     "description": "Title of SAF migration dialog"
   },
-  "safMigrationMessage1": "Mornye kini menggunakan Android Storage Access (SAF) untuk mendownload. Ini memperbaiki eror \"izin ditolak\" di Android 10+.",
+  "safMigrationMessage1": "Froggy kini menggunakan Android Storage Access (SAF) untuk mendownload. Ini memperbaiki eror \"izin ditolak\" di Android 10+.",
   "@safMigrationMessage1": {
     "description": "First paragraph of SAF migration dialog"
   },
@@ -5430,7 +5430,7 @@
   "@backupRestoreFailed": {
     "description": "Snackbar when restore fails"
   },
-  "backupInvalidFile": "File ini bukan cadangan Mornye yang valid",
+  "backupInvalidFile": "File ini bukan cadangan Froggy yang valid",
   "@backupInvalidFile": {
     "description": "Snackbar when the chosen file is not a valid backup"
   },
@@ -6980,7 +6980,7 @@
       }
     }
   },
-  "notifDownloadingUpdate": "Mendownload Mornye v{version}",
+  "notifDownloadingUpdate": "Mendownload Froggy v{version}",
   "@notifDownloadingUpdate": {
     "description": "Notification title while downloading an app update",
     "placeholders": {
@@ -7008,7 +7008,7 @@
   "@notifUpdateReady": {
     "description": "Notification title when app update download is complete"
   },
-  "notifUpdateReadyBody": "Mornye v{version} didownload. Ketuk untuk instal.",
+  "notifUpdateReadyBody": "Froggy v{version} didownload. Ketuk untuk instal.",
   "@notifUpdateReadyBody": {
     "description": "Notification body when app update is ready to install",
     "placeholders": {
@@ -7565,8 +7565,8 @@
     "description": "Why a feed could not be read: it is larger than the app reads"
   },
   "podcastFeedErrorNotAFeed": "Tautan ini tidak mengarah ke feed podcast.",
-  "podcastNoPublicFeed": "Mornye belum menemukan feed RSS publik untuk podcast ini. Kamu bisa mendengarkannya di situs podcast.",
-  "podcastEpisodeNotFound": "Mornye belum bisa memastikan episode mana yang cocok di feed RSS publik. Kamu bisa mendengarkannya di halaman episode.",
+  "podcastNoPublicFeed": "Froggy belum menemukan feed RSS publik untuk podcast ini. Kamu bisa mendengarkannya di situs podcast.",
+  "podcastEpisodeNotFound": "Froggy belum bisa memastikan episode mana yang cocok di feed RSS publik. Kamu bisa mendengarkannya di halaman episode.",
   "@podcastFeedErrorNotAFeed": {
     "description": "Why a feed could not be read: the page is not a feed"
   },
@@ -8378,7 +8378,7 @@
   "@extensionCustomUrlHandlingSubtitle": {
     "description": "Extension detail subtitle for custom URL handling"
   },
-  "extensionCustomUrlHandlingShareHint": "Bagikan link dari situs ini ke Mornye dan ekstensi ini akan menanganinya.",
+  "extensionCustomUrlHandlingShareHint": "Bagikan link dari situs ini ke Froggy dan ekstensi ini akan menanganinya.",
   "@extensionCustomUrlHandlingShareHint": {
     "description": "Extension detail hint explaining share-to-app URL handling"
   },
@@ -8605,7 +8605,7 @@
   "@libraryBuiltInPreviewPlayer": {
     "description": "Setting option to use the built-in preview player"
   },
-  "libraryBuiltInPreviewPlayerSubtitle": "Putar musik langsung di Mornye",
+  "libraryBuiltInPreviewPlayerSubtitle": "Putar musik langsung di Froggy",
   "@libraryBuiltInPreviewPlayerSubtitle": {
     "description": "Subtitle for built-in preview player option"
   },
@@ -9049,7 +9049,7 @@
   "linkPlayTogetherLater": "Lebih lambat",
   "linkPlayTogetherTimingHint": "Geser lebih awal jika ponsel ini terdengar terlambat, seperti dengan Bluetooth",
   "linkPlayTogetherFailed": "Tidak dapat memutar bersama {name}",
-  "linkPlayTogetherNeedsUpdate": "Perbarui Mornye di {name} untuk memutar bersama",
+  "linkPlayTogetherNeedsUpdate": "Perbarui Froggy di {name} untuk memutar bersama",
   "linkDesktopDownloads": "Download di {name}",
   "linkHandoffStarted": "Diputar di {name}",
   "linkHandoffSending": "Mengirim lagu ini ke {name}...",
@@ -9521,11 +9521,11 @@
   "@extensionVerificationHelpTitleWaiting": {
     "description": "Dialog title when verification is taking longer than expected"
   },
-  "extensionVerificationHelpMessageManual": "Mornye tidak dapat membuka browser secara otomatis. Buka link ini di browser Anda, atau salin manual.",
+  "extensionVerificationHelpMessageManual": "Froggy tidak dapat membuka browser secara otomatis. Buka link ini di browser Anda, atau salin manual.",
   "@extensionVerificationHelpMessageManual": {
     "description": "Dialog message when automatic browser launch for verification fails"
   },
-  "extensionVerificationHelpMessageWaiting": "Jika browser tidak terbuka, atau verifikasi berhasil tapi tidak langsung kembali ke Mornye, buka link ini lagu atau salin manual.",
+  "extensionVerificationHelpMessageWaiting": "Jika browser tidak terbuka, atau verifikasi berhasil tapi tidak langsung kembali ke Froggy, buka link ini lagu atau salin manual.",
   "@extensionVerificationHelpMessageWaiting": {
     "description": "Dialog message when verification may need manual browser help"
   },
@@ -9708,7 +9708,7 @@
   "@playerCoverStyleFullScreen": {
     "description": "Cover art style: artwork fills the top of the player"
   },
-  "playerCoverStyleFullScreenDescription": "Artwork memenuhi bagian atas player lalu memudar menjadi blur. Artwork bergerak di Mornye selalu layar penuh",
+  "playerCoverStyleFullScreenDescription": "Artwork memenuhi bagian atas player lalu memudar menjadi blur. Artwork bergerak di Froggy selalu layar penuh",
   "@playerCoverStyleFullScreenDescription": {
     "description": "Subtitle of the full screen cover art style"
   },
@@ -10958,7 +10958,7 @@
   "playbackShuffleWhenEmpty": "Acak Koleksi saat antrean kosong",
   "playbackShuffleWhenEmptyDescription": "Saat mobil, earphone, atau sistem meminta putar dan tidak ada antrean untuk dilanjutkan, putar Koleksi secara acak. Jika mati, tidak ada yang diputar. Permintaan suara tetap memutar. Hanya untuk pemutar bawaan.",
   "playbackStopWhenCleared": "Berhenti saat dihapus dari aplikasi terbaru",
-  "playbackStopWhenClearedDescription": "Menghapus Mornye dari aplikasi terbaru menghentikan pemutaran dan menghilangkan notifikasi pemutar, baik lagu sedang diputar maupun dijeda. Jika mati, musik tetap diputar. Hanya untuk pemutar bawaan.",
+  "playbackStopWhenClearedDescription": "Menghapus Froggy dari aplikasi terbaru menghentikan pemutaran dan menghilangkan notifikasi pemutar, baik lagu sedang diputar maupun dijeda. Jika mati, musik tetap diputar. Hanya untuk pemutar bawaan.",
   "appearanceCustomFont": "Font kustom",
   "appearanceCustomFontSubtitle": "Impor file TTF atau OTF (maksimal 10 MB). Menggantikan font tema dan sistem.",
   "appearanceCustomFontInvalid": "Font tidak dapat dimuat. Pilih file TTF atau OTF yang valid, maksimal 10 MB.",
@@ -11023,7 +11023,7 @@
   "equalizerPresetName": "Nama preset",
   "equalizerImport": "Impor preset",
   "equalizerExport": "Bagikan preset",
-  "equalizerImportInvalid": "Pilih preset equalizer Mornye (JSON) atau daftar filter (teks), maksimal 64 KB.",
+  "equalizerImportInvalid": "Pilih preset equalizer Froggy (JSON) atau daftar filter (teks), maksimal 64 KB.",
   "equalizerSaved": "Preset disimpan",
   "equalizerResetTitle": "Reset equalizer?",
   "equalizerResetDescription": "Kembalikan kurva datar serta pengaturan nada dan dinamika bawaan. Preset tersimpan tetap disimpan.",
@@ -11174,7 +11174,7 @@
   "audioInfoOff": "Nonaktif",
   "audioInfoBypassed": "Dilewati oleh output langsung",
   "audioInfoPlayer": "Pemutar",
-  "audioInfoPlayerValue": "Pemutar bawaan Mornye",
+  "audioInfoPlayerValue": "Pemutar bawaan Froggy",
   "audioInfoSignalPath": "Jalur sinyal",
   "audioInfoPathSystem": "Mixer sistem",
   "audioInfoPathDirect": "USB langsung, melewati mixer sistem",
@@ -11459,9 +11459,9 @@
   },
   "settingsKeyboardShortcutsSubtitle": "Pintasan keyboard, pintasan global dan Stream Deck",
   "desktopRepeat": "Ganti mode pengulangan",
-  "desktopLocalKeys": "Di Mornye",
+  "desktopLocalKeys": "Di Froggy",
   "desktopGlobalKeys": "Pintasan global",
-  "desktopGlobalHint": "Kontrol pemutaran meski jendela Mornye diminimalkan. Pilih kombinasi yang belum dipakai atau tombol fungsi.",
+  "desktopGlobalHint": "Kontrol pemutaran meski jendela Froggy diminimalkan. Pilih kombinasi yang belum dipakai atau tombol fungsi.",
   "desktopRecordKey": "Tekan pintasan baru. Tekan Esc untuk batal.",
   "desktopUnassigned": "Belum diatur",
   "desktopKeyReserved": "Pilih pintasan lain. Untuk pintasan global, sertakan Ctrl, Alt atau Command, atau gunakan tombol fungsi.",
@@ -11629,7 +11629,7 @@
   "@settingsPodcastFolder": {
     "description": "Settings row that picks the folder downloaded podcast episodes are saved to"
   },
-  "settingsPodcastFolderApp": "Di dalam aplikasi, hanya bisa diputar di Mornye",
+  "settingsPodcastFolderApp": "Di dalam aplikasi, hanya bisa diputar di Froggy",
   "@settingsPodcastFolderApp": {
     "description": "Episode folder row when no folder is chosen and downloads stay in the app's private storage"
   },
@@ -11737,14 +11737,14 @@
   "libraryFoldersLoadFailed": "Tidak dapat membaca folder",
   "libraryGenres": "Genre",
   "libraryGenresEmpty": "Genre muncul di sini setelah lagu yang kamu unduh atau pindai memiliki tag genre.",
-  "linkDesktopSettingsTitle": "Mornye di ponsel",
+  "linkDesktopSettingsTitle": "Froggy di ponsel",
   "linkDesktopSettingsSubtitle": "Putar Library dan kendalikan pemutaran dari ponsel",
-  "linkDesktopEnableTitle": "Bagikan ke Mornye di ponsel",
+  "linkDesktopEnableTitle": "Bagikan ke Froggy di ponsel",
   "linkDesktopEnableSubtitle": "Ponsel dapat menjelajah, memutar, dan download melalui komputer ini di jaringan lokal",
   "linkDesktopStatusStarting": "Memulai",
   "linkDesktopStatusRunning": "Aktif, {count, plural, =0{tidak ada ponsel terhubung} other{{count} ponsel terhubung}}",
   "linkDesktopStatusFailed": "Tidak dapat dimulai: {error}",
-  "linkDesktopFirewallHint": "Komputer mungkin bertanya apakah Mornye boleh menerima koneksi jaringan masuk. Izinkan agar ponsel dapat terhubung.",
+  "linkDesktopFirewallHint": "Komputer mungkin bertanya apakah Froggy boleh menerima koneksi jaringan masuk. Izinkan agar ponsel dapat terhubung.",
   "linkDesktopSectionComputer": "Komputer ini",
   "linkDesktopDeviceName": "Nama",
   "linkDesktopDeviceNameHint": "Ponsel menampilkan nama ini saat menemukan komputer ini",
@@ -11775,7 +11775,7 @@
   "linkDesktopUsername": "Nama pengguna",
   "linkDesktopApiKey": "Kata sandi atau kunci API",
   "linkDesktopCopy": "Salin {label}",
-  "linkDesktopPairInstructions": "Buka Mornye di ponsel, pilih komputer ini, lalu masukkan kode ini.",
+  "linkDesktopPairInstructions": "Buka Froggy di ponsel, pilih komputer ini, lalu masukkan kode ini.",
   "linkDesktopPairCheckCode": "Pastikan ponsel menampilkan kode keamanan {code}.",
   "linkDesktopPairExpires": "Kode berakhir dalam {time}",
   "linkDesktopPaired": "Terpasang dengan {name}",
@@ -11801,10 +11801,10 @@
   "linkTransferDesktopView": "Lihat",
   "linkTransferDesktopNothingToSend": "Lagu-lagu ini tidak bisa dikirim sekarang",
   "linkTransferDesktopNothingToSave": "Lagu-lagu ini tidak bisa disimpan sekarang",
-  "linkSettingsTitle": "Mornye di perangkat lain",
+  "linkSettingsTitle": "Froggy di perangkat lain",
   "linkSettingsSubtitle": "Putar dan kendalikan pustaka komputer atau ponsel lain",
   "linkPageTitle": "Perangkat",
-  "linkPageDescription": "Pasangkan dengan Mornye di komputer atau ponsel lain untuk memutar pustakanya di ponsel ini dan mengendalikan yang diputarnya. Kedua perangkat harus berada di jaringan yang sama.",
+  "linkPageDescription": "Pasangkan dengan Froggy di komputer atau ponsel lain untuk memutar pustakanya di ponsel ini dan mengendalikan yang diputarnya. Kedua perangkat harus berada di jaringan yang sama.",
   "linkPairedSection": "Perangkat terpasang",
   "linkPhoneSection": "Ponsel ini",
   "linkShareSongsTitle": "Tampilkan lagu di perangkat lain",
@@ -11812,7 +11812,7 @@
   "linkCompressUploadsTitle": "Kirim salinan lebih kecil untuk lagu lossless",
   "linkCompressUploadsSubtitle": "Lagu FLAC, ALAC, WAV, dan AIFF dikirim ke komputer sebagai salinan AAC 256 kbps: file lebih kecil dan hemat data, dengan sedikit penurunan kualitas suara. Lagu bisa lebih lama mulai diputar selama ponsel ini mengonversinya",
   "linkShowComputerSongsTitle": "Tampilkan lagu dari perangkat terpasang",
-  "linkShowComputerSongsSubtitle": "Sembunyikan lagu dari perangkat terpasang tanpa memutus Mornye Link. Lagu yang disimpan di ponsel ini tetap ada di Library.",
+  "linkShowComputerSongsSubtitle": "Sembunyikan lagu dari perangkat terpasang tanpa memutus Froggy Link. Lagu yang disimpan di ponsel ini tetap ada di Library.",
   "linkFollowDesktopTitle": "Ikuti pemutaran perangkat lain",
   "linkFollowDesktopSubtitle": "Saat perangkat lain mulai memutar, ponsel ini menampilkan dan mengendalikannya",
   "linkHideDisconnectedTitle": "Sembunyikan lagu saat tidak terhubung",
@@ -11828,11 +11828,11 @@
   "linkNearbySection": "Di jaringan ini",
   "linkSearching": "Mencari perangkat...",
   "linkNoneFoundTitle": "Tidak ada perangkat ditemukan",
-  "linkNoneFound": "Buka Mornye di komputer Anda dan aktifkan Bagikan dengan Mornye di ponsel Anda di pengaturannya, atau aktifkan Bagikan ke ponsel lain di ponsel lain.",
+  "linkNoneFound": "Buka Froggy di komputer Anda dan aktifkan Bagikan dengan Froggy di ponsel Anda di pengaturannya, atau aktifkan Bagikan ke ponsel lain di ponsel lain.",
   "linkAddManually": "Tambah lewat alamat",
   "linkManualHost": "Alamat perangkat",
   "linkManualPort": "Port",
-  "linkManualMessage": "Mornye di perangkat lain menampilkan alamat dan port di tempat Anda mengaktifkan berbagi.",
+  "linkManualMessage": "Froggy di perangkat lain menampilkan alamat dan port di tempat Anda mengaktifkan berbagi.",
   "linkContinue": "Lanjutkan",
   "linkStateConnected": "Terhubung",
   "linkStateConnecting": "Menghubungkan...",
@@ -11847,7 +11847,7 @@
   "linkPinMessage": "Masukkan PIN 6 digit yang tampil di perangkat lain.",
   "linkPinField": "PIN",
   "linkPinCode": "Perangkat lain menampilkan kode {code} di samping PIN. Pasangkan hanya jika kodenya sama.",
-  "linkPinNotOpen": "Pemasangan belum dibuka. Mulai pemasangan di Mornye pada perangkat lain untuk menampilkan PIN.",
+  "linkPinNotOpen": "Pemasangan belum dibuka. Mulai pemasangan di Froggy pada perangkat lain untuk menampilkan PIN.",
   "linkPair": "Pasangkan",
   "linkPaired": "Terpasang dengan {name}. Musiknya sedang ditambahkan ke Pustaka.",
   "linkPairedWithoutLibrary": "Terpasang dengan {name}. Lagunya tetap disembunyikan dari Pustaka.",
@@ -11892,26 +11892,26 @@
   "linkErrorTooManyAttempts": "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.",
   "linkErrorCertificateTitle": "Perangkat tidak terverifikasi",
   "linkErrorCertificate": "Sertifikat keamanan perangkat tidak cocok dengan yang dilaporkannya. Seseorang di jaringan ini mungkin menyadap koneksi, jadi pemasangan dihentikan.",
-  "linkErrorIncompatible": "Perangkat itu menjalankan versi Mornye yang tidak dapat dipasangkan dengan ponsel ini. Perbarui Mornye di kedua perangkat.",
-  "linkErrorUnreachable": "Perangkat tidak dapat dijangkau. Pastikan Mornye terbuka di sana dan kedua perangkat berada di jaringan yang sama.",
+  "linkErrorIncompatible": "Perangkat itu menjalankan versi Froggy yang tidak dapat dipasangkan dengan ponsel ini. Perbarui Froggy di kedua perangkat.",
+  "linkErrorUnreachable": "Perangkat tidak dapat dijangkau. Pastikan Froggy terbuka di sana dan kedua perangkat berada di jaringan yang sama.",
   "linkErrorTimeout": "Perangkat tidak menjawab tepat waktu. Coba lagi.",
   "linkErrorInvalidAddress": "Masukkan alamat dan port yang valid, misalnya 192.168.1.20 dan 47710.",
   "linkErrorFailed": "Pemasangan gagal. Coba lagi.",
   "linkLocalNetworkTitle": "Perlu akses jaringan lokal",
-  "linkLocalNetworkMessage": "Mornye memerlukan akses jaringan lokal untuk menemukan perangkat Anda yang lain dan terhubung ke sana.",
+  "linkLocalNetworkMessage": "Froggy memerlukan akses jaringan lokal untuk menemukan perangkat Anda yang lain dan terhubung ke sana.",
   "linkLocalNetworkAllow": "Izinkan akses",
   "linkWifiOffTitle": "Tidak terhubung ke Wi-Fi",
   "linkWifiOffMessage": "Hubungkan ponsel ini ke jaringan Wi-Fi yang sama dengan perangkat lain.",
   "linkIssueUnauthorized": "{name} tidak lagi menerima ponsel ini. Pasangkan lagi untuk terhubung kembali.",
-  "linkIssueCertificate": "{name} menampilkan sertifikat keamanan yang berbeda. Pasangkan lagi hanya jika Anda memasang ulang atau mengatur ulang Mornye di perangkat tersebut.",
-  "linkIssueIncompatible": "Perbarui Mornye di ponsel ini dan di {name} untuk terhubung.",
+  "linkIssueCertificate": "{name} menampilkan sertifikat keamanan yang berbeda. Pasangkan lagi hanya jika Anda memasang ulang atau mengatur ulang Froggy di perangkat tersebut.",
+  "linkIssueIncompatible": "Perbarui Froggy di ponsel ini dan di {name} untuk terhubung.",
   "linkPhoneHostSection": "Bagikan ponsel ini",
   "linkPhoneHostTitle": "Bagikan ke ponsel lain",
-  "linkPhoneHostSubtitle": "Ponsel lain dapat menjelajah dan memutar lagu Anda selama Mornye terbuka atau memutar musik",
+  "linkPhoneHostSubtitle": "Ponsel lain dapat menjelajah dan memutar lagu Anda selama Froggy terbuka atau memutar musik",
   "linkPhoneHostNameHint": "Ponsel lain menampilkan nama ini saat menemukan ponsel ini",
   "linkPhoneHostSecurityCodeHint": "Ponsel lain menampilkan kode yang sama saat dipasangkan",
   "linkPhoneHostPairSubtitle": "Tampilkan kode untuk dimasukkan di ponsel lain",
-  "linkPhoneHostPairInstructions": "Buka Mornye di ponsel lain, pilih ponsel ini, lalu masukkan kode ini.",
+  "linkPhoneHostPairInstructions": "Buka Froggy di ponsel lain, pilih ponsel ini, lalu masukkan kode ini.",
   "linkPhoneHostPairCheckCode": "Pastikan ponsel lain menampilkan kode keamanan {code}.",
   "linkPhoneHostRevokeMessage": "Perangkat ini harus dipasangkan lagi sebelum dapat terhubung ke ponsel ini.",
   "playlistEditOrder": "Ubah urutan",
@@ -12007,7 +12007,7 @@
   "lastfmDisconnect": "Putuskan Last.fm",
   "lastfmConnectionError": "Last.fm tidak dapat dihubungi. Scrobble yang tersimpan akan dikirim ulang secara otomatis.",
   "lastfmStorageError": "Pengaturan Last.fm tidak dapat disimpan. Periksa akses penyimpanan aman perangkat ini lalu coba lagi.",
-  "lastfmAuthorizationPending": "Akses belum disetujui. Selesaikan izin Mornye di browser.",
+  "lastfmAuthorizationPending": "Akses belum disetujui. Selesaikan izin Froggy di browser.",
   "lastfmAuthorizationExpired": "Permintaan koneksi ini kedaluwarsa. Hubungkan kembali untuk melanjutkan.",
   "lastfmReauthenticate": "Koneksi Last.fm Anda kedaluwarsa. Hubungkan kembali untuk melanjutkan scrobbling.",
   "lastfmUnavailable": "Last.fm tidak tersedia pada build ini.",
@@ -12316,7 +12316,7 @@
   "networkUploadNoSongs": "Tidak ada lagu yang tersimpan di perangkat ini dalam pilihan ini.",
   "windowsDolbyEngine": "Dolby Atmos lewat Windows",
   "windowsDolbyEngineDescription": "Putar lagu Dolby (E-AC-3 dan AC-4) lewat dekoder Dolby milik Windows, yang mempertahankan Dolby Atmos untuk format suara spasial yang dipilih di setelan suara Windows. Windows menyertakan dekoder E-AC-3; dekoder AC-4 hanya ada di PC yang dipasangi oleh pembuatnya. Equalizer, kecepatan, dan nada tidak berlaku untuk lagu tersebut. Berlaku mulai lagu berikutnya.",
-  "windowsDolbyEngineExclusive": "Output eksklusif sedang hidup: lagu lain diputar dalam mode eksklusif, dan Mornye melepas perangkat selama lagu Dolby diputar lewat Windows dengan Atmos.",
+  "windowsDolbyEngineExclusive": "Output eksklusif sedang hidup: lagu lain diputar dalam mode eksklusif, dan Froggy melepas perangkat selama lagu Dolby diputar lewat Windows dengan Atmos.",
   "windowsDolbyEac3Supported": "E-AC-3: didukung di PC ini.",
   "windowsDolbyEac3Missing": "E-AC-3: tidak ada dekoder di PC ini. Windows edisi N membutuhkan Media Feature Pack.",
   "windowsDolbyAc4Supported": "AC-4: didukung di PC ini.",
@@ -12328,7 +12328,7 @@
   "windowsDolbyLoudnessHomeTheater": "Home theater",
   "windowsDolbyLoudnessMatchDescription": "Lagu Dolby diputar kira-kira sekeras kebanyakan musik. Dekoder menaikkan kenyaringannya, terutama AC-4, yang tanpa itu jauh lebih pelan.",
   "windowsDolbyLoudnessHomeTheaterDescription": "Lagu Dolby diputar di level home theater milik Dolby: jauh lebih pelan dari kebanyakan musik, dengan rentang dinamis penuh. Naikkan volume untuk menyamakan.",
-  "windowsDolbyLoudnessNormalized": "Dengan normalisasi kenyaringan hidup, Mornye mengukur tiap lagu Dolby sekali saat Windows memutarnya, lalu memelankannya ke target normalisasi, seperti lagu dengan tag ReplayGain.",
+  "windowsDolbyLoudnessNormalized": "Dengan normalisasi kenyaringan hidup, Froggy mengukur tiap lagu Dolby sekali saat Windows memutarnya, lalu memelankannya ke target normalisasi, seperti lagu dengan tag ReplayGain.",
   "windowsDolbyLoudnessNormalizedHomeTheater": "Normalisasi kenyaringan tidak bisa menaikkan lagu Dolby, jadi di level ini lagu tersebut tetap di bawah targetnya.",
   "downloadSaveFolderCover": "Simpan Cover Album",
   "downloadSaveFolderCoverSubtitle": "Menambahkan cover album ke foldernya sebagai folder.jpg, untuk album yang punya folder sendiri",
@@ -12340,7 +12340,7 @@
   "artistTopSongs": "Lagu Teratas",
   "lyricsLockScreen": "Lirik di layar kunci",
   "lyricsLockScreenSubtitle": "Tampilkan baris yang sedang dinyanyikan di tempat judul lagu saat ponsel terkunci. Mobil dan jam tangan juga menampilkannya.",
-  "lyricsLockScreenSubtitleIos": "Tampilkan baris yang sedang dinyanyikan di tempat judul lagu saat Mornye berjalan di latar belakang. Mobil dan jam tangan juga menampilkannya.",
+  "lyricsLockScreenSubtitleIos": "Tampilkan baris yang sedang dinyanyikan di tempat judul lagu saat Froggy berjalan di latar belakang. Mobil dan jam tangan juga menampilkannya.",
   "lyricsLockScreenPreference": "Lirik pilihan",
   "lyricsLockScreenPreferenceDescription": "Memakai lirik yang tersimpan di lagu atau file liriknya. Baris asli tampil saat versi pilihan tidak ada.",
   "lyricsOriginal": "Asli",
@@ -12564,7 +12564,7 @@
   "lyricsShareAlignCenter": "Tengah",
   "lyricsShareSave": "Simpan",
   "lyricsShareSaved": "Kartu lirik disimpan",
-  "audioInfoLocationLink": "{device} lewat Mornye Link",
+  "audioInfoLocationLink": "{device} lewat Froggy Link",
   "audioInfoBitPerfectUnverified": "Tidak terverifikasi",
   "audioInfoBitPerfectProcessed": "Tidak, pemrosesan audio sedang aktif",
   "recognizeTitle": "Kenali Lagu",
@@ -12590,10 +12590,10 @@
   "recognizeMicrophoneTitle": "Mikrofon tidak tersedia",
   "recognizeMicrophoneMessage": "Tidak ada mikrofon yang tersedia, atau aplikasi lain sedang memakainya.",
   "recognizePermissionTitle": "Akses mikrofon mati",
-  "recognizePermissionMessage": "Mornye memakai mikrofon hanya saat kamu mengenali lagu.",
+  "recognizePermissionMessage": "Froggy memakai mikrofon hanya saat kamu mengenali lagu.",
   "recognizePermissionAllow": "Izinkan Mikrofon",
-  "recognizePlay": "Putar di Mornye",
-  "recognizeSearch": "Telusuri di Mornye",
+  "recognizePlay": "Putar di Froggy",
+  "recognizeSearch": "Telusuri di Froggy",
   "recognizeOpenInShazam": "Buka di Shazam",
   "recognizeListenAgain": "Dengarkan Lagi",
   "recognizeHistory": "Baru Dikenali",
@@ -12609,7 +12609,7 @@
   "reorganizeLibraryScanning": "Memeriksa file kamu…",
   "reorganizeLibraryBusy": "Tunggu download yang sedang berjalan selesai sebelum menata ulang file",
   "reorganizeLibraryNothingTitle": "Sudah Tertata",
-  "reorganizeLibraryNothingMessage": "{count, plural, =0{Tidak ada lagu di folder download kamu untuk ditata ulang. File yang bukan hasil download Mornye ikut dihitung setelah foldernya ditambahkan dan dipindai di Koleksi Lokal.} =1{Lagu di folder download kamu sudah mengikuti aturan sekarang.} other{Semua {count} lagu di folder download kamu sudah mengikuti aturan sekarang.}}",
+  "reorganizeLibraryNothingMessage": "{count, plural, =0{Tidak ada lagu di folder download kamu untuk ditata ulang. File yang bukan hasil download Froggy ikut dihitung setelah foldernya ditambahkan dan dipindai di Koleksi Lokal.} =1{Lagu di folder download kamu sudah mengikuti aturan sekarang.} other{Semua {count} lagu di folder download kamu sudah mengikuti aturan sekarang.}}",
   "reorganizeLibraryConfirmTitle": "Tata ulang {count} file?",
   "reorganizeLibraryConfirmMessage": "Lagu ini akan dipindahkan atau diubah namanya supaya cocok dengan setelan File kamu sekarang, berdasarkan tag-nya. File lirik (.lrc) di sampingnya ikut pindah, dan folder yang jadi kosong dihapus.",
   "reorganizeLibraryExamples": "Contoh:",
@@ -12618,9 +12618,9 @@
   "reorganizeLibraryOutsideFolder": "{count} lagu tersimpan di luar folder download sekarang dan tidak akan diubah.",
   "reorganizeLibraryMissing": "{count} file tidak ditemukan dan akan dilewati.",
   "reorganizeLibraryUntagged": "{count} file tidak punya tag artis dan tidak akan diubah.",
-  "reorganizeLibraryScanHint": "File yang bukan hasil download Mornye baru ikut dihitung setelah foldernya ditambahkan dan dipindai di Koleksi Lokal.",
-  "reorganizeLibraryKeepsPlaylistFolders": "Aturan foldermu memakai nama playlist, yang tidak disimpan Mornye untuk download lama, jadi file tetap di foldernya sekarang dan hanya diubah namanya.",
-  "reorganizeLibraryDropsPlaylistFolders": "Mornye tidak menyimpan asal playlist download lama, jadi lagu di dalam folder playlist akan dipindahkan keluar dari sana.",
+  "reorganizeLibraryScanHint": "File yang bukan hasil download Froggy baru ikut dihitung setelah foldernya ditambahkan dan dipindai di Koleksi Lokal.",
+  "reorganizeLibraryKeepsPlaylistFolders": "Aturan foldermu memakai nama playlist, yang tidak disimpan Froggy untuk download lama, jadi file tetap di foldernya sekarang dan hanya diubah namanya.",
+  "reorganizeLibraryDropsPlaylistFolders": "Froggy tidak menyimpan asal playlist download lama, jadi lagu di dalam folder playlist akan dipindahkan keluar dari sana.",
   "reorganizeLibrarySafNote": "Folder download kamu dipilih lewat pemilih folder Android, jadi setiap file disalin ke tempat barunya lalu dihapus. Untuk koleksi besar, ini bisa memakan waktu.",
   "reorganizeLibraryConfirmAction": "Pindahkan File",
   "reorganizeLibraryMoving": "Memindahkan file",
@@ -12637,7 +12637,7 @@
   "linkPublicUrlError": "Masukkan alamat yang diawali https://, tanpa apa pun setelah namanya.",
   "linkStateConnectedInternet": "Terhubung lewat internet",
   "linkPublicIdentityTitle": "Alamat publik mengarah ke tempat lain",
-  "linkPublicIdentityMessage": "Alamat publik {name} kini menjawab sebagai perangkat lain, jadi Mornye memakai jaringan rumah kamu. Ubah atau hapus alamatnya.",
+  "linkPublicIdentityMessage": "Alamat publik {name} kini menjawab sebagai perangkat lain, jadi Froggy memakai jaringan rumah kamu. Ubah atau hapus alamatnya.",
   "linkPublicUrlChange": "Ubah alamat",
   "linkPairUsePin": "Pakai PIN saja",
   "linkPairRequestPending": "Setujui permintaan di {name}. Perangkat itu menampilkan kode {code}; setujui hanya jika kodenya sama.",

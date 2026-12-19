@@ -47,12 +47,37 @@ class AboutPage extends StatelessWidget {
               children: [
                 _ContributorItem(
                   name: AppInfo.mobileAuthor,
-                  description: 'Creator of Froggy (Created by SuperAMAN)',
+                  description: 'Froggy maintainer',
                   githubUsername: 'amangamer8529-dev',
+                  showDivider: true,
+                ),
+                _ContributorItem(
+                  name: 'zarzet',
+                  description: 'Original open-source player developer',
+                  githubUsername: 'zarzet',
+                  showDivider: true,
+                ),
+                _ContributorItem(
+                  name: 'Amonoman',
+                  description: context.l10n.aboutAppManager,
+                  githubUsername: 'Amonoman',
+                  showDivider: true,
+                ),
+                _ContributorItem(
+                  name: 'Ruubiiiii',
+                  description: 'APIs and backend resources',
+                  githubUsername: 'Ruubiiiii',
                   showDivider: false,
                 ),
               ],
             ),
+
+            SliverToBoxAdapter(
+              child: SettingsSectionHeader(
+                title: context.l10n.aboutTranslators,
+              ),
+            ),
+            const SliverToBoxAdapter(child: _TranslatorsSection()),
 
             ...settingsSectionSlivers(
               title: context.l10n.aboutSpecialThanks,

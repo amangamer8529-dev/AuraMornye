@@ -31,6 +31,17 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  test('disabled endpoint ignores old config and makes no request', () async {
+    SharedPreferences.setMockInitialValues({
+      'app_remote_config_cached_json': '{}',
+    });
+    final service = AppRemoteConfigService(
+      client: MockClient((_) async => throw StateError('unexpected request')),
+    );
+    expect(await service.fetchConfigSnapshot(), isNull);
+    expect(await service.readCachedConfig(), isNull);
+  });
+
   test('default request closes its client on success and failure', () async {
     for (final fail in [false, true]) {
       final client = _TrackedClient((_) async {
@@ -38,7 +49,9 @@ void main() {
         return http.Response('{}', 200);
       });
       final snapshot = await http.runWithClient(
-        () => AppRemoteConfigService().fetchConfigSnapshot(),
+        () => AppRemoteConfigService(
+          endpoint: 'https://example.test/config',
+        ).fetchConfigSnapshot(),
         () => client,
       );
       expect(snapshot, fail ? isNull : isNotNull);
@@ -48,7 +61,10 @@ void main() {
 
   test('injected client remains owned by its caller', () async {
     final client = _TrackedClient((_) async => http.Response('{}', 200));
-    final service = AppRemoteConfigService(client: client);
+    final service = AppRemoteConfigService(
+      endpoint: 'https://example.test/config',
+      client: client,
+    );
     expect(await service.fetchConfigSnapshot(), isNotNull);
     expect(client.closed, isFalse);
     expect(await service.fetchConfigSnapshot(), isNotNull);
@@ -107,9 +123,10 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final service = AppRemoteConfigService(
+        endpoint: 'https://example.test/config',
         client: MockClient((request) async {
           expect(request.headers['Accept'], 'application/json');
-          expect(request.headers['User-Agent'], startsWith('Mornye/'));
+          expect(request.headers['User-Agent'], startsWith('Froggy/'));
           return http.Response(
             jsonEncode({
               'donate': {'monthly_goal': _monthlyGoalPayload()},
@@ -147,6 +164,7 @@ void main() {
   for (final flag in ['enabled', 'active']) {
     testWidgets('monthly goal is hidden when $flag is false', (tester) async {
       final service = AppRemoteConfigService(
+        endpoint: 'https://example.test/config',
         client: MockClient(
           (request) async => http.Response(
             jsonEncode({
@@ -171,6 +189,7 @@ void main() {
     'display flags control optional goal details and reached status',
     (tester) async {
       final service = AppRemoteConfigService(
+        endpoint: 'https://example.test/config',
         client: MockClient(
           (request) async => http.Response(
             jsonEncode({

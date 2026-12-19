@@ -17,6 +17,7 @@ class Track {
   final String? headerVideoUrl;
   final String? isrc;
   final String? previewUrl;
+  final String? streamUrl;
   final int duration;
   final int? trackNumber;
   final int? discNumber;
@@ -50,6 +51,7 @@ class Track {
     this.headerVideoUrl,
     this.isrc,
     this.previewUrl,
+    this.streamUrl,
     required this.duration,
     this.trackNumber,
     this.discNumber,
@@ -144,6 +146,7 @@ class Track {
       audioQuality: data['audio_quality']?.toString(),
       audioModes: data['audio_modes']?.toString(),
       previewUrl: data['preview_url']?.toString(),
+      streamUrl: normalizeRemoteHttpUrl(data['stream_url']?.toString()),
       explicit: parseExplicitFlag(data['explicit']),
       upc: normalizeOptionalString(
         (data['upc'] ?? data['barcode'])?.toString(),
@@ -163,6 +166,7 @@ class Track {
     String? headerVideoUrl,
     String? isrc,
     String? previewUrl,
+    String? streamUrl,
     int? duration,
     int? trackNumber,
     int? discNumber,
@@ -196,6 +200,7 @@ class Track {
       headerVideoUrl: headerVideoUrl ?? this.headerVideoUrl,
       isrc: isrc ?? this.isrc,
       previewUrl: previewUrl ?? this.previewUrl,
+      streamUrl: streamUrl ?? this.streamUrl,
       duration: duration ?? this.duration,
       trackNumber: trackNumber ?? this.trackNumber,
       discNumber: discNumber ?? this.discNumber,

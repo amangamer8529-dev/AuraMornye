@@ -346,6 +346,20 @@ class _TrackItemWithStatus extends ConsumerWidget {
                     ),
                   ),
                   PreviewButton(track: track),
+                  IconButton(
+                    tooltip: context.l10n.dialogDownload,
+                    icon: const Icon(Icons.download_rounded),
+                    onPressed: isQueued
+                        ? null
+                        : () {
+                            final settings = ref.read(settingsProvider);
+                            onDownload(
+                              forceQualityPicker:
+                                  settings.allowQualityVariants &&
+                                  (isInHistory || isInLocalLibrary),
+                            );
+                          },
+                  ),
                   TrackCollectionQuickActions(
                     track: track,
                     hasLocalPlaybackCandidate: isInHistory || isInLocalLibrary,
@@ -367,9 +381,8 @@ class _TrackItemWithStatus extends ConsumerWidget {
     );
   }
 
-  /// A tap on a search song: skip a queued song, play a copy the person
-  /// already has unless duplicates or variants are allowed, otherwise
-  /// download it. The desktop song table runs the same on a click.
+  /// Play the local file or an available provider stream on tap.
+  /// Downloads are a separate explicit action.
   static Future<void> activate(
     BuildContext context,
     WidgetRef ref,
@@ -379,55 +392,15 @@ class _TrackItemWithStatus extends ConsumerWidget {
     required bool isInLocalLibrary,
     required void Function({bool forceQualityPicker}) onDownload,
   }) async {
-    if (isQueued) return;
-
-    final settings = ref.read(settingsProvider);
-    final allowExistingDownload =
-        settings.allowQualityVariants || !settings.deduplicateDownloads;
-
-    if (!allowExistingDownload && (isInHistory || isInLocalLibrary)) {
-      if (await playLocalIfAvailable(context, ref, track)) return;
-    }
-
-    if (!allowExistingDownload && isInLocalLibrary) {
-      if (context.mounted) {
-        showAppSnackBar(
-          context,
-          content: Text(context.l10n.snackbarAlreadyInLibrary(track.name)),
-        );
-      }
-      return;
-    }
-
-    if (!allowExistingDownload) {
-      final historyNotifier = ref.read(downloadHistoryProvider.notifier);
-      final historyItem = await historyNotifier.findExistingTrackAsync(
-        historyLookupForTrack(track),
-      );
-      if (historyItem != null) {
-        final exists = await fileExists(historyItem.filePath);
-        if (exists) {
-          if (context.mounted) {
-            showAppSnackBar(
-              context,
-              content: Text(context.l10n.snackbarAlreadyDownloaded(track.name)),
-            );
-          }
-          return;
-        } else {
-          historyNotifier.removeFromHistory(historyItem.id);
-        }
-      }
-    }
-
-    // Stream immediately like Spotify without forcing a download first.
-    if (await InstantStreamService.streamTrack(context, ref, track)) {
-      return;
-    }
-
-    onDownload(
-      forceQualityPicker:
-          settings.allowQualityVariants && (isInHistory || isInLocalLibrary),
+    if (await playLocalIfAvailable(context, ref, track)) return;
+    if (!context.mounted) return;
+    if (await InstantStreamService.streamTrack(context, ref, track)) return;
+    if (!context.mounted) return;
+    TrackCollectionQuickActions.showTrackOptionsSheet(
+      context,
+      ref,
+      track,
+      hasLocalPlaybackCandidate: isInHistory || isInLocalLibrary,
     );
   }
 }

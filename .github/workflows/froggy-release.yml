@@ -74,8 +74,11 @@ jobs:
           storeFile=froggy-release.jks
           EOF
             echo "Configured permanent release signing."
+          elif [ -n "$KEYSTORE_BASE64$KEYSTORE_PASSWORD$KEY_ALIAS$KEY_PASSWORD" ]; then
+            echo "::error::Release signing is partially configured. Set all four signing secrets."
+            exit 1
           else
-            echo "Signing secrets not set yet; falling back to default debug signing."
+            echo "::warning::Development signing is in use. APK updates require the same signing key."
           fi
 
       - name: Fetch Flutter packages & generate Froggy launcher icons
@@ -102,6 +105,11 @@ jobs:
           APK_NAME="Froggy-v${VERSION}-arm64-v8a.apk"
           cp "$APK_SRC" "release_out/$APK_NAME"
           (cd release_out && sha256sum "$APK_NAME" > SHA256SUMS.txt)
+          TOOLS_DIR="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          PACKAGE="$("$TOOLS_DIR/aapt" dump badging "release_out/$APK_NAME" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
+          test "$PACKAGE" = "com.amangamer.froggy"
+          "$TOOLS_DIR/apksigner" verify --verbose --print-certs "release_out/$APK_NAME" > release_out/SIGNING.txt
+          printf 'Package: %s\n' "$PACKAGE" >> release_out/SIGNING.txt
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
           ls -lh release_out/
@@ -124,5 +132,6 @@ jobs:
           files: |
             release_out/${{ steps.pkg.outputs.apk_name }}
             release_out/SHA256SUMS.txt
+            release_out/SIGNING.txt
           make_latest: true
           overwrite_files: true
