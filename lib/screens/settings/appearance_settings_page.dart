@@ -75,7 +75,7 @@ class AppearanceSettingsPage extends ConsumerWidget {
                   // Settings row.
                   SettingsItem(
                     title: style == AppThemeStyle.mornye
-                        ? 'Mornye'
+                        ? 'Froggy'
                         : 'Material',
                     titleTrailing: style == AppThemeStyle.mornye
                         ? const BetaBadge()

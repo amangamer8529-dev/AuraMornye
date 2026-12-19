@@ -950,12 +950,6 @@ extension _ArtistScreenSections on _ArtistScreenState {
     return Consumer(
       builder: (context, ref, child) {
         final isInHistory = ref.watch(history);
-        final isQueued = ref.watch(
-          downloadQueueLookupProvider.select(
-            (lookup) => lookup.byTrackId.containsKey(track.id),
-          ),
-        );
-
         final showLocalLibraryIndicator = ref.watch(
           settingsProvider.select(
             (s) => s.localLibraryEnabled && s.localLibraryShowDuplicates,
@@ -983,12 +977,7 @@ extension _ArtistScreenSections on _ArtistScreenState {
                 hasLocalPlaybackCandidate: isInHistory || isInLocalLibrary,
               ),
           child: InkWell(
-            onTap: () => _handlePopularTrackTap(
-              track,
-              isQueued: isQueued,
-              isInHistory: isInHistory,
-              isInLocalLibrary: isInLocalLibrary,
-            ),
+            onTap: () => _handlePopularTrackTap(track),
             onLongPress: () =>
                 TrackCollectionQuickActions.showTrackOptionsSheet(
                   context,
@@ -1164,64 +1153,12 @@ extension _ArtistScreenSections on _ArtistScreenState {
     );
   }
 
-  void _handlePopularTrackTap(
-    Track track, {
-    required bool isQueued,
-    required bool isInHistory,
-    required bool isInLocalLibrary,
-  }) async {
-    if (isQueued) return;
-
-    final settings = ref.read(settingsProvider);
-    if (settings.allowQualityVariants && (isInHistory || isInLocalLibrary)) {
-      _downloadTrack(track);
-      return;
-    }
-
-    final playedLocal = await playLocalIfAvailable(context, ref, track);
-    if (playedLocal) {
-      return;
-    }
-
-    _downloadTrack(track);
-  }
-
-  void _downloadTrack(Track track) {
-    final settings = ref.read(settingsProvider);
-    ref.read(settingsProvider.notifier).setHasSearchedBefore();
-
-    void enqueue(String service, {String? quality}) {
-      ref
-          .read(downloadQueueProvider.notifier)
-          .addToQueue(track, service, qualityOverride: quality);
-      showAddedToQueueSnackBar(context, track.name);
-    }
-
-    if (settings.askQualityBeforeDownload || settings.allowQualityVariants) {
-      DownloadServicePicker.show(
-        context,
-        recommendedService: _recommendedDownloadService(),
-        onSelect: (quality, service) {
-          if (!mounted) return;
-          enqueue(service, quality: quality);
-        },
-      );
-      return;
-    }
-
-    final extensionState = ref.read(extensionProvider);
-    final service = resolveEffectiveDownloadService(
-      settings.defaultService,
-      extensionState,
-    );
-    if (service.isEmpty) {
-      showAppSnackBar(
-        context,
-        content: Text(context.l10n.extensionsNoDownloadProvider),
-      );
-      return;
-    }
-    enqueue(service);
+  Future<void> _handlePopularTrackTap(Track track) async {
+    if (await playLocalIfAvailable(context, ref, track)) return;
+    if (!mounted) return;
+    if (await InstantStreamService.streamTrack(context, ref, track)) return;
+    if (!mounted) return;
+    showAppSnackBar(context, content: Text(context.l10n.streamUnavailable));
   }
 
   Widget _buildAlbumSection(

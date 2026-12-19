@@ -1,7 +1,7 @@
 name: mornye
 description: Froggy, extension-enabled high-resolution music player
 publish_to: "none"
-version: 5.5.7+185
+version: 5.5.8+186
 
 environment:
   sdk: ^3.10.0
@@ -213,7 +213,6 @@ flutter:
     - LICENSE
     - COPYING
     - assets/images/
-    - assets/brand/logo/png/mornye-lockup-horizontal-white@1x.png
     - assets/fonts/Inter-LICENSE.txt
     - assets/fonts/GoogleSansFlex-LICENSE.txt
     - assets/licenses/usb.txt

@@ -230,7 +230,7 @@ class _MornyeSelectionPillState extends State<MornyeSelectionPill>
       _loadedSelectionMaskProgram = program;
       if (mounted) setState(() => _maskProgram = program);
     } catch (error) {
-      debugPrint('Mornye selection mask unavailable: $error');
+      debugPrint('Froggy selection mask unavailable: $error');
     }
   }
 

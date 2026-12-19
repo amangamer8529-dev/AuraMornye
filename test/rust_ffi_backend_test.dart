@@ -413,11 +413,11 @@ void main() {
         desktopBackendLibraryCandidates(
           environment: {'MORNYE_DESKTOP_LIB': '/dev/libmornye_desktop.dylib'},
           operatingSystem: 'macos',
-          executable: '/Applications/Mornye.app/Contents/MacOS/Mornye',
+          executable: '/Applications/Froggy.app/Contents/MacOS/Froggy',
         ),
         [
           '/dev/libmornye_desktop.dylib',
-          '/Applications/Mornye.app/Contents/Frameworks/libmornye_desktop.dylib',
+          '/Applications/Froggy.app/Contents/Frameworks/libmornye_desktop.dylib',
         ],
       );
     });
@@ -427,9 +427,9 @@ void main() {
         desktopBackendLibraryCandidates(
           environment: const {},
           operatingSystem: 'windows',
-          executable: r'C:\Program Files\Mornye\mornye.exe',
+          executable: r'C:\Program Files\Froggy\mornye.exe',
         ),
-        [r'C:\Program Files\Mornye\mornye_desktop.dll'],
+        [r'C:\Program Files\Froggy\mornye_desktop.dll'],
       );
       expect(
         desktopBackendLibraryCandidates(

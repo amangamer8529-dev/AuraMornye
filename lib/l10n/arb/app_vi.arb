@@ -337,8 +337,8 @@
   "appearanceAccentPink": "Hồng",
   "appearanceGlassClarity": "Độ trong suốt hiệu ứng kính",
   "appearanceGlassOutlines": "Viền hiệu ứng kính",
-  "appearanceGlassOutlinesSubtitle": "Hiển thị đường viền trang trí quanh các khung kính của Mornye. Khi tắt, hiệu ứng làm mờ và khúc xạ vẫn được giữ nguyên.",
-  "appearanceGlassClaritySubtitle": "Điều chỉnh độ trong suốt của các menu và thanh điều hướng trong Mornye. Độ tương phản của chữ vẫn được giữ rõ nét.",
+  "appearanceGlassOutlinesSubtitle": "Hiển thị đường viền trang trí quanh các khung kính của Froggy. Khi tắt, hiệu ứng làm mờ và khúc xạ vẫn được giữ nguyên.",
+  "appearanceGlassClaritySubtitle": "Điều chỉnh độ trong suốt của các menu và thanh điều hướng trong Froggy. Độ tương phản của chữ vẫn được giữ rõ nét.",
   "appearanceGlassTinted": "Phủ màu",
   "appearanceGlassClear": "Xóa",
   "appearanceGlassClearPerformance": "Hiệu ứng kính trong suốt cao có thể tốn pin hơn và giảm độ mượt trên các máy đời cũ. Hãy giảm độ trong suốt nếu cần.",
@@ -1506,7 +1506,7 @@
   "@snackbarFileNotFound": {
     "description": "Snackbar - file doesn't exist"
   },
-  "snackbarSelectExtFile": "Vui lòng chọn một tệp .mornye-ext",
+  "snackbarSelectExtFile": "Chọn một tệp tiện ích",
   "@snackbarSelectExtFile": {
     "description": "Snackbar - wrong file type selected"
   },
@@ -2489,7 +2489,7 @@
   "@extensionsNoExtensions": {
     "description": "Empty state - no extensions"
   },
-  "extensionsNoExtensionsSubtitle": "Cài đặt các tệp .mornye-ext để thêm nhà cung cấp nguồn mới",
+  "extensionsNoExtensionsSubtitle": "Cài đặt tiện ích để thêm nhà cung cấp mới",
   "@extensionsNoExtensionsSubtitle": {
     "description": "Empty state subtitle"
   },
@@ -3479,7 +3479,7 @@
   "@tutorialWelcomeTitle": {
     "description": "Tutorial welcome page title"
   },
-  "tutorialWelcomeDesc": "Tìm hiểu cách tìm nhạc bằng các tiện ích mở rộng, chọn chất lượng mong muốn và quản lý tải xuống trong Mornye.",
+  "tutorialWelcomeDesc": "Tìm hiểu cách tìm nhạc bằng các tiện ích mở rộng, chọn chất lượng mong muốn và quản lý tải xuống trong Froggy.",
   "@tutorialWelcomeDesc": {
     "description": "Tutorial welcome page description"
   },
@@ -4934,9 +4934,9 @@
     "description": "Subtitle shown in the download location picker sheet"
   },
   "storageAutomaticFolder": "Thư mục tự động",
-  "storageAutomaticDownloadFolder": "Sử dụng thư mục Download/Mornye khi có quyền ghi, nếu không sẽ dùng bộ nhớ của ứng dụng",
+  "storageAutomaticDownloadFolder": "Sử dụng thư mục Download/Froggy khi có quyền ghi, nếu không sẽ dùng bộ nhớ của ứng dụng",
   "storageSafRecommended": "Tự chọn thư mục (Khuyên dùng)",
-  "storageDownloadFolderHint": "Trong trình chọn thư mục của Android, hãy mở thư mục Download và chọn Mornye. Nếu chưa có, hãy tạo mới bằng nút \"Thư mục mới\", sau đó nhấn \"Dùng thư mục này\" để cấp quyền truy cập.",
+  "storageDownloadFolderHint": "Trong trình chọn thư mục của Android, hãy mở thư mục Download và chọn Froggy. Nếu chưa có, hãy tạo mới bằng nút \"Thư mục mới\", sau đó nhấn \"Dùng thư mục này\" để cấp quyền truy cập.",
   "downloadFolderAccessLostTitle": "Mất quyền truy cập thư mục tải xuống",
   "@downloadFolderAccessLostTitle": {
     "description": "Title of the warning banner shown in Files settings when the saved SAF folder grant is no longer valid"

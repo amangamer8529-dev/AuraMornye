@@ -90,7 +90,7 @@ String linkDefaultDeviceName() {
   } on Object {
     // Some sandboxes hide the host name.
   }
-  return 'Mornye';
+  return 'Froggy';
 }
 
 String? _cleanName(String? name) {
@@ -385,10 +385,10 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
     if (!_phone) return linkDefaultDeviceName();
     try {
       return _cleanName(await ref.read(linkPhoneHostIdentityProvider).name()) ??
-          'Mornye';
+          'Froggy';
     } on Object catch (error) {
       _log.w('Could not read this phone\'s name: $error');
-      return 'Mornye';
+      return 'Froggy';
     }
   }
 
@@ -514,7 +514,7 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
         _trustedSubnets = trustNetwork ? subnets : const [];
       }
     } on Object catch (error) {
-      _log.w('Could not read the Mornye Link settings: $error');
+      _log.w('Could not read the Froggy Link settings: $error');
     }
     name ??= await _defaultName();
     if (!ref.mounted) return;
@@ -538,7 +538,7 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
     try {
       await write(await SharedPreferences.getInstance());
     } on Object catch (error) {
-      _log.w('Could not save the Mornye Link settings: $error');
+      _log.w('Could not save the Froggy Link settings: $error');
     }
   }
 
@@ -549,7 +549,7 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
         Object error,
         StackTrace stack,
       ) {
-        _log.e('Mornye Link step failed', error, stack);
+        _log.e('Froggy Link step failed', error, stack);
       });
 
   /// Turns the server on or off and remembers the choice.
@@ -666,7 +666,7 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
       if (!ref.mounted) return;
       state = state.copyWith(phase: LinkHostPhase.running, server: server);
     } on Object catch (error, stack) {
-      _log.e('Could not start Mornye Link', error, stack);
+      _log.e('Could not start Froggy Link', error, stack);
       _cancelBackend();
       if (ref.mounted) {
         state = state.copyWith(
@@ -692,7 +692,7 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
       }
       return status.server;
     } on Object catch (error) {
-      _log.d('No running Mornye Link server: $error');
+      _log.d('No running Froggy Link server: $error');
       return null;
     }
   }
@@ -708,7 +708,7 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
         await _backend.stop();
         _log.i('Link: host stopped ($reason)');
       } on Object catch (error) {
-        _log.w('Could not stop Mornye Link: $error');
+        _log.w('Could not stop Froggy Link: $error');
       }
     }
     // After the stop, so an export finishing meanwhile fetches nothing.
@@ -1437,7 +1437,7 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
       if (changed) _lastSentState = null;
       _onPlayerChanged();
     } on Object catch (error, stack) {
-      _log.e('Could not export the Mornye Link catalog', error, stack);
+      _log.e('Could not export the Froggy Link catalog', error, stack);
       _rescanAfterExport.addAll(rescan);
     } finally {
       _exporting = false;
@@ -1630,7 +1630,7 @@ class LinkDesktopHost extends Notifier<LinkDesktopHostState> {
       _serverStarted = false;
       unawaited(
         _backend.stop().catchError((Object error) {
-          _log.w('Could not stop Mornye Link: $error');
+          _log.w('Could not stop Froggy Link: $error');
         }),
       );
     }

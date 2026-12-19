@@ -306,7 +306,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Mornye Link · nas.test'), findsOneWidget);
+    expect(find.text('Froggy Link · nas.test'), findsOneWidget);
 
     // The pencil opens the quality alone: Link manages the address.
     await tester.tap(find.byIcon(CupertinoIcons.pencil));
@@ -1055,7 +1055,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Mornye Link · 192.168.1.20'), findsOneWidget);
+      expect(find.text('Froggy Link · 192.168.1.20'), findsOneWidget);
       expect(find.text('Subsonic · nas.test'), findsOneWidget);
       // The connections are rows of one group, not a card each.
       final group = find.ancestor(

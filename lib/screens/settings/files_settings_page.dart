@@ -150,7 +150,7 @@ class _FilesSettingsPageState extends ConsumerState<FilesSettingsPage> {
                             ? context.l10n.setupAppDocumentsFolder
                             : isDesktopPlatform
                             ? 'Music/$desktopOutputFolderName'
-                            : 'Download/Mornye')
+                            : 'Download/Froggy')
                       : settings.downloadDirectory,
                   onTap: () => _pickDirectory(context, ref),
                 ),
@@ -595,7 +595,7 @@ class _FilesSettingsPageState extends ConsumerState<FilesSettingsPage> {
   }
 
   Future<String> _getDefaultAndroidDirectory() async {
-    const directDownloadPath = '/storage/emulated/0/Download/Mornye';
+    const directDownloadPath = '/storage/emulated/0/Download/Froggy';
     try {
       final downloadDir = Directory(directDownloadPath);
       if (!await downloadDir.exists()) {
@@ -607,7 +607,7 @@ class _FilesSettingsPageState extends ConsumerState<FilesSettingsPage> {
       final externalDir = await getExternalStorageDirectory();
       if (externalDir != null) {
         final downloadDir = Directory(
-          '${externalDir.parent.parent.parent.parent.path}/Download/Mornye',
+          '${externalDir.parent.parent.parent.parent.path}/Download/Froggy',
         );
         if (!await downloadDir.exists()) {
           await downloadDir.create(recursive: true);
@@ -616,7 +616,7 @@ class _FilesSettingsPageState extends ConsumerState<FilesSettingsPage> {
       }
     } catch (_) {}
     final appDir = await getApplicationDocumentsDirectory();
-    final fallbackDir = Directory('${appDir.path}/Mornye');
+    final fallbackDir = Directory('${appDir.path}/Froggy');
     if (!await fallbackDir.exists()) await fallbackDir.create(recursive: true);
     return fallbackDir.path;
   }
@@ -947,31 +947,31 @@ class _FilesSettingsPageState extends ConsumerState<FilesSettingsPage> {
                     'none',
                     context.l10n.folderOrganizationNone,
                     context.l10n.folderOrganizationNoneSubtitle,
-                    'Mornye/$track',
+                    'Froggy/$track',
                   ),
                   (
                     'playlist',
                     context.l10n.folderOrganizationByPlaylist,
                     context.l10n.folderOrganizationByPlaylistSubtitle,
-                    'Mornye/${l10n.folderExamplePlaylistName}/$track',
+                    'Froggy/${l10n.folderExamplePlaylistName}/$track',
                   ),
                   (
                     'artist',
                     context.l10n.folderOrganizationByArtist,
                     context.l10n.folderOrganizationByArtistSubtitle,
-                    'Mornye/${l10n.folderExampleArtistName}/$track',
+                    'Froggy/${l10n.folderExampleArtistName}/$track',
                   ),
                   (
                     'album',
                     context.l10n.folderOrganizationByAlbum,
                     context.l10n.folderOrganizationByAlbumSubtitle,
-                    'Mornye/${l10n.folderExampleAlbumName}/$track',
+                    'Froggy/${l10n.folderExampleAlbumName}/$track',
                   ),
                   (
                     'artist_album',
                     context.l10n.folderOrganizationByArtistAlbum,
                     context.l10n.folderOrganizationByArtistAlbumSubtitle,
-                    'Mornye/${l10n.trackArtist}/${l10n.trackAlbum}/$track',
+                    'Froggy/${l10n.trackArtist}/${l10n.trackAlbum}/$track',
                   ),
                   (
                     'custom',

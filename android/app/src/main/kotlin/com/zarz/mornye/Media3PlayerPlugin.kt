@@ -42,7 +42,7 @@ class Media3PlayerPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         messenger = binding.binaryMessenger
         generation++
         players = HashMap()
-        thread = HandlerThread("Mornye-Media3").apply { start() }
+        thread = HandlerThread("Froggy-Media3").apply { start() }
         worker = Handler(requireNotNull(thread).looper)
         methods = MethodChannel(messenger, CHANNEL)
         methods.setMethodCallHandler(this)

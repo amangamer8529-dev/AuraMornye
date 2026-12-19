@@ -54,6 +54,7 @@ import 'package:mornye/screens/extension_collection_screens.dart'
     show ExtensionAlbumScreen;
 import 'package:mornye/controllers/clickable_metadata.dart';
 import 'package:mornye/controllers/local_playback.dart';
+import 'package:mornye/services/instant_stream_service.dart';
 import 'package:mornye/controllers/selection_mode_mixin.dart';
 import 'package:mornye/controllers/track_history_snapshot.dart';
 import 'package:mornye/widgets/download_service_picker.dart';
@@ -722,6 +723,7 @@ class _ArtistScreenState extends ConsumerState<ArtistScreen>
       audioModes: data['audio_modes']?.toString(),
       source: data['provider_id']?.toString() ?? widget.extensionId,
       previewUrl: data['preview_url']?.toString(),
+      streamUrl: normalizeRemoteHttpUrl(data['stream_url']?.toString()),
       explicit: parseExplicitFlag(data['explicit']),
     );
   }

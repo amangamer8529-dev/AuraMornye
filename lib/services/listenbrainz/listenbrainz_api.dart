@@ -133,8 +133,8 @@ Map<String, Object> listenBrainzMetadata(ScrobbleTrack track) {
         'duration_ms': duration.inMilliseconds,
       'isrc': ?track.isrc,
       'tracknumber': ?track.trackNumber,
-      'media_player': 'Mornye',
-      'submission_client': 'Mornye',
+      'media_player': 'Froggy',
+      'submission_client': 'Froggy',
       'submission_client_version': AppInfo.version,
     },
   };

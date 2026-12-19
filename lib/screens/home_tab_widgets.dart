@@ -396,12 +396,7 @@ class _TrackItemWithStatus extends ConsumerWidget {
     if (!context.mounted) return;
     if (await InstantStreamService.streamTrack(context, ref, track)) return;
     if (!context.mounted) return;
-    TrackCollectionQuickActions.showTrackOptionsSheet(
-      context,
-      ref,
-      track,
-      hasLocalPlaybackCandidate: isInHistory || isInLocalLibrary,
-    );
+    showAppSnackBar(context, content: Text(context.l10n.streamUnavailable));
   }
 }
 

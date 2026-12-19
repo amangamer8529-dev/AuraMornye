@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:mornye/models/track.dart';
-import 'package:mornye/providers/download_queue_provider.dart';
+import 'package:mornye/services/instant_stream_service.dart';
+import 'package:mornye/widgets/app_snack_bar.dart';
+import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/providers/local_library_provider.dart';
 import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
@@ -14,11 +16,8 @@ import 'package:mornye/widgets/in_library_badge.dart';
 import 'package:mornye/widgets/preview_button.dart';
 import 'package:mornye/widgets/track_collection_quick_actions.dart';
 
-/// Track row shared by the album and playlist screens. Tap offers another
-/// download when quality variants are enabled, otherwise it plays the local
-/// copy when one exists and falls back to [onDownload]. Long-press opens the
-/// track options sheet. Callers supply [leading] (track number, cover art,
-/// ...) and choose whether the artist name links to the artist screen.
+/// A song in an album or playlist. A tap plays it and a long press opens
+/// options. Only an explicit download action may save a new file.
 class TrackListTile extends ConsumerWidget {
   final Track track;
   final ProviderListenable<bool> history;
@@ -72,12 +71,6 @@ class TrackListTile extends ConsumerWidget {
     final isInHistory = ref.watch(history);
     final playback = ref.watch(
       catalogTrackPlaybackUiProvider(catalogTrackKey(track)),
-    );
-
-    final isQueued = ref.watch(
-      downloadQueueLookupProvider.select(
-        (lookup) => lookup.byTrackId.containsKey(track.id),
-      ),
     );
 
     final showLocalLibraryIndicator = ref.watch(
@@ -152,11 +145,14 @@ class TrackListTile extends ConsumerWidget {
       ),
       onTap: isSelectionMode
           ? onToggleSelection
-          : () => _handleTap(
+          : () => activate(
               context,
               ref,
-              isQueued: isQueued,
-              hasLocalPlaybackCandidate: hasLocalPlaybackCandidate,
+              track,
+              isInHistory: isInHistory,
+              onDownload: onDownload,
+              queue: queue,
+              queueIndex: queueIndex,
             ),
       onLongPress:
           onEnterSelectionMode ??
@@ -172,36 +168,7 @@ class TrackListTile extends ConsumerWidget {
     );
   }
 
-  void _handleTap(
-    BuildContext context,
-    WidgetRef ref, {
-    required bool isQueued,
-    required bool hasLocalPlaybackCandidate,
-  }) async {
-    if (isQueued) return;
-
-    final settings = ref.read(settingsProvider);
-    if (settings.allowQualityVariants && hasLocalPlaybackCandidate) {
-      onDownload(forceQualityPicker: true);
-      return;
-    }
-
-    final playedLocal = await playLocalIfAvailable(
-      context,
-      ref,
-      track,
-      queue: queue,
-      queueIndex: queueIndex,
-    );
-    if (playedLocal) {
-      return;
-    }
-
-    onDownload();
-  }
-
-  /// What a tap on the row does, for the desktop song table: offers another
-  /// quality, plays the local copy, or downloads [track].
+  /// One activation path for song rows and the desktop table.
   static Future<void> activate(
     BuildContext context,
     WidgetRef ref,
@@ -211,24 +178,6 @@ class TrackListTile extends ConsumerWidget {
     List<Track>? queue,
     int queueIndex = 0,
   }) async {
-    if (ref.read(downloadQueueLookupProvider).byTrackId.containsKey(track.id)) {
-      return;
-    }
-    final settings = ref.read(settingsProvider);
-    final isInLocalLibrary =
-        settings.localLibraryEnabled &&
-        settings.localLibraryShowDuplicates &&
-        ref
-            .read(localLibraryProvider)
-            .existsInLibrary(
-              isrc: track.isrc,
-              trackName: track.name,
-              artistName: track.artistName,
-            );
-    if (settings.allowQualityVariants && (isInHistory || isInLocalLibrary)) {
-      onDownload(forceQualityPicker: true);
-      return;
-    }
     if (await playLocalIfAvailable(
       context,
       ref,
@@ -238,7 +187,10 @@ class TrackListTile extends ConsumerWidget {
     )) {
       return;
     }
-    onDownload();
+    if (!context.mounted) return;
+    if (await InstantStreamService.streamTrack(context, ref, track)) return;
+    if (!context.mounted) return;
+    showAppSnackBar(context, content: Text(context.l10n.streamUnavailable));
   }
 }
 

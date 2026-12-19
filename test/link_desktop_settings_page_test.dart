@@ -91,7 +91,7 @@ void main() {
       tester,
     ) async {
       await pumpPage(tester, mornye: mornye, enabled: false);
-      expect(find.text('Share with Mornye on your phone'), findsOneWidget);
+      expect(find.text('Share with Froggy on your phone'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('link-enable')),

@@ -29,7 +29,7 @@ class BackgroundWorkService : Service() {
 
     companion object {
         private const val CHANNEL_ID = "background_work"
-        private const val WAKELOCK_TAG = "Mornye:BackgroundWorkWakeLock"
+        private const val WAKELOCK_TAG = "Froggy:BackgroundWorkWakeLock"
         // A late notification write from an old instance cannot replace a new
         // instance's notification, and cleanup cancels only its own id.
         private val notificationIds = AtomicInteger(0x4D570000)
@@ -118,7 +118,7 @@ class BackgroundWorkService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        notificationThread = HandlerThread("Mornye-work-notifications").apply { start() }
+        notificationThread = HandlerThread("Froggy-work-notifications").apply { start() }
         notificationHandler = Handler(notificationThread.looper)
         notificationRefresh = CoalescingWorkRefresh(
             schedule = { task, delay ->
@@ -146,7 +146,7 @@ class BackgroundWorkService : Service() {
         if (stopping) return START_NOT_STICKY
         // startForegroundService requires startForeground even when the work
         // already ended before this command arrived.
-        val current = latestWork() ?: Work("Mornye", "", -1, false)
+        val current = latestWork() ?: Work("Froggy", "", -1, false)
         if (!inForeground) {
             val notification = buildNotification(current)
             try {

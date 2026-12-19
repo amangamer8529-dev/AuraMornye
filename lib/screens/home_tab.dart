@@ -109,6 +109,7 @@ import 'package:mornye/services/album_completeness.dart';
 import 'package:mornye/services/home_recommendations.dart'
     show homeRecommendationShelvesApart;
 import 'package:mornye/services/instant_stream_service.dart';
+import 'package:mornye/widgets/froggy_streams.dart';
 import 'package:mornye/services/library_database.dart';
 import 'package:mornye/services/library_mixes.dart'
     show LibraryMixKind, stableTextHash;
@@ -245,6 +246,38 @@ class _HomeTabState extends ConsumerState<HomeTab>
       context.isMornye &&
       isDesktopPlatform;
   bool _searchesLibrary = false;
+  bool? _streamsSelected;
+
+  bool get _streamSearch {
+    if (!_showsSearch || _searchingLibrary) return false;
+    final settings = ref.read(settingsProvider);
+    if (!settings.usesBuiltInPlayer) return false;
+    if (_streamsSelected case final selected?) return selected;
+    final extensions = ref.read(extensionProvider);
+    return (extensions.isInitialized || extensions.error != null) &&
+        (settings.searchProvider ?? '').isEmpty &&
+        !HomeSearchProviderPolicy.hasProvider(
+          settings.searchProvider,
+          extensions.extensions,
+        ) &&
+        ref.read(homeFeedExtensionProvider) == null;
+  }
+
+  void _selectStreamSearch(bool enabled) {
+    if (_streamSearch == enabled) return;
+    _liveSearchDebounce?.cancel();
+    _searchGeneration++;
+    final text = _urlController.text.trim();
+    setState(() {
+      _streamsSelected = enabled;
+      _lastSearchQuery = null;
+      _activeSearchInput = null;
+    });
+    if (text.length >= _minSubmitSearchChars && !looksLikeUrlOrSpotifyUri(text)) {
+      _performSearch(text);
+    }
+  }
+
   String _libraryQuery = '';
   Timer? _libraryQueryDebounce;
   bool get _searchingLibrary => _searchesLibrary && _offersLibraryScope;
@@ -570,6 +603,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
   }
 
   bool _isLiveSearchEnabled() {
+    if (_streamSearch) return true;
     final settings = ref.read(settingsProvider);
     final extState = ref.read(extensionProvider);
     if (!extState.isInitialized && extState.error == null) return true;
@@ -609,7 +643,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
     }
 
     // The first character replaces the empty field's actions with Clear.
-    if (wasEmpty) setState(() {});
+    if (wasEmpty || _streamSearch) setState(() {});
 
     if (_searchingLibrary) {
       _libraryQueryDebounce?.cancel();
@@ -645,6 +679,12 @@ class _HomeTabState extends ConsumerState<HomeTab>
   }
 
   Future<void> _performSearch(String query, {String? filterOverride}) async {
+    if (_streamSearch) {
+      if (!looksLikeUrlOrSpotifyUri(query)) {
+        setState(() => _activeSearchInput = query.trim());
+      }
+      return;
+    }
     final generation = ++_searchGeneration;
     var extState = ref.read(extensionProvider);
     if (!extState.isInitialized && extState.error == null) {
@@ -1004,6 +1044,12 @@ class _HomeTabState extends ConsumerState<HomeTab>
       extensions,
     );
     final searchToolbar = _offersLibraryScope;
+    final builtIn = ref.watch(settingsProvider.select((s) => s.usesBuiltInPlayer));
+    final canStream = builtIn && !looksLikeUrlOrSpotifyUri(searchText);
+    final streamSearch = canStream && _streamSearch;
+    final showStreamsShelf = _showsHome &&
+        builtIn &&
+        !ref.watch(homeOfflineProvider.select((s) => s.value ?? false));
     // Search opens on the feed when one shows or may still arrive. The
     // Mornye desktop page turns it into Browse tiles instead.
     final feedExpected =
@@ -1150,6 +1196,35 @@ class _HomeTabState extends ConsumerState<HomeTab>
               AppRefreshIndicator.sliver(enabled: showExplore || showFeedError),
               if (_showsHome) const SliverToBoxAdapter(child: AppCrashBanner()),
               if (_showsSearch && !searchToolbar) _buildSearchBarSliver(),
+              if (showStreamsShelf) const FroggyStreams(shelf: true),
+              if (_showsSearch && canStream && !_searchingLibrary)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        AppChoiceChip(
+                          label: Text(context.l10n.streamMusic),
+                          selected: streamSearch,
+                          singleChoice: true,
+                          onSelected: (_) => _selectStreamSearch(true),
+                        ),
+                        AppChoiceChip(
+                          label: Text(context.l10n.extensionsTitle),
+                          selected: !streamSearch,
+                          singleChoice: true,
+                          onSelected: (_) => _selectStreamSearch(false),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              if (streamSearch) ...[
+                if (!hasSearchInput || _activeSearchInput == searchText)
+                  FroggyStreams(query: searchText),
+              ] else ...[
               _buildHomeIntroSliver(
                 sectionMotion: sectionMotion,
                 colorScheme: colorScheme,
@@ -1198,6 +1273,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
                   hasActiveSearchSurface: hasActiveSearchSurface,
                   showEmptySearchResult: showEmptySearchResult,
                 ),
+              ],
               const NavBarSliverSpacer(),
             ],
           ),

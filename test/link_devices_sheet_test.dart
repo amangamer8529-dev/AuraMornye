@@ -1169,7 +1169,7 @@ void main() {
 
         expect(find.byType(LinkDevicesSheet), findsNothing);
         final message = find.text(
-          'Update Mornye on Studio PC to play together',
+          'Update Froggy on Studio PC to play together',
         );
         expect(message, findsOneWidget);
         // The message wears the style's own chrome.

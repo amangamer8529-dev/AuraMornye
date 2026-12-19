@@ -152,7 +152,7 @@ HomeLinkDevice? homeLinkDevice({
   if (!hostRunning || hostClients.isEmpty) return null;
   final name = hostClients.first.name.trim();
   return (
-    name: name.isEmpty ? 'Mornye' : name,
+    name: name.isEmpty ? 'Froggy' : name,
     count: hostClients.length,
     phone: true,
     hosting: true,

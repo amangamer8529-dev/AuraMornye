@@ -136,7 +136,7 @@ internal class CastOutputPlugin : FlutterPlugin, ActivityAware, EventChannel.Str
                 "state" -> result.success(snapshot())
                 "show" -> {
                     val host = activity as? FragmentActivity
-                        ?: throw IllegalStateException("Open Mornye to choose a TV")
+                        ?: throw IllegalStateException("Open Froggy to choose a TV")
                     initialize()
                     val button = MediaRouteButton(ContextThemeWrapper(
                         host, androidx.appcompat.R.style.Theme_AppCompat_DayNight))
@@ -369,7 +369,7 @@ internal class CastOutputPlugin : FlutterPlugin, ActivityAware, EventChannel.Str
             if (on) {
                 val lock = multicastLock
                     ?: (context.getSystemService(Context.WIFI_SERVICE) as WifiManager)
-                        .createMulticastLock("Mornye:CastDiscovery")
+                        .createMulticastLock("Froggy:CastDiscovery")
                         .apply { setReferenceCounted(false) }
                         .also { multicastLock = it }
                 if (!lock.isHeld) lock.acquire()
@@ -434,7 +434,7 @@ internal class CastOutputPlugin : FlutterPlugin, ActivityAware, EventChannel.Str
         try {
             val wifi = context.getSystemService(Context.WIFI_SERVICE) as WifiManager
             @Suppress("DEPRECATION")
-            wifiLock = wifi.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "Mornye:Cast").apply {
+            wifiLock = wifi.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "Froggy:Cast").apply {
                 setReferenceCounted(false)
                 acquire()
             }
@@ -452,7 +452,7 @@ internal class CastOutputPlugin : FlutterPlugin, ActivityAware, EventChannel.Str
         try {
             val lock = handoverLock
                 ?: (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
-                    .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Mornye:CastHandover")
+                    .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Froggy:CastHandover")
                     .apply { setReferenceCounted(false) }
                     .also { handoverLock = it }
             lock.acquire(HANDOVER_WAKE_MS)

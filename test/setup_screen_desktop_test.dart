@@ -75,7 +75,7 @@ void main() {
       MornyeTheme.build(Brightness.dark).colorScheme.primary,
     );
     expect(tester.getTopRight(next).dx, lessThanOrEqualTo(700 + 220));
-    final title = tester.widget<Text>(find.text('Mornye'));
+    final title = tester.widget<Text>(find.text('Froggy'));
     expect(title.style?.fontSize, 26);
 
     await tester.tap(next);
@@ -96,7 +96,7 @@ void main() {
 
     await tester.tap(pushButton('Next'));
     await tester.pumpAndSettle();
-    expect(find.text('/Users/listener/Music/Mornye'), findsOneWidget);
+    expect(find.text('/Users/listener/Music/Froggy'), findsOneWidget);
     expect(pushButton('Change folder'), findsOneWidget);
     expect(pushButton('Get Started'), findsOneWidget);
     expect(

@@ -3,17 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mornye/models/track.dart';
 import 'package:mornye/providers/extension_provider.dart';
 import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/preview_player_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/services/platform_bridge.dart';
 import 'package:mornye/services/playable_media.dart';
 import 'package:mornye/utils/logger.dart';
-import 'package:mornye/widgets/app_snack_bar.dart';
 
 final _log = AppLogger('InstantStream');
 
-/// Only play links supplied by the selected provider. A preview may be
-/// shorter than the song and uses the dedicated preview player.
+/// Play only a full stream supplied by the selected provider. Short
+/// excerpts are exclusively available through the separate preview button.
 class InstantStreamService {
   static const _timeout = Duration(seconds: 8);
 
@@ -82,30 +80,14 @@ class InstantStreamService {
     }
     if (!context.mounted) return false;
 
+    if (stream == null) return false;
     try {
-      if (stream != null) {
-        await ref
-            .read(musicPlayerControllerProvider)
-            .playSingle(playableFromTrack(current, stream));
-        return true;
-      }
-
-      final preview = current.previewUrl?.trim();
-      if (preview == null || preview.isEmpty) return false;
-      if (playableUrl(preview) == null &&
-          Uri.tryParse(preview)?.scheme != deferredPreviewScheme) {
+      final player = ref.read(musicPlayerControllerProvider);
+      if (player.remote == null && await player.ensureInitialized() == null) {
         return false;
       }
-      final refresh = ref.read(previewLinkRefreshProvider);
-      await ref
-          .read(previewPlayerProvider.notifier)
-          .play(preview, refresh: () => refresh(current));
-      if (!context.mounted) return true;
-      if (!ref.read(previewPlayerProvider).isActiveUrl(preview)) return false;
-      showAppSnackBar(
-        context,
-        content: const Text('Playing available preview'),
-      );
+      if (!context.mounted) return false;
+      await player.playSingle(playableFromTrack(current, stream));
       return true;
     } catch (_) {
       _log.w('Playback could not start from the selected source');

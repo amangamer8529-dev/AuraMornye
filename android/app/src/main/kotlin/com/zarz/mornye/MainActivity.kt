@@ -344,7 +344,7 @@ class MainActivity: DiscordRpcActivity() {
             mapOf(LARGE_JSON_RESULT_FILE_KEY to file.absolutePath)
         } catch (e: Exception) {
             android.util.Log.w(
-                "Mornye",
+                "Froggy",
                 "Failed to spill large bridge JSON result to file: ${e.message}",
             )
             payload
@@ -450,7 +450,7 @@ class MainActivity: DiscordRpcActivity() {
             }
             val best = modes.maxByOrNull { it.refreshRate } ?: return
             android.util.Log.i(
-                "Mornye",
+                "Froggy",
                 "Display at ${current.refreshRate} Hz of " +
                     "${modes.map { it.refreshRate.toInt() }.sorted()}, " +
                     "asking for ${best.refreshRate} Hz",
@@ -460,7 +460,7 @@ class MainActivity: DiscordRpcActivity() {
             attributes.preferredDisplayModeId = best.modeId
             window.attributes = attributes
         } catch (e: Exception) {
-            android.util.Log.w("Mornye", "Refresh rate request failed: ${e.message}")
+            android.util.Log.w("Froggy", "Refresh rate request failed: ${e.message}")
         }
     }
 
@@ -505,7 +505,7 @@ class MainActivity: DiscordRpcActivity() {
     }
 
     internal fun reportLibraryScanError(path: String, operation: String, message: String) {
-        android.util.Log.e("Mornye", "Library scan: $operation [$path]: $message")
+        android.util.Log.e("Froggy", "Library scan: $operation [$path]: $message")
         recordSafScanFailure(path, message)
         val payload = mapOf(
             "path" to path,
@@ -666,7 +666,7 @@ class MainActivity: DiscordRpcActivity() {
                             result.success(
                                 LinkConnectionService.start(
                                     this@MainActivity,
-                                    call.argument<String>("name") ?: "Mornye",
+                                    call.argument<String>("name") ?: "Froggy",
                                 ),
                             )
                         }

@@ -12,51 +12,46 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Check branding and streaming provider
+      - name: Verify catalog and media support
         run: |
           python3 - <<'PY'
-          import re, pathlib, json, urllib.request as u
-          headers={'User-Agent':'Froggy/5.5.8 (https://github.com/amangamer8529-dev/AuraMornye)','Accept':'application/json'}
-          def get(url):
-              with u.urlopen(u.Request(url,headers=headers),timeout=10) as f:
-                  print('response',f.status,f.headers.get('Content-Type'))
-                  return json.load(f)
-          def probe(url):
-              with u.urlopen(u.Request(url,headers={'User-Agent':headers['User-Agent'],'Range':'bytes=0-1023'}),timeout=12) as f:
-                  print('Stream probe',f.status,f.headers.get('Content-Type'),len(f.read(1024)),f.headers.get('Content-Range'))
-          from urllib.parse import quote
-          urls={
-              'Audius':'https://api.audius.co/v1/tracks/search?query=piano&limit=8',
-              'Archive':'https://archive.org/advancedsearch.php?q=collection%3Anetlabels%20AND%20mediatype%3Aaudio%20AND%20licenseurl%3A%2A%20AND%20format%3A%22VBR%20MP3%22%20AND%20piano&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=creator&sort%5B%5D=downloads+desc&rows=5&output=json',
-              'Commons':'https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch=piano%20filetype%3Aaudio&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url%7Cmime%7Csize',
-              'Openverse':'https://api.openverse.org/v1/audio/?q=piano&category=music&page_size=5'
-          }
-          for name,url in urls.items():
-              print(name)
+          import json,re,urllib.request as u
+          for path in ['trending?limit=24','search?limit=24&query=guitar']:
               try:
-                  d=get(url)
-                  if name=='Audius':
-                      t=d['data'][0]
-                      print({k:t.get(k) for k in ['is_streamable','is_stream_gated','is_unlisted','is_delete','duration','access','allowed_api_keys']})
-                      if not t.get('is_stream_gated') and t.get('is_streamable') and re.fullmatch(r'[a-zA-Z0-9_-]+',t['id']): probe('https://api.audius.co/v1/tracks/'+t['id']+'/stream')
-                  if name=='Archive':
-                      rows=d['response']['docs']
-                      print('releases',len(rows))
-                      for row in rows[:2]:
-                          identifier=quote(row['identifier'],safe='')
-                          blob=get('https://archive.org/metadata/'+identifier)
-                          songs=[f for f in blob['files'] if f.get('format')=='VBR MP3' and not f.get('private')]
-                          if not songs: continue
-                          print('MP3s',len(songs),'fields',list(songs[0].keys()),'license',str(blob['metadata'].get('licenseurl'))[:55])
-                          probe('https://archive.org/download/'+identifier+'/'+quote(songs[0]['name']))
-                          break
-                  if name=='Commons':
-                      info=next(iter(d['query']['pages'].values()))['imageinfo'][0]
-                      if info['url'].startswith('https://upload.wikimedia.org/'): probe(info['url'])
-                  if name=='Openverse':
-                      print('tracks',len(d['results']),[t['source'] for t in d['results']])
-              except u.HTTPError as exc:
-                  print('Service error',exc.code,exc.read(160).decode(errors='replace'))
-              except Exception as exc:
-                  print('Could not verify',type(exc).__name__)
+                  headers={'User-Agent':'Froggy/5.5.8 (https://github.com/amangamer8529-dev/AuraMornye)','Accept':'application/json'}
+                  with u.urlopen(u.Request('https://api.audius.co/v1/tracks/'+path,headers=headers),timeout=12) as r:
+                      rows=json.load(r)['data']
+                  songs=[t for t in rows if t.get('is_streamable') and t.get('access',{}).get('stream') and not t.get('allowed_api_keys') and not t.get('stream_conditions') and t.get('duration',0)>0 and not any(t.get(k) for k in ['is_stream_gated','is_unlisted','is_delete','is_scheduled_release','is_explicit'])]
+                  print('Public tracks',path,len(songs))
+                  key=songs[0]['id']
+                  assert re.fullmatch('[a-zA-Z0-9_-]+',key)
+                  req=u.Request('https://api.audius.co/v1/tracks/'+key+'/stream',headers={'User-Agent':'Froggy/5.5.8','Range':'bytes=0-1023'})
+                  with u.urlopen(req,timeout=12) as audio:
+                      print('Media bytes',audio.status,audio.headers.get('Content-Type'),len(audio.read(1024)),audio.headers.get('Content-Range'))
+              except Exception as e: print('Streaming error',type(e).__name__,str(e)[:100])
           PY
+          git grep -n 'mornyeLockupAsset\|mornye-lockup\|mornye-wordmark' -- '*.dart' || true
+          git grep -n -E "['\"][^'\"]*(mornye_backup|mornye-|[Mm]ornye [A-Z]|/Mornye|Mornye['\"])" -- 'lib/*.dart' | grep -v -E "[: ](///|//|import |export |part )|package:mornye|\bkey: " | cut -c1-160 | head -85 || true
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: .fvmrc
+          cache: true
+      - name: Format, analyze and test
+        run: |
+          dart scripts/prepare_flutter_sdk.dart
+          flutter pub get > /tmp/pub.log || { tail -30 /tmp/pub.log; exit 1; }
+          dart scripts/gen_l10n.dart
+          dart format lib test >/tmp/format.log
+          cat /tmp/format.log
+          echo 'START_FORMAT_DIFF'
+          git diff -U1 -- 'lib/*.dart' 'test/*.dart' ':!lib/l10n/*'
+          echo 'END_FORMAT_DIFF'
+          fail=0
+          flutter analyze --no-pub > /tmp/analyzer 2>&1 || fail=1
+          cat /tmp/analyzer
+          flutter test --no-pub -r expanded test/froggy_streams_test.dart test/search_result_play_local_test.dart test/track_list_tile_selection_test.dart test/tutorial_copy_test.dart test/album_track_metadata_test.dart test/auto_backup_test.dart test/relay_stream_gateway_test.dart test/home_search_tabs_test.dart > /tmp/suite 2>&1 || fail=1
+          grep -A9 -E "Error:|FAIL|\[E\]|Expected:|Exception caught|EXCEPTION CAUGHT|All tests passed" /tmp/suite | head -200 || true
+          tail -6 /tmp/suite
+          exit "$fail"

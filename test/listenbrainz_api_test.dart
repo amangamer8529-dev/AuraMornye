@@ -214,7 +214,7 @@ void main() {
     expect(info['duration_ms'], 240000);
     expect(info['isrc'], 'XX0000000001');
     expect(info['tracknumber'], 3);
-    expect(info['submission_client'], 'Mornye');
+    expect(info['submission_client'], 'Froggy');
     final sparse =
         ((bodies[2]['payload'] as List)[1] as Map)['track_metadata'] as Map;
     expect(sparse.containsKey('release_name'), isFalse);
