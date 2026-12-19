@@ -47,32 +47,12 @@ class AboutPage extends StatelessWidget {
               children: [
                 _ContributorItem(
                   name: AppInfo.mobileAuthor,
-                  description: context.l10n.aboutMobileDeveloper,
-                  githubUsername: AppInfo.mobileAuthor,
-                  showDivider: true,
-                ),
-                _ContributorItem(
-                  name: 'Amonoman',
-                  description: context.l10n.aboutAppManager,
-                  githubUsername: 'Amonoman',
-                  showDivider: true,
-                ),
-                _ContributorItem(
-                  name: 'Ruubiiiii',
-                  description:
-                      'Provided many APIs and backend resources. A huge help for the project!',
-                  githubUsername: 'Ruubiiiii',
+                  description: 'Creator of Froggy (Created by SuperAMAN)',
+                  githubUsername: 'amangamer8529-dev',
                   showDivider: false,
                 ),
               ],
             ),
-
-            SliverToBoxAdapter(
-              child: SettingsSectionHeader(
-                title: context.l10n.aboutTranslators,
-              ),
-            ),
-            const SliverToBoxAdapter(child: _TranslatorsSection()),
 
             ...settingsSectionSlivers(
               title: context.l10n.aboutSpecialThanks,
@@ -155,20 +135,6 @@ class AboutPage extends StatelessWidget {
                   showDivider: true,
                 ),
                 _AboutSettingsItem(
-                  icon: Icons.lyrics_outlined,
-                  title: context.l10n.aboutLyricsWebsite,
-                  subtitle: 'lyrics.zarz.moe',
-                  onTap: () => _launchUrl(context, 'https://lyrics.zarz.moe'),
-                  showDivider: true,
-                ),
-                _AboutSettingsItem(
-                  icon: Icons.monitor_heart_outlined,
-                  title: context.l10n.aboutServiceStatus,
-                  subtitle: 'status.zarz.moe',
-                  onTap: () => _launchUrl(context, 'https://status.zarz.moe'),
-                  showDivider: true,
-                ),
-                _AboutSettingsItem(
                   icon: Icons.bug_report_outlined,
                   title: context.l10n.aboutReportIssue,
                   subtitle: context.l10n.aboutReportIssueSubtitle,
@@ -182,29 +148,6 @@ class AboutPage extends StatelessWidget {
                   subtitle: context.l10n.aboutFeatureRequestSubtitle,
                   onTap: () =>
                       _launchUrl(context, '${AppInfo.githubUrl}/issues/new'),
-                  showDivider: false,
-                ),
-              ],
-            ),
-
-            ...settingsSectionSlivers(
-              title: context.l10n.aboutSocial,
-              connected: true,
-              children: [
-                _AboutSettingsItem(
-                  icon: Icons.telegram,
-                  title: context.l10n.aboutTelegramChannel,
-                  subtitle: context.l10n.aboutTelegramChannelSubtitle,
-                  onTap: () =>
-                      _launchUrl(context, 'https://t.me/mornyeupdates'),
-                  showDivider: true,
-                ),
-                _AboutSettingsItem(
-                  icon: Icons.forum_outlined,
-                  title: context.l10n.aboutTelegramChat,
-                  subtitle: context.l10n.aboutTelegramChatSubtitle,
-                  onTap: () =>
-                      _launchUrl(context, 'https://t.me/mornyecommunity'),
                   showDivider: false,
                 ),
               ],
@@ -319,36 +262,17 @@ class _AppHeaderCard extends StatelessWidget {
           padding: EdgeInsets.all(contentPadding),
           child: Column(
             children: [
-              Container(
-                width: logoSize,
-                height: logoSize,
-                decoration: BoxDecoration(
-                  color: colorScheme.primary,
-                  shape: BoxShape.circle,
-                ),
-                // The asset is the bare mark, so inset it within the disc.
-                padding: EdgeInsets.all(logoSize * 0.24),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(22),
                 child: Image.asset(
-                  'assets/images/logo-transparent.png',
+                  'assets/images/logo.png',
+                  width: logoSize,
+                  height: logoSize,
                   cacheWidth:
                       (logoSize * MediaQuery.devicePixelRatioOf(context))
                           .ceil()
                           .clamp(64, 512),
-                  color: colorScheme.onPrimary,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) => ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: Image.asset(
-                      'assets/images/logo.png',
-                      width: logoSize,
-                      height: logoSize,
-                      cacheWidth:
-                          (logoSize * MediaQuery.devicePixelRatioOf(context))
-                              .ceil()
-                              .clamp(64, 512),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
+                  fit: BoxFit.cover,
                 ),
               ),
               SizedBox(height: titleGap),
@@ -370,7 +294,7 @@ class _AppHeaderCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  'v${AppInfo.displayVersion}',
+                  'v${AppInfo.displayVersion} · Created by SuperAMAN',
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: colorScheme.onSecondaryContainer,
                     fontWeight: FontWeight.w600,

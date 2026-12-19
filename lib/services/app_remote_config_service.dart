@@ -179,41 +179,11 @@ class DonateConfig {
 
   factory DonateConfig.fallback() {
     return const DonateConfig(
-      enabled: true,
-      title: 'Support ${AppInfo.appName}',
-      methods: [
-        DonateMethod(
-          id: 'kofi',
-          title: 'Ko-fi',
-          subtitle: 'ko-fi.com/zarzet',
-          url: AppInfo.kofiUrl,
-          icon: 'kofi',
-          color: 0xFFFF5E5B,
-        ),
-        DonateMethod(
-          id: 'github-sponsors',
-          title: 'GitHub Sponsors',
-          subtitle: 'github.com/sponsors/zarzet',
-          url: AppInfo.githubSponsorsUrl,
-          icon: 'github',
-          color: 0xFF2D333B,
-        ),
-        DonateMethod(
-          id: 'usdt-trc20',
-          title: 'USDT (TRC20)',
-          subtitle: 'TL7iAqjq9M8BwVMi9AtHvuAGHtdwEvsDta',
-          walletAddress: 'TL7iAqjq9M8BwVMi9AtHvuAGHtdwEvsDta',
-          icon: 'crypto',
-          color: 0xFF26A17B,
-        ),
-      ],
+      enabled: false,
+      title: 'Froggy',
+      methods: [],
       supporters: [],
-      notices: [
-        'Not selling early access, premium features, or paywalls',
-        'Funds go to dev tools and testing devices',
-        'Your support helps keep this project active',
-        'Supporter list can be updated from the app API',
-      ],
+      notices: [],
     );
   }
 }
@@ -371,6 +341,7 @@ class AppRemoteConfigService {
   }) : _client = client;
 
   Future<RemoteConfigSnapshot?> readCachedConfig() async {
+    if (endpoint.isEmpty) return null;
     final prefs = await SharedPreferences.getInstance();
     final cachedJson = prefs.getString(_cachedConfigJsonKey);
     if (cachedJson == null || cachedJson.isEmpty) {
@@ -381,6 +352,7 @@ class AppRemoteConfigService {
   }
 
   Future<RemoteConfigSnapshot?> fetchConfigSnapshot({String? locale}) async {
+    if (endpoint.isEmpty) return null;
     // A default client belongs to this request; an injected client belongs to
     // its caller. Cached config and dismissal helpers need no HTTP resources.
     final client = _client ?? http.Client();

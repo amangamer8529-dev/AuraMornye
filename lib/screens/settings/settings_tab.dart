@@ -490,7 +490,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       ],
       _Group(destinations: [app, ?keyboard, cache, backup]),
       // Support sits with the pages about the app, after the settings.
-      _Group(destinations: [logs, donate, about]),
+      _Group(destinations: [logs, about]),
     ];
     // The list changes with the player choice; the open category stays open.
     final previous = _cachedGroups;

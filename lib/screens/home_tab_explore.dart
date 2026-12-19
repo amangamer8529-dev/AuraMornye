@@ -331,6 +331,26 @@ extension _HomeTabExploreUI on _HomeTabState {
 
     switch (item.type) {
       case 'track':
+        final exploreTrack = Track(
+          id: item.id,
+          name: item.name,
+          artistName: item.artists,
+          albumName: item.albumName ?? '',
+          albumId: item.albumId,
+          duration: item.durationMs ~/ 1000,
+          trackNumber: null,
+          discNumber: null,
+          totalDiscs: null,
+          isrc: null,
+          releaseDate: item.releaseDate,
+          coverUrl: item.coverUrl,
+          source: extensionId,
+          explicit: item.explicit,
+        );
+        if (await playLocalIfAvailable(context, ref, exploreTrack)) return;
+        if (await InstantStreamService.streamTrack(context, ref, exploreTrack)) {
+          return;
+        }
         _showTrackBottomSheet(
           item,
           itemContext,

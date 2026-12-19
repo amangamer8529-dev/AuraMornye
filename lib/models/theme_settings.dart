@@ -48,15 +48,12 @@ enum MornyeAccent { red, orange, green, teal, blue, purple, pink }
 MornyeAccent mornyeAccentFromString(String? value) =>
     MornyeAccent.values.firstWhere(
       (accent) => accent.name == value,
-      orElse: () => MornyeAccent.blue,
+      orElse: () => MornyeAccent.red,
     );
 
 /// Style used until the person picks one: Mornye on macOS, Material on
 /// Windows, Linux and mobile.
-AppThemeStyle defaultAppThemeStyle() =>
-    isDesktopPlatform && defaultTargetPlatform == TargetPlatform.macOS
-    ? AppThemeStyle.mornye
-    : AppThemeStyle.material;
+AppThemeStyle defaultAppThemeStyle() => AppThemeStyle.mornye;
 
 AppThemeStyle themeStyleFromString(String? value) => AppThemeStyle.values
     .firstWhere((style) => style.name == value, orElse: defaultAppThemeStyle);
@@ -82,12 +79,12 @@ class ThemeSettings {
   final bool mornyeFullLiquidGlass;
 
   const ThemeSettings({
-    this.themeMode = ThemeMode.system,
-    this.useDynamicColor = true,
+    this.themeMode = ThemeMode.dark,
+    this.useDynamicColor = false,
     this.seedColorValue = kDefaultSeedColor,
-    this.useAmoled = false,
-    this.style = AppThemeStyle.material,
-    this.mornyeAccent = MornyeAccent.blue,
+    this.useAmoled = true,
+    this.style = AppThemeStyle.mornye,
+    this.mornyeAccent = MornyeAccent.red,
     this.useSystemFont = false,
     this.customFontId = '',
     this.customFontName = '',
@@ -96,7 +93,7 @@ class ThemeSettings {
     this.lyricsOffsetMs = 0,
     this.mornyeGlassClarity = kDefaultMornyeGlassClarity,
     this.mornyeGlassOutlines = true,
-    this.mornyeFullLiquidGlass = false,
+    this.mornyeFullLiquidGlass = true,
   });
 
   Color get seedColor => Color(seedColorValue);
@@ -165,9 +162,9 @@ class ThemeSettings {
   factory ThemeSettings.fromJson(Map<String, dynamic> json) {
     return ThemeSettings(
       themeMode: themeModeFromString(json[kThemeModeKey] as String?),
-      useDynamicColor: json[kUseDynamicColorKey] as bool? ?? true,
+      useDynamicColor: json[kUseDynamicColorKey] as bool? ?? false,
       seedColorValue: json[kSeedColorKey] as int? ?? kDefaultSeedColor,
-      useAmoled: json[kUseAmoledKey] as bool? ?? false,
+      useAmoled: json[kUseAmoledKey] as bool? ?? true,
       style: themeStyleFromString(json[kThemeStyleKey] as String?),
       mornyeAccent: mornyeAccentFromString(json[kMornyeAccentKey] as String?),
       useSystemFont: json[kUseSystemFontKey] as bool? ?? false,
@@ -182,7 +179,7 @@ class ThemeSettings {
         json[kMornyeGlassClarityKey] as num?,
       ),
       mornyeGlassOutlines: json[kMornyeGlassOutlinesKey] as bool? ?? true,
-      mornyeFullLiquidGlass: json[kMornyeFullLiquidGlassKey] as bool? ?? false,
+      mornyeFullLiquidGlass: json[kMornyeFullLiquidGlassKey] as bool? ?? true,
     );
   }
 
@@ -227,9 +224,9 @@ class ThemeSettings {
 }
 
 ThemeMode themeModeFromString(String? value) {
-  if (value == null) return ThemeMode.system;
+  if (value == null) return ThemeMode.dark;
   return ThemeMode.values.firstWhere(
     (e) => e.name == value,
-    orElse: () => ThemeMode.system,
+    orElse: () => ThemeMode.dark,
   );
 }

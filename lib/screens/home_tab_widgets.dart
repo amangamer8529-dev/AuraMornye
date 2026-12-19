@@ -420,6 +420,11 @@ class _TrackItemWithStatus extends ConsumerWidget {
       }
     }
 
+    // Stream immediately like Spotify without forcing a download first.
+    if (await InstantStreamService.streamTrack(context, ref, track)) {
+      return;
+    }
+
     onDownload(
       forceQualityPicker:
           settings.allowQualityVariants && (isInHistory || isInLocalLibrary),
