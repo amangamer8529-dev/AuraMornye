@@ -3,18 +3,29 @@ import 'package:mornye/models/track.dart';
 
 /// Rank declared quality, never infer lossless from the provider's name.
 int audioQualityRank(String? quality) {
-  final value = (quality ?? '').toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]+'), '_');
+  final value = (quality ?? '').toUpperCase().replaceAll(
+    RegExp(r'[^A-Z0-9]+'),
+    '_',
+  );
   if (value.isEmpty) return 0;
-  if (RegExp(r'(^|_)(HI_RES_LOSSLESS|HI_RES_FLAC_MAX|HI_RES_MAX|ULTRA_HD)(_|$)').hasMatch(value)) {
+  if (RegExp(r'(^|_)(HI_RES_LOSSLESS|HI_RES_FLAC_MAX|HI_RES_MAX|ULTRA_HD)(_|$)')
+      .hasMatch(value)) {
     return 4000;
   }
   if (RegExp(r'(^|_)(HI_RES|HIRES|24_BIT)(_|$)').hasMatch(value)) return 3000;
-  if (RegExp(r'(^|_)(LOSSLESS|FLAC|ALAC|WAV|PCM)(_|$)').hasMatch(value)) return 2000;
-  final rate = RegExp(r'(?:^|_)(64|96|128|160|192|224|256|320)(?:_?KBPS|_|$)').firstMatch(value);
+  if (RegExp(r'(^|_)(LOSSLESS|FLAC|ALAC|WAV|PCM)(_|$)').hasMatch(value))
+    return 2000;
+  final rate = RegExp(r'(?:^|_)(64|96|128|160|192|224|256|320)(?:_?KBPS|_|$)')
+      .firstMatch(value);
   if (rate != null) return 1000 + int.parse(rate.group(1)!);
   if (value.contains('HIGH')) return 1200;
   if (value.contains('MEDIUM') || value.contains('NORMAL')) return 1100;
-  if (value.contains('LOW') || value.contains('MP3') || value.contains('AAC') || value.contains('OPUS')) return 1000;
+  if (value.contains('LOW') ||
+      value.contains('MP3') ||
+      value.contains('AAC') ||
+      value.contains('OPUS')) {
+    return 1000;
+  }
   return 0;
 }
 
@@ -33,7 +44,8 @@ List<QualityOption> rankedDownloadQualities(Extension provider) {
 extension on List<MapEntry<int, QualityOption>> {
   List<QualityOption> sortedByRank() {
     sort((a, b) {
-      final rank = downloadQualityRank(b.value).compareTo(downloadQualityRank(a.value));
+      final rank = downloadQualityRank(b.value)
+          .compareTo(downloadQualityRank(a.value));
       return rank != 0 ? rank : a.key.compareTo(b.key);
     });
     return map((entry) => entry.value).toList();
@@ -49,7 +61,9 @@ extension on List<MapEntry<int, QualityOption>> {
 }) {
   final providers = state.downloadProviders();
   if (providers.isEmpty) return (service: '', quality: null);
-  final reachable = providers.where((p) => state.healthStatuses[p.id]?.status != 'offline').toList();
+  final reachable = providers
+      .where((p) => state.healthStatuses[p.id]?.status != 'offline')
+      .toList();
   final choices = reachable.isEmpty ? providers : reachable;
   final preferredId = resolveEffectiveDownloadService(
     preferred,
@@ -84,6 +98,7 @@ bool sameRecording(Track wanted, Track candidate) {
       _normalized(wanted.artistName).isNotEmpty &&
       _normalized(wanted.name) == _normalized(candidate.name) &&
       _normalized(wanted.artistName) == _normalized(candidate.artistName) &&
-      wanted.duration > 0 && candidate.duration > 0 &&
+      wanted.duration > 0 &&
+      candidate.duration > 0 &&
       (wanted.duration - candidate.duration).abs() <= 4;
 }

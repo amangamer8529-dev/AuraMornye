@@ -64,9 +64,8 @@ class FroggyStreams extends ConsumerWidget {
               query.isEmpty
                   ? context.l10n.streamTrending
                   : context.l10n.streamSongs,
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
           ),
         ),
@@ -117,6 +116,7 @@ class _StreamTile extends ConsumerWidget {
     final active = playback.isCurrent;
 
     Future<void> play() async {
+      final selection = InstantStreamService.beginSelection();
       FocusManager.instance.primaryFocus?.unfocus();
       final player = ref.read(musicPlayerControllerProvider);
       try {
@@ -127,12 +127,16 @@ class _StreamTile extends ConsumerWidget {
         if (player.remote == null && await player.ensureInitialized() == null) {
           throw StateError('Player unavailable');
         }
-        if (!context.mounted) return;
+        if (!context.mounted ||
+            !InstantStreamService.isCurrentSelection(selection))
+          return;
         final candidates = await InstantStreamService.candidates(
           song,
           ref.read(extensionProvider),
         );
-        if (!context.mounted) return;
+        if (!context.mounted ||
+            !InstantStreamService.isCurrentSelection(selection))
+          return;
         for (final candidate in candidates) {
           try {
             await player.playAll([
@@ -148,7 +152,9 @@ class _StreamTile extends ConsumerWidget {
             ], initialIndex: index);
             return;
           } catch (_) {
-            if (!context.mounted) return;
+            if (!context.mounted ||
+                !InstantStreamService.isCurrentSelection(selection))
+              return;
           }
         }
         throw StateError('No matching stream could start');

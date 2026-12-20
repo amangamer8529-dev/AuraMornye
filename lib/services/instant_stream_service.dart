@@ -15,6 +15,10 @@ final _log = AppLogger('InstantStream');
 /// excerpts are exclusively available through the separate preview button.
 class InstantStreamService {
   static const _timeout = Duration(seconds: 8);
+  static int _selection = 0;
+
+  static int beginSelection() => ++_selection;
+  static bool isCurrentSelection(int selection) => selection == _selection;
 
   static String? playableUrl(String? value) {
     final uri = Uri.tryParse(value?.trim() ?? '');
@@ -33,8 +37,10 @@ class InstantStreamService {
     Track track,
     ExtensionState state,
   ) async {
-    final enabled = state.extensions.where((extension) =>
-        extension.enabled && extension.capabilities['streamPlayback'] == true);
+    final enabled = state.extensions.where(
+      (extension) =>
+          extension.enabled && extension.capabilities['streamPlayback'] == true,
+    );
     Future<({Track track, String url, int rank})?> resolve(
       Track candidate,
       Extension? extension,
@@ -48,10 +54,14 @@ class InstantStreamService {
             'resolveStream',
             input: {'id': candidate.id},
           ).timeout(_timeout);
-          if (result['success'] == false || result['is_preview'] == true) return null;
+          if (result['success'] == false || result['is_preview'] == true) {
+            return null;
+          }
           url = playableUrl(result['stream_url']?.toString());
-          quality = result['audio_quality']?.toString() ??
-              result['quality']?.toString() ?? quality;
+          quality =
+              result['audio_quality']?.toString() ??
+              result['quality']?.toString() ??
+              quality;
         } catch (_) {
           return null;
         }
@@ -78,8 +88,11 @@ class InstantStreamService {
             // One malformed search result must not disqualify the provider.
           }
         }
-        matches.sort((a, b) => audioQualityRank(b.audioQuality)
-            .compareTo(audioQualityRank(a.audioQuality)));
+        matches.sort(
+          (a, b) =>
+              audioQualityRank(b.audioQuality)
+                  .compareTo(audioQualityRank(a.audioQuality)),
+        );
         final resolved = await Future.wait(
           matches.take(3).map((match) => resolve(match, extension)),
         );
@@ -92,7 +105,10 @@ class InstantStreamService {
     }
 
     final results = await Future.wait([
-      resolve(track, enabled.where((ext) => ext.id == track.source).firstOrNull),
+      resolve(
+        track,
+        enabled.where((ext) => ext.id == track.source).firstOrNull,
+      ),
       for (final extension in enabled)
         if (extension.id != track.source && extension.hasMetadataProvider)
           fromProvider(extension),
@@ -117,15 +133,17 @@ class InstantStreamService {
     if (!context.mounted || !ref.read(settingsProvider).usesBuiltInPlayer) {
       return false;
     }
+    final selection = beginSelection();
     final streams = await candidates(track, ref.read(extensionProvider));
-    if (!context.mounted || streams.isEmpty) return false;
+    if (!context.mounted || !isCurrentSelection(selection)) return true;
+    if (streams.isEmpty) return false;
     try {
       final player = ref.read(musicPlayerControllerProvider);
       if (player.remote == null && await player.ensureInitialized() == null) {
         return false;
       }
       for (final stream in streams) {
-        if (!context.mounted) return false;
+        if (!context.mounted || !isCurrentSelection(selection)) return true;
         try {
           await player.playSingle(playableFromTrack(stream.track, stream.url));
           return true;
