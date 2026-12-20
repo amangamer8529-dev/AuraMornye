@@ -60,7 +60,6 @@ extension _SetupScreenSteps on _SetupScreenState {
                         (logoSize * MediaQuery.devicePixelRatioOf(context))
                             .ceil()
                             .clamp(64, 512),
-                    color: colorScheme.primary,
                     fit: BoxFit.contain,
                   ),
                   SizedBox(height: titleGap),

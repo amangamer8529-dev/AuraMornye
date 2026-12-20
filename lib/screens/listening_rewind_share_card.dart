@@ -132,7 +132,6 @@ class RewindShareCard extends StatelessWidget {
                             (22 * MediaQuery.devicePixelRatioOf(context))
                                 .ceil()
                                 .clamp(22, 128),
-                        color: Colors.white,
                         errorBuilder: (_, _, _) => const SizedBox.shrink(),
                       ),
                       const SizedBox(width: 6),

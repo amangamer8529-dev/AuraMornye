@@ -18,7 +18,7 @@ extension _SetupScreenDesktop on _SetupScreenState {
         controller: _pageController,
         physics: const NeverScrollableScrollPhysics(),
         children: [
-          _buildDesktopWelcomeStep(colorScheme),
+          _buildDesktopWelcomeStep(),
           _buildDesktopLanguageStep(colorScheme),
           _buildDesktopDirectoryStep(colorScheme),
         ],
@@ -41,7 +41,7 @@ extension _SetupScreenDesktop on _SetupScreenState {
     );
   }
 
-  Widget _buildDesktopWelcomeStep(ColorScheme colorScheme) {
+  Widget _buildDesktopWelcomeStep() {
     const logoSize = 64.0;
     return DesktopStep(
       leading: Image.asset(
@@ -51,7 +51,6 @@ extension _SetupScreenDesktop on _SetupScreenState {
         cacheWidth: (logoSize * MediaQuery.devicePixelRatioOf(context))
             .ceil()
             .clamp(64, 512),
-        color: colorScheme.primary,
         fit: BoxFit.contain,
       ),
       title: context.l10n.appName,

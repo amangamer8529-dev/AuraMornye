@@ -1731,7 +1731,6 @@ class ShareCardBrand extends StatelessWidget {
           'assets/images/logo-transparent.png',
           width: 26,
           height: 26,
-          color: foreground,
           errorBuilder: (_, _, _) => const SizedBox.shrink(),
         ),
         const SizedBox(width: 8),
