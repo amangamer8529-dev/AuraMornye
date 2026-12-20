@@ -7,24 +7,35 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Check public catalog matching for original recordings
+      - name: Check Android notification paths and platform links
         run: |
-          git grep -nE 'extensionVerificationBrowser|verificationRequired|_verificationWaitCoordinator|queueWaitingForVerification|handleVerificationNotificationTap|[Aa]udius|streamTrending|_streamSearch|FroggyCatalog' -- 'lib/**/*.dart' 'test/*.dart' ':!lib/l10n/*' |cut -c1-165|head -124
+          git grep -niE 'verification_required|[Vv]erificationRequired|[Ww]aiting for verification|[Cc]hallenge|[Vv]erification[Nn]otification' -- 'android/app/src/main/*.kt' 'lib/*.dart' |grep -vE '(l10n|extension_auth_launcher|download_verification_retry_guard)'|cut -c1-160|head -90 || true
+          git grep -n 'streamMusic\|streamCatalogOffline\|streamSongs\|streamTrending\|streamCannotPlay\|_streamSearch' -- lib/ ':!lib/l10n/*' |head -30 || true
+          git grep -n 'runExtensionOperationWithVerificationRetry' -- lib/ |head -50 || true
           python3 - <<'PY'
-          import requests, urllib.parse, concurrent.futures
-          def check(q):
+          import requests,re,concurrent.futures
+          def check(id):
             try:
-              d=requests.get('https://api.deezer.com/search',params={'q':q,'limit':5},timeout=9).json()['data'][0]
-              detail=requests.get('https://api.deezer.com/track/'+str(d['id']),timeout=9).json()
-              print('TUNE',q,d['title'],d['artist']['name'],d['id'],detail.get('isrc'),d['duration'],d['album']['id'],d['album']['title'])
-              link=requests.get("https://api.unitune.art/v1-alpha.1/links",params={'url':d['link']},timeout=11)
-              print('MAP',q,link.status_code,[(k,v.get('url')) for k,v in link.json().get('linksByPlatform',{}).items() if 'youtube' in k.lower()])
-            except Exception as e: print('ERR',q,str(e)[:135])
-          with concurrent.futures.ThreadPoolExecutor(2) as pool:
-            list(pool.map(check,['Alan Walker Faded','Alan Walker On My Way','Sia Cheap Thrills','The Weeknd Blinding Lights','Arijit Singh Kesariya']))
+              url='https://song.link/'+requests.utils.quote('https://www.deezer.com/track/'+str(id),safe='')
+              r=requests.get(url,timeout=8)
+              print("VIDEO",id,r.status_code,re.findall(r'(?:music\.)?youtube.com/watch\?v=[A-Za-z0-9_-]{11}',r.text)[:4],len(r.content))
+            except Exception as e: print("UNREACHABLE",id,str(e)[:55])
+          with concurrent.futures.ThreadPoolExecutor(3) as pool: list(pool.map(check,[140295501,645583792,908604612,115671688,2104071737]))
           PY
+      - name: Run download fallback and access-control regression tests
+        working-directory: rust_backend
+        run: |
+          rustup show
+          cargo fmt -p mornye-extensions
+          echo FORMAT_START
+          git diff -U2 -- crates/extensions/src/backend/downloads.rs crates/extensions/src/backend/downloads/tests.rs
+          echo FORMAT_END
+          cargo test --locked -p mornye-extensions --lib backend::downloads::tests > /tmp/native 2>&1 || { tail -75 /tmp/native; exit 1; }
+          tail -10 /tmp/native
+          cargo test --locked -p mornye-extensions --test signed_session_verification > /tmp/verification 2>&1 || { tail -35 /tmp/verification; exit 1; }
+          tail -8 /tmp/verification

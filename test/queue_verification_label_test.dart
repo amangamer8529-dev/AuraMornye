@@ -84,20 +84,20 @@ Future<void> _pumpQueue(WidgetTester tester, DownloadItem item) async {
 }
 
 void main() {
-  testWidgets('a download waiting for verification names the extension', (
+  testWidgets('old queued items do not advertise a browser challenge', (
     tester,
   ) async {
     await _pumpQueue(tester, _waiting('Waiting for verification: provider-a'));
-    expect(find.text('Waiting for Provider A verification...'), findsOneWidget);
+    expect(find.text('Waiting for Provider A verification...'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('a waiting marker without an extension reads as before', (
+  testWidgets('a legacy marker shows the normal starting state', (
     tester,
   ) async {
     await _pumpQueue(tester, _waiting('Waiting for verification'));
     final l10n = tester.element(find.byType(QueueTab)).l10n;
-    expect(find.text(l10n.queueWaitingForVerification), findsOneWidget);
+    expect(find.text(l10n.queueDownloadStarting), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

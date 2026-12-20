@@ -14,7 +14,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mornye/app.dart';
 import 'package:mornye/constants/app_info.dart';
-import 'package:mornye/controllers/extension_auth_launcher.dart';
 import 'package:mornye/l10n/supported_locales.dart';
 import 'package:mornye/models/library_database_models.dart';
 import 'package:mornye/models/settings.dart';
@@ -659,7 +658,6 @@ class _EagerInitializationState extends ConsumerState<EagerInitialization>
   Timer? _localLibraryWarmupTimer;
   bool _localLibraryWarmupScheduled = false;
   bool _autoScanTriggeredOnLaunch = false;
-  StreamSubscription<void>? _verificationNotificationSubscription;
   StreamSubscription<void>? _extensionAuthCallbackSubscription;
   DesktopDeepLinks? _desktopDeepLinks;
   DesktopLibraryWatcher? _desktopLibraryWatcher;
@@ -676,10 +674,6 @@ class _EagerInitializationState extends ConsumerState<EagerInitialization>
       if (!mounted) return;
       _logRefreshRate();
       unawaited(TrackArtworkFolder.instance.initialize());
-      _verificationNotificationSubscription =
-          PlatformBridge.verificationNotificationEvents().listen(
-            (_) => unawaited(_consumeVerificationNotification()),
-          );
       _extensionAuthCallbackSubscription =
           PlatformBridge.extensionAuthCallbackEvents().listen(
             (_) => unawaited(_completeExtensionCallback()),
@@ -710,14 +704,12 @@ class _EagerInitializationState extends ConsumerState<EagerInitialization>
     _localLibraryEnabledSub?.close();
     _downloadHistoryWarmupTimer?.cancel();
     _localLibraryWarmupTimer?.cancel();
-    _verificationNotificationSubscription?.cancel();
     _extensionAuthCallbackSubscription?.cancel();
     unawaited(_desktopDeepLinks?.dispose());
     _desktopLibraryWatchSub?.close();
     _stationMovesSub?.close();
     _browserStartsUndo?.call();
     _stopDesktopLibraryWatcher();
-    NotificationService().verificationNotifications.setHandler(null);
     super.dispose();
   }
 
@@ -747,7 +739,6 @@ class _EagerInitializationState extends ConsumerState<EagerInitialization>
       if (TrackArtworkFolder.instance.enabled) {
         unawaited(TrackArtworkFolder.instance.refresh());
       }
-      unawaited(_consumeVerificationNotification());
       CoverCacheManager.scheduleMaintenance();
       // Native downloads can finish while Flutter is suspended. Refresh the
       // persisted history even when no queued item remains to reconcile.
@@ -959,34 +950,8 @@ class _EagerInitializationState extends ConsumerState<EagerInitialization>
         ref.read(settingsProvider),
       );
       if (!mounted) return;
-      NotificationService().verificationNotifications.setHandler((
-        target,
-      ) async {
-        if (!mounted) return;
-        try {
-          await ref
-              .read(downloadQueueProvider.notifier)
-              .handleVerificationNotificationTap(target);
-        } catch (error) {
-          _log.w('Could not open verification notification: $error');
-          if (mounted) showExtensionVerificationUnavailable(target.extensionId);
-        }
-      });
-      await _consumeVerificationNotification();
     } catch (e) {
       debugPrint('Failed to initialize extensions: $e');
-    }
-  }
-
-  Future<void> _consumeVerificationNotification() async {
-    if (!mounted || !Platform.isAndroid) return;
-    try {
-      final payload = await PlatformBridge.consumeVerificationNotification();
-      if (mounted) {
-        NotificationService().verificationNotifications.receive(payload);
-      }
-    } catch (error) {
-      _log.w('Could not read pending verification notification: $error');
     }
   }
 

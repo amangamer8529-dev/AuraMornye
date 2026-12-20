@@ -15,9 +15,6 @@ DownloadStatus downloadQueuePersistenceStatus(
   DownloadStatus status, {
   DownloadErrorType? errorType,
 }) => switch (status) {
-  DownloadStatus.failed
-      when errorType == DownloadErrorType.verificationRequired =>
-    DownloadStatus.queued,
   DownloadStatus.downloading ||
   DownloadStatus.finalizing => DownloadStatus.queued,
   _ => status,

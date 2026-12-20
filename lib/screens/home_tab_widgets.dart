@@ -36,7 +36,7 @@ class _SearchProviderDropdown extends ConsumerWidget {
             child: isProviderLoading
                 ? AppLoadingIndicator(size: 18, color: colorScheme.primary)
                 : Icon(
-                    Icons.search_off,
+                    Icons.search_rounded,
                     size: 20,
                     color: colorScheme.onSurfaceVariant,
                   ),

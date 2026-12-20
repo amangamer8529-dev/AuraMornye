@@ -328,7 +328,12 @@ fn fallback_uses_all_allowed_download_providers_even_with_incomplete_priority() 
     assert_eq!(pending["providers_tried"], 4);
     mode(ids[3], "match");
     mode(ids[0], "verify");
-    assert_eq!(download(true)["service"], ids[0]);
+    let strict = download(false);
+    assert_eq!(strict["service"], ids[0]);
+    assert_eq!(strict["error_type"], "verification_required");
+    let permitted = download(true);
+    assert_eq!(permitted["success"], true, "{permitted}");
+    assert_eq!(permitted["service"], ids[3]);
     mode(ids[0], "miss");
     let recovered = download(true);
     assert_eq!(recovered["success"], true, "{recovered}");

@@ -184,7 +184,8 @@ impl Backend {
             request.service.trim()
         }
         .to_owned();
-        let excluded = request.duration_retry_exclude.clone().unwrap_or_default();
+        let mut excluded = request.duration_retry_exclude.clone().unwrap_or_default();
+        let mut pending_verification = None;
         let preflight = if excluded.contains(&session_provider) {
             Ok(false)
         } else {
@@ -193,13 +194,28 @@ impl Backend {
         check()?;
         match preflight {
             Ok(true) => {
-                self.cache_prepared(&key, &request, false);
-                return Ok(failure(
+                // Never start a transfer against a source that denied access.
+                // Only independent providers permitted by the user's fallback
+                // preferences may be considered for the same recording.
+                let denied = failure(
                     &session_provider,
                     "Verification required before download",
                     "verification_required",
                     0,
-                ));
+                );
+                if !request.use_fallback
+                    || self
+                        .download_manifest(&session_provider)
+                        .map_or(true, |manifest| manifest.stops_provider_fallback())
+                    || self
+                        .account_download_enabled(&session_provider)
+                        .map_err(|error| error.to_string())?
+                {
+                    self.cache_prepared(&key, &request, false);
+                    return Ok(denied);
+                }
+                pending_verification = Some(denied);
+                excluded.insert(session_provider.clone());
             }
             Err(error) => {
                 return Ok(failure(
@@ -266,9 +282,6 @@ impl Backend {
                 last = Some(response);
             }
         };
-        // A challenge from an optional provider should only interrupt the
-        // queue if none of the remaining providers can supply the recording.
-        let mut pending_verification = None;
         let mut tried = excluded.clone();
         let mut attempts = VecDeque::new();
         if !request.source.is_empty() && selected == request.source {
@@ -312,7 +325,9 @@ impl Backend {
             let account_mode = self
                 .account_download_enabled(&id)
                 .map_err(|error| error.to_string())?;
-            let optional = request.use_fallback && id != selected && !account_mode;
+            let can_try_another = request.use_fallback
+                && !account_mode
+                && !manifest.stops_provider_fallback();
             let availability = if direct {
                 source_availability
                     .clone()
@@ -338,7 +353,7 @@ impl Backend {
                                 "verification_required",
                                 0,
                             );
-                            if optional {
+                            if can_try_another {
                                 pending_verification.get_or_insert(challenge);
                                 continue;
                             }
@@ -368,7 +383,7 @@ impl Backend {
                         .as_i64()
                         .unwrap_or_default(),
                 );
-                if optional && response["error_type"] == "verification_required" {
+                if can_try_another && response["error_type"] == "verification_required" {
                     pending_verification.get_or_insert(response);
                 } else {
                     remember_failure(response);
@@ -424,7 +439,7 @@ impl Backend {
             }
             if kind == "verification_required" {
                 let challenge = failure(&id, &format!("Download failed: {message}"), kind, retry);
-                if optional && !stop {
+                if can_try_another && !stop {
                     pending_verification.get_or_insert(challenge);
                     continue;
                 }

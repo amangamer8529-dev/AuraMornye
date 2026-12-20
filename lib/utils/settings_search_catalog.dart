@@ -1357,11 +1357,6 @@ class SettingsSearchCatalog {
            keywords: const ['extension updates', 'auto update', 'repository'],
          ),
          SettingsSearchEntry(
-           icon: Icons.open_in_browser,
-           title: l10n.extensionVerificationBrowserTitle,
-           keywords: const ['captcha', 'turnstile', 'external browser'],
-         ),
-         SettingsSearchEntry(
            icon: Icons.system_update,
            title: l10n.optionsCheckUpdates,
            subtitle: l10n.optionsCheckUpdatesSubtitle,

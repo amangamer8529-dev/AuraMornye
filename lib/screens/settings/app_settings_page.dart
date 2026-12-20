@@ -76,12 +76,6 @@ class AppSettingsPage extends ConsumerWidget {
                         .read(settingsProvider.notifier)
                         .setAutoUpdateExtensions(v),
                   ),
-                  _VerificationBrowserModeSelector(
-                    currentMode: settings.extensionVerificationBrowserMode,
-                    onChanged: (mode) => ref
-                        .read(settingsProvider.notifier)
-                        .setExtensionVerificationBrowserMode(mode),
-                  ),
                   if (defaultTargetPlatform == TargetPlatform.android)
                     const _CheckForUpdateNow(),
                   SettingsSwitchItem(
@@ -403,35 +397,6 @@ class _UpdateChannelSelector extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _VerificationBrowserModeSelector extends StatelessWidget {
-  final String currentMode;
-  final ValueChanged<String> onChanged;
-
-  const _VerificationBrowserModeSelector({
-    required this.currentMode,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final external = currentMode == 'external_first';
-    return SettingsSegmentedRow(
-      icon: Icons.open_in_browser,
-      title: context.l10n.extensionVerificationBrowserTitle,
-      description: external
-          ? context.l10n.extensionVerificationBrowserSubtitleExternal
-          : context.l10n.extensionVerificationBrowserSubtitleInApp,
-      labels: {
-        'external_first': context.l10n.extensionVerificationBrowserExternal,
-        'in_app_first': context.l10n.extensionVerificationBrowserInApp,
-      },
-      selected: external ? 'external_first' : 'in_app_first',
-      onChanged: onChanged,
-      showDivider: true,
     );
   }
 }

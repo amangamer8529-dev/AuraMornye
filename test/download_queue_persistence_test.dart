@@ -84,7 +84,7 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   test(
-    'verification waits and failures survive a restart; a failure is not retried',
+    'active transfers restart but blocked sources remain failed',
     () async {
       final store = _Store();
       var items = [
@@ -124,13 +124,13 @@ void main() {
       ]);
       expect(items.map((item) => item.status), [
         DownloadStatus.queued,
-        DownloadStatus.queued,
+        DownloadStatus.failed,
         DownloadStatus.failed,
         DownloadStatus.skipped,
       ]);
       expect(items[2].errorType, DownloadErrorType.notFound);
       expect(items[2].error, 'No match');
-      expect(store.rows['timeout']!['status'], 'queued');
+      expect(store.rows['timeout']!['status'], 'failed');
       expect(store.rows['unavailable']!['status'], 'failed');
       // Dismissing the failed song removes it for good.
       items = [

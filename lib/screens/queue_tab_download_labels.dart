@@ -44,28 +44,14 @@ String _formatDownloadProgressLabel(
     );
   }
 
-  // The marker carries the id of the extension that asked, after a colon.
-  const waiting = 'Waiting for verification';
-  final marker = item.error;
-  if (marker != null && marker.startsWith(waiting)) {
-    final id = marker.substring(waiting.length).replaceFirst(':', '').trim();
-    if (id.isEmpty) return context.l10n.queueWaitingForVerification;
-    return context.l10n.queueWaitingForVerificationNamed(
-      extensionVerificationName(id, context),
-    );
-  }
   switch (item.preparationStage) {
     case 'checking_session':
-      return context.l10n.queueCheckingDownloadSession;
+      return context.l10n.queueDownloadStarting;
     case 'resolving_metadata':
       return context.l10n.queueResolvingDownloadMetadata;
     case 'resolving_stream':
       return context.l10n.queueResolvingDownloadStream;
   }
-  if (item.error == 'Retrying after verification') {
-    return context.l10n.queueResumingAfterVerification;
-  }
-
   return context.l10n.queueDownloadStarting;
 }
 

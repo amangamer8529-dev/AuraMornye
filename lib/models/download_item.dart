@@ -153,7 +153,7 @@ class DownloadItem {
       DownloadErrorType.permission =>
         'Cannot write to folder, check storage permission',
       DownloadErrorType.verificationRequired =>
-        'Verification required. Open the extension and complete the security check.',
+        downloadSourceUnavailable,
       _ => error ?? 'An error occurred',
     };
   }
@@ -162,3 +162,6 @@ class DownloadItem {
       _$DownloadItemFromJson(json);
   Map<String, dynamic> toJson() => _$DownloadItemToJson(this);
 }
+
+const downloadSourceUnavailable =
+    'No available source could download this recording. Choose another download source.';
