@@ -58,7 +58,8 @@ class ApkDownloader {
       final partFile = File('${finalFile.path}.part');
       final metadataFile = File('${partFile.path}.json');
       final expected = expectedSha256?.trim().toLowerCase() ?? '';
-      if (expected.isNotEmpty && !RegExp(r'^[a-f0-9]{64}$').hasMatch(expected)) {
+      if (expected.isNotEmpty &&
+          !RegExp(r'^[a-f0-9]{64}$').hasMatch(expected)) {
         return null;
       }
       // Returning from Android Settings can recreate the whole activity.

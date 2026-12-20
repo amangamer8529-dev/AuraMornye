@@ -215,6 +215,10 @@ class UpdateChecker {
   final String _installedVersion;
   final UpdateHost _host;
   final List<String>? _supportedAbis;
+  bool _confirmedCurrent = false;
+
+  /// An offline cache is not sufficient to tell someone they are up to date.
+  bool get confirmedCurrent => _confirmedCurrent;
 
   /// [host] defaults to the running build. [isAndroid] is a shorthand for
   /// tests: true for Android, false for a platform without updates.
@@ -333,6 +337,7 @@ class UpdateChecker {
   }
 
   Future<UpdateInfo?> checkForUpdate({String channel = 'stable'}) async {
+    _confirmedCurrent = false;
     if (!_host.supportsUpdateCheck) {
       return null;
     }
@@ -383,6 +388,8 @@ class UpdateChecker {
 
       if (!_isNewerVersion(latestVersion, _installedVersion)) {
         if (snapshot.verified) {
+          _confirmedCurrent = latestVersion == _installedVersion ||
+              _isNewerVersion(_installedVersion, latestVersion);
           _log.i(
             'No update available (current: $_installedVersion, latest: $latestVersion, channel: $channel)',
           );
