@@ -21,9 +21,20 @@ jobs:
         run: |
           set -euo pipefail
           root=$PWD
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/repositories.gradle" <<'GRADLE'
+          beforeSettings { settings ->
+              settings.pluginManagement.repositories {
+                  mavenCentral()
+                  google()
+                  gradlePluginPortal()
+              }
+          }
+          GRADLE
           project="$RUNNER_TEMP/froggy"
           flutter create --no-pub --project-name froggy --org com.amangamer --platforms android "$project"
           cd "$project"
+          cp "$root/android/gradle/wrapper/gradle-wrapper.properties" android/gradle/wrapper/gradle-wrapper.properties
           sed -i -e 's/^name: .*/name: mornye/' -e 's/^version: .*/version: 5.5.9+2187/' pubspec.yaml
           mkdir -p lib/services lib/utils android/app/src/main/res/xml
           cp "$root"/lib/services/{apk_downloader,native_file_hash}.dart lib/services/
