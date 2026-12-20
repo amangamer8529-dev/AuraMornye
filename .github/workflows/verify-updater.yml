@@ -171,14 +171,18 @@ jobs:
             labels=[n.get('text') for n in nodes if n.get('text')]
             if labels!=last:
               print('Visible text',str(labels)[:380],flush=True)
+              for n in nodes:
+                if n.get('text') or n.get('checkable')=='true':
+                  print('Widget',n.get('package'),n.get('resource-id'),n.get('text')[:30],n.get('class'),n.get('bounds'),n.get('checked'),flush=True)
               last=labels
             for n in nodes:
               pkg=n.get('package','')
               if target=='permission':
-                if pkg!='com.android.settings' or n.get('class')!='android.widget.Switch': continue
+                if pkg!='com.android.settings' or 'Froggy' not in labels: continue
+                if n.get('text')!='Allow from this source' and 'switch' not in n.get('resource-id','').lower(): continue
                 if n.get('checked')=='true': break
               if target=='confirm':
-                if 'packageinstaller' not in pkg or n.get('text','').lower()!='update': continue
+                if 'packageinstaller' not in pkg or n.get('text','').strip().lower()!='update': continue
                 if n.get('enabled')!='true': continue
               time.sleep(1.4)
               x,y,a,b=map(int,re.findall(r'\d+',n.get('bounds')))
@@ -189,7 +193,10 @@ jobs:
             else:
               time.sleep(1)
               continue
-            if target=='permission': adb('input','keyevent','KEYCODE_BACK')
+            if target=='permission':
+              adb('uiautomator','dump','/sdcard/window.xml')
+              if 'Allow from this source' in adb('cat','/sdcard/window.xml'):
+                adb('input','keyevent','KEYCODE_BACK')
             sys.exit(0)
           sys.exit('Did not reach '+target+' screen')
           PY
