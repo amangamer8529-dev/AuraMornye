@@ -60,7 +60,11 @@ jobs:
           adb shell input keyevent 82
           adb install Froggy.apk
           adb logcat -c
-          adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p com.amangamer.froggy
+          adb shell pm path com.amangamer.froggy
+          adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER com.amangamer.froggy
+          adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n com.amangamer.froggy/com.zarz.mornye.MainActivity
+          sleep 4
+          adb shell pidof com.amangamer.froggy || true
       - name: Listen from Home and Search without file permissions
         run: |
           python3 -u - <<'PY'
@@ -89,6 +93,7 @@ jobs:
               for attempt in range(attempts):
                   nodes=ui()
                   labels=[label(n) for n in nodes if label(n)][:26]
+                  if not labels and attempt==3:print("Visible UI nodes",len(nodes),shell("dumpsys window | grep 'mCurrentFocus'"),flush=True)
                   if labels and labels!=last:
                       print("Screen:",' | '.join(labels)[:680],flush=True)
                       last=labels
@@ -162,7 +167,7 @@ jobs:
           test ! -f /tmp/emu.log || tail -12 /tmp/emu.log
           adb devices
           timeout 8 adb shell dumpsys window | grep 'mCurrentFocus' || true
-          timeout 8 adb logcat -d -t 2200 | grep -E '(AndroidRuntime|[EF] flutter|Fatal signal|com.amangamer.froggy:|ExoPlayerImplInternal|FATAL EXCEPTION|UnsatisfiedLinkError|libndk_translation|Playback error|MediaCodecAudioRenderer)' | cut -c1-215 | tail -65 || true
+          timeout 8 adb logcat -d -t 2200 | grep -E '( E libEGL|I flutter|libflutter|AndroidRuntime|[EF] flutter|Fatal signal|com.amangamer.froggy:|ExoPlayerImplInternal|FATAL EXCEPTION|UnsatisfiedLinkError|libndk_translation|Playback error|MediaCodecAudioRenderer)' | cut -c1-215 | tail -65 || true
       - name: Stop emulator
         if: always()
         run: timeout 10 adb emu kill || true
