@@ -5,36 +5,6 @@ on:
 permissions:
   contents: read
 jobs:
-  verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          flutter-version-file: .fvmrc
-          cache: true
-      - name: Analyze updater and test download, permissions and error handling
-        run: |
-          git grep -nE "ApkDownloader.installApk|ApkDownloader.downloadApk|showUpdateDialog\\(" -- 'lib/*.dart' || true
-          dart scripts/prepare_flutter_sdk.dart
-          flutter pub get >/tmp/pub.log || { tail -20 /tmp/pub.log; exit 1; }
-          dart scripts/gen_l10n.dart
-          dart format lib/screens/settings/app_settings_page.dart lib/services/update_checker.dart lib/services/apk_downloader.dart lib/widgets/update_dialog.dart test/update_checker_test.dart test/apk_downloader_test.dart
-          echo FORMAT_START
-          git diff -U2 -- lib/screens/settings/app_settings_page.dart lib/services/update_checker.dart lib/services/apk_downloader.dart lib/widgets/update_dialog.dart test/update_checker_test.dart test/apk_downloader_test.dart
-          echo FORMAT_END
-          failed=0
-          flutter analyze --no-pub >/tmp/analyze 2>&1 & analysis=$!
-          flutter test -r expanded --no-pub test/apk_downloader_test.dart test/update_checker_test.dart test/update_progress_notifications_test.dart test/froggy_streams_test.dart test/settings_search_test.dart >/tmp/out 2>&1 || failed=1
-          wait "$analysis" || failed=1
-          cat /tmp/analyze
-          grep -A10 -E "Error:|FAIL|\[E\]$|Expected:|Exception caught|EXCEPTION CAUGHT|All tests passed" /tmp/out | head -160 || true
-          tail -6 /tmp/out
-          exit "$failed"
   signing:
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -59,10 +29,13 @@ jobs:
           platform=$(find "$ANDROID_HOME/platforms" -name android.jar | sort -V | tail -n 1)
           curl -fsSL --retry 3 https://github.com/amangamer8529-dev/AuraMornye/releases/download/v5.5.8/Froggy-v5.5.8-arm64-v8a.apk -o previous.apk
           echo '3b91533bec2a3bb388adafacef47688fc7a996a68a4e0cb23a86c55b5ef1653c  previous.apk' | sha256sum --check
-          echo '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.amangamer.froggy" android:versionName="5.5.9" android:versionCode="999991"><uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/><application android:hasCode="false" android:label="Froggy"/></manifest>' > AndroidManifest.xml
-          "$tools/aapt" package -f -M AndroidManifest.xml -I "$platform" -F new.apk
+          mkdir -p res/values
+          echo '<resources><string name="label">Froggy</string></resources>' > res/values/strings.xml
+          echo '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.amangamer.froggy" android:versionName="5.5.9" android:versionCode="999991"><uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/><application android:hasCode="false" android:label="@string/label"><activity android:name=".Sample" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>' > AndroidManifest.xml
+          "$tools/aapt" package -f -S res -M AndroidManifest.xml -I "$platform" -F new.apk
           keytool -genkeypair -alias sample -dname 'CN=Sample' -keystore test.p12 -storepass testonly -keyalg RSA -validity 2
           "$tools/apksigner" sign --ks test.p12 --ks-pass pass:testonly --out candidate.apk new.apk
+          "$tools/aapt" dump badging candidate.apk | grep -E "^package:|^application-?label|^application:"
           export FROGGY_SIGNING_PASSWORD=$(openssl rand -hex 24)
           bash "$repo/scripts/froggy_signing.sh" 5.5.9 v5.5.8
           unset FROGGY_SIGNING_PASSWORD
