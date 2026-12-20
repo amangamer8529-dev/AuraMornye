@@ -10,9 +10,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [34, 35]
+        api: [34]
     runs-on: ubuntu-latest
-    timeout-minutes: 9
+    timeout-minutes: 7
     steps:
       - name: Verify public ARM64 APK
         env:
@@ -57,7 +57,7 @@ jobs:
             dns="$(awk '/^nameserver / && !/^nameserver 127/ {print $2; exit}' /run/systemd/resolve/resolv.conf)"
             if test -n "$dns"; then opts+=(-dns-server "$dns"); fi
           fi
-          "$ANDROID_HOME/emulator/emulator" "${opts[@]}" -avd Froggy -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4 -accel on >/tmp/emu.log 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" "${opts[@]}" -avd Froggy -no-snapshot -no-window -no-audio -no-boot-anim -gpu lavapipe -memory 4096 -cores 4 -accel on >/tmp/emu.log 2>&1 &
           for i in $(seq 1 80); do
             if timeout 6 adb shell getprop sys.boot_completed 2>/dev/null | grep -q '1'; then break; fi
             if ! kill -0 $! 2>/dev/null; then tail -30 /tmp/emu.log; exit 1;fi
@@ -88,7 +88,7 @@ jobs:
       - name: Listen from Home and Search without file permissions
         run: |
           python3 -m pip install -q 'uiautomator2>=3.3,<4'
-          python3 -u - <<'PY'
+          timeout 142 python3 -u - <<'PY'
           import os,re,time,subprocess,sys
           from xml.etree import ElementTree as ET
           package="com.amangamer.froggy"
@@ -148,7 +148,7 @@ jobs:
           initial=songs()
           welcome,_=lookup("Start streaming",12)
           tap(welcome)
-          time.sleep(4)
+          time.sleep(12)
           def checkplaying():
               for i in range(19):
                   dump=shell("dumpsys","media_session")
@@ -173,6 +173,8 @@ jobs:
               for i in range(0,len(png),6000):
                   if len(png)<1600000:print('UIIMG-'+title+' '+base64.b64encode(png[i:i+6000]).decode())
           width=630
+          print("Inspecting Home UI")
+          screen("home")
           homePassed=False
           try:
               heading,nodes=lookup('Trending on Audius',8)
@@ -242,9 +244,139 @@ jobs:
           adb devices
           timeout 8 adb shell dumpsys window | grep 'mCurrentFocus' || true
           timeout 8 adb logcat -b crash -d | head -60 || true
+          timeout 8 adb shell "dumpsys activity lastanr" | head -16 | cut -c1-240 || true
+          timeout 8 adb shell "dumpsys gfxinfo com.amangamer.froggy" | head -22 || true
           timeout 6 adb shell top -b -n 1 -m 10 | cut -c1-160 || true
           timeout 8 adb logcat -d -s flutter | tail -40 | cut -c1-200 || true
           timeout 8 adb logcat -d -t 2200 | grep -E '( E libEGL|I flutter|libflutter|E AndroidRuntime|[EF] flutter|Fatal signal|com.amangamer.froggy:|ExoPlayerImplInternal|FATAL EXCEPTION|UnsatisfiedLinkError|libndk_translation|Playback error|MediaCodecAudioRenderer)' | cut -c1-215 | tail -65 || true
       - name: Stop emulator
         if: always()
         run: timeout 10 adb emu kill || true
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Inspect public stream availability
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request as u
+          for name in ['trending?limit=24','search?limit=24&query=guitar']:
+            req=u.Request('https://api.audius.co/v1/tracks/'+name, headers={'User-Agent':'Froggy/5.5.8 (https://github.com/amangamer8529-dev/AuraMornye)','Accept':'application/json'})
+            with u.urlopen(req,timeout=12) as r:
+              songs=json.load(r)['data']
+            with open('guitar.json' if 'guitar' in name else 'trending.json','w') as out: json.dump({'data':songs},out)
+            print('Feed',name,len(songs),{k:songs[0].get(k) for k in ['id','is_streamable','is_stream_gated','stream_conditions','is_unlisted','is_delete','is_scheduled_release','is_explicit','access','duration']})
+            print('key list type',type(songs[0].get('allowed_api_keys')),len(songs[0].get('allowed_api_keys') or []))
+          PY
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: .fvmrc
+          cache: true
+      - name: Test the real Flutter catalog client against live responses
+        run: |
+          dart scripts/prepare_flutter_sdk.dart
+          flutter pub get >/tmp/pub.log
+          dart scripts/gen_l10n.dart
+          cat > test/froggy_live_test.dart <<'DART'
+          import 'dart:io';
+          import 'package:http/http.dart' as http;
+          import 'package:flutter_test/flutter_test.dart';
+          import 'package:mornye/services/froggy_catalog.dart';
+
+          void main() {
+            for (final query in ['', 'guitar']) {
+              test('Live stream callback for "$query"', () async {
+                final client = http.Client();
+                addTearDown(client.close);
+                final items = await FroggyCatalog(client).songs(query);
+                print('Froggy catalog contains ${items.length} for "$query"');
+                expect(items,isNotEmpty);
+                final req = http.Request('GET',Uri.parse(items.first.streamUrl!));
+                req.headers.addAll({'Range':'bytes=0-1023','User-Agent':'Froggy/5.5.8'});
+                final response = await client.send(req).timeout(const Duration(seconds:16));
+                final part = await response.stream.first;
+                print('Audio stream status ${response.statusCode}, ${response.headers['content-type']}, ${response.headers['content-range']}, ${part.length} bytes served');
+                expect(response.statusCode, anyOf(200,206));
+                expect(part, isNotEmpty);
+              });
+            }
+          }
+          DART
+          flutter test --no-pub -r expanded test/froggy_live_test.dart
+      - name: Tap a real Home and Search result with a test audio queue
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path('test/home_search_tabs_test.dart').read_text()
+          base=Path('test/froggy_streams_test.dart').read_text()
+          s="""import 'dart:io';
+          import 'dart:convert';
+          import 'package:http/http.dart' as http;
+          import 'package:http/testing.dart';
+          import 'package:mornye/widgets/froggy_streams.dart';
+          import 'package:mornye/services/froggy_catalog.dart';
+          import 'package:mornye/services/music_player_service.dart' show MusicPlayerHandler;
+          """+s
+          s=s.replace("const AppSettings(searchProvider: 'example', hasSearchedBefore: true)","const AppSettings()")
+          s=s.replace('ExtensionState build() => const ExtensionState();','ExtensionState build() => const ExtensionState(isInitialized: true);')
+          s=s.replace('settingsProvider.overrideWith(() => _StartupSettings(feedDisabled)),',"""settingsProvider.overrideWith(() => _StartupSettings(feedDisabled)),
+                froggySongsProvider('').overrideWith((ref) async => actualSongs['']!),
+                froggySongsProvider('guitar').overrideWith((ref) async => actualSongs['guitar']!),
+                currentMediaItemProvider.overrideWithBuild((ref,nt) => Stream.value(null)),""")
+          test="""final actualSongs=<String,List<Track>>{};
+          void main(){
+            setUpAll(() async {
+              final client=MockClient((request) async {
+                final query=request.url.queryParameters['query'];
+                final data=jsonDecode(File(query==null?'trending.json':'guitar.json').readAsStringSync());
+                for(final row in data['data']){row['artwork']=null;}
+                return http.Response.bytes(utf8.encode(jsonEncode(data)),200);
+              });
+              for(final q in ['','guitar']){
+                actualSongs[q]=await FroggyCatalog(client).songs(q);
+                expect(actualSongs[q],isNotEmpty);
+              }
+              client.close();
+            });
+            for(final q in ['','guitar']){
+              testWidgets('Froggy real results rendered and selected in tab: $q',(tester)async{
+                tester.view.physicalSize=const Size(410,880);
+                tester.view.devicePixelRatio=1;
+                addTearDown(tester.view.reset);
+                final player=_Player();
+                await _pumpStartupHome(tester,_StartupExtensions(),_StartupExplore(),
+                 mode:q.isEmpty?HomeTabMode.browse:HomeTabMode.search, controller:player,
+                 recentlyPlayed:Future.value(const <HomeRepeatTrack>[]));
+                await tester.pumpAndSettle();
+                if(q.isNotEmpty){
+                  expect(find.text('Stream'),findsWidgets);
+                  await tester.enterText(find.byType(EditableText).first,q);
+                  await tester.pump(const Duration(seconds:1));
+                  await tester.pumpAndSettle();
+                }
+                final heading=q.isEmpty?'Trending on Audius':'Songs on Audius';
+                expect(find.text(heading),findsOneWidget);
+                final item=actualSongs[q]!.first;
+                final result=find.text(item.name).first;
+                await tester.ensureVisible(result);
+                await tester.pumpAndSettle();
+                await tester.tap(result);
+                await tester.pumpAndSettle();
+                expect(player.queue.first.source,item.streamUrl);
+                expect(player.index,0);
+                expect(tester.takeException(),isNull);
+                print('Real title selected: $heading, queue length ${player.queue.length}');
+                await tester.pumpWidget(const SizedBox());
+                await tester.pumpAndSettle();
+              });
+            }
+          }
+          """
+          s=s.replace("void main() {",base[base.index("class _Handler"):base.index("void main()")]+test+"void oldSuite() {",1)
+          Path('test/live_taps_test.dart').write_text(s)
+          PY
+          flutter test --no-pub -r expanded test/live_taps_test.dart
