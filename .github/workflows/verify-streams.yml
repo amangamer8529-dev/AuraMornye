@@ -52,7 +52,12 @@ jobs:
           avdmanager list avd
           "$ANDROID_HOME/emulator/emulator" -list-avds
           ls -a "$ANDROID_AVD_HOME"
-          "$ANDROID_HOME/emulator/emulator" -avd Froggy -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4 -accel on >/tmp/emu.log 2>&1 &
+          opts=()
+          if test -f /run/systemd/resolve/resolv.conf; then
+            dns="$(awk '/^nameserver / && !/^nameserver 127/ {print $2; exit}' /run/systemd/resolve/resolv.conf)"
+            if test -n "$dns"; then opts+=(-dns-server "$dns"); fi
+          fi
+          "$ANDROID_HOME/emulator/emulator" "${opts[@]}" -avd Froggy -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4 -accel on >/tmp/emu.log 2>&1 &
           for i in $(seq 1 80); do
             if timeout 6 adb shell getprop sys.boot_completed 2>/dev/null | grep -q '1'; then break; fi
             if ! kill -0 $! 2>/dev/null; then tail -30 /tmp/emu.log; exit 1;fi
@@ -68,6 +73,8 @@ jobs:
           adb shell wm size 720x1520
           adb shell wm density 280
           sleep 18
+          adb shell 'ping -c 1 -W 3 api.audius.co | head -4' || true
+          adb shell 'dumpsys connectivity | grep -e NetworkAgentInfo -e VALIDATED | head -2' | cut -c1-175 || true
           adb install Froggy.apk
           adb logcat -c
           adb shell pm path com.amangamer.froggy
@@ -140,21 +147,6 @@ jobs:
           welcome,_=lookup("Start streaming",17)
           tap(welcome)
           time.sleep(4)
-          heading,nodes=lookup('Trending on Audius',15)
-          print('Visible shelf',[(label(n)[:55],rect(n)) for n in nodes if n.get('clickable')=='true'][:12])
-          left,top,right,bottom=rect(heading)
-          nodes=[n for n in nodes if n.get("package")==package]
-          width=max(rect(n)[2] for n in nodes)
-          tiles=sorted([n for n in nodes if n.get("clickable")=="true" and rect(n)[1]>=bottom-1 and rect(n)[1]<bottom+width*.23 and rect(n)[3]-rect(n)[1]>width*.12 and rect(n)[2]-rect(n)[0]>width*.12],key=lambda n:rect(n)[0])
-          if tiles:
-              print('Tapping shelf tile',label(tiles[0])[:100],flush=True)
-              tap(tiles[0])
-          else:
-              # The first cover is 108dp square, 20dp from the leading edge.
-              density=int(re.findall(r'\d+',shell("wm","density"))[-1])/160
-              print('Tapping first cover below the observed shelf title',flush=True)
-              shell("input","tap",str(round(72*density)),str(round(bottom+60*density)))
-              time.sleep(2)
           def checkplaying():
               for i in range(19):
                   dump=shell("dumpsys","media_session")
@@ -169,13 +161,42 @@ jobs:
               print([x.strip()[:165] for x in dump.splitlines() if package in x or 'PlaybackState' in x][:10])
               print([label(n) for n in ui() if label(n)][:20])
               raise AssertionError("Playback not confirmed")
-          checkplaying()
-          assert songs()==initial, "Unexpected file in shared Music or Download"
-          print("PASS: Froggy welcome, permission-free setup, live Home song, active Android playback and no user file", flush=True)
-          shell("input","keyevent","KEYCODE_MEDIA_PAUSE")
-          time.sleep(2)
+          def screen(title):
+              import base64
+              png=subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout
+              for i in range(0,len(png),6000):
+                  if len(png)<1600000:print('UIIMG-'+title+' '+base64.b64encode(png[i:i+6000]).decode())
+          width=720
+          homePassed=False
+          try:
+              heading,nodes=lookup('Trending on Audius',8)
+              print('Visible shelf',[(label(n)[:55],rect(n)) for n in nodes if n.get('clickable')=='true'][:12])
+              left,top,right,bottom=rect(heading)
+              nodes=[n for n in nodes if n.get("package")==package]
+              width=max(rect(n)[2] for n in nodes)
+              tiles=sorted([n for n in nodes if n.get("clickable")=="true" and rect(n)[1]>=bottom-1 and rect(n)[1]<bottom+width*.23 and rect(n)[3]-rect(n)[1]>width*.12 and rect(n)[2]-rect(n)[0]>width*.12],key=lambda n:rect(n)[0])
+              if tiles:
+                  print('Tapping shelf tile',label(tiles[0])[:100],flush=True)
+                  tap(tiles[0])
+              else:
+                  # The first cover is 108dp square, 20dp from the leading edge.
+                  density=int(re.findall(r'\d+',shell("wm","density"))[-1])/160
+                  print('Tapping first cover below the observed shelf title',flush=True)
+                  shell("input","tap",str(round(72*density)),str(round(bottom+60*density)))
+                  time.sleep(2)
+              checkplaying()
+              assert songs()==initial, "Unexpected file in shared Music or Download"
+              print("PASS: Froggy welcome, permission-free setup, live Home song, active Android playback and no user file", flush=True)
+              shell("input","keyevent","KEYCODE_MEDIA_PAUSE")
+              time.sleep(2)
+              homePassed=True
+          except AssertionError as e:
+              print("Home unavailable:",str(e))
+              screen("home")
           search,_=lookup("Search",4)
           tap(search)
+          time.sleep(4)
+          screen("catalog")
           chip,_=lookup("Stream",7)
           if chip.get("selected") != "true":tap(chip)
           time.sleep(1)
@@ -187,7 +208,9 @@ jobs:
           tap(inputs[0])
           shell('input','text','guitar')
           time.sleep(2)
-          heading,nodes=lookup("Songs on Audius",12)
+          time.sleep(6)
+          screen("results")
+          heading,nodes=lookup("Songs on Audius",10)
           left,top,right,bottom=rect(heading)
           rows=[n for n in nodes if n.get('clickable')=='true' and rect(n)[1]>=bottom-1 and rect(n)[1]<bottom+width*.25 and rect(n)[2]-rect(n)[0]>width*.6]
           assert rows,'No search result'
@@ -195,6 +218,7 @@ jobs:
           checkplaying()
           assert songs()==initial
           print("PASS: search, full stream and no song saved in Music or Download",flush=True)
+          assert homePassed, "Search tested, Home unconfirmed"
           PY
       - name: Collect test failure context
         if: failure()
