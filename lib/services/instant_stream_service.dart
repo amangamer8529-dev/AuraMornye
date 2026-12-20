@@ -1,4 +1,9 @@
-import 'package:flutter/widgets.dart';
+import 'dart:async';
+import 'dart:io';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:mornye/screens/recording_player.dart';
+import 'package:mornye/services/recording_links.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mornye/models/track.dart';
 import 'package:mornye/providers/extension_provider.dart';
@@ -10,10 +15,11 @@ import 'package:mornye/utils/logger.dart';
 
 final _log = AppLogger('InstantStream');
 
-/// Play only a full stream supplied by the selected provider. Short
-/// excerpts are exclusively available through the separate preview button.
+/// Resolve direct audio first, then the same recording in a visible
+/// provider player. No play action can add a song to Downloads.
 class InstantStreamService {
-  static const _timeout = Duration(seconds: 8);
+  static const _timeout = Duration(seconds: 6);
+  static int _selection = 0;
 
   static String? playableUrl(String? value) {
     final uri = Uri.tryParse(value?.trim() ?? '');
@@ -34,6 +40,8 @@ class InstantStreamService {
     if (!context.mounted || !ref.read(settingsProvider).usesBuiltInPlayer) {
       return false;
     }
+    if (track.isCollection || track.source == 'local') return false;
+    final selection = ++_selection;
     final source = track.source;
     var stream = playableUrl(track.streamUrl);
     try {
@@ -54,15 +62,23 @@ class InstantStreamService {
     } catch (_) {
       _log.d('The selected extension could not resolve a full stream');
     }
-    if (!context.mounted) return false;
-
-    if (stream == null) return false;
+    if (!context.mounted || selection != _selection) return true;
+    if (stream == track.previewUrl?.trim()) stream = null;
+    final video = RecordingLinks.youtubeId(stream);
+    if (stream == null || video != null) {
+      if (!Platform.isAndroid) return false;
+      final selected = video == null ? track : track.copyWith(streamUrl: stream);
+      unawaited(Navigator.of(context, rootNavigator: true).push<void>(
+        MaterialPageRoute<void>(builder: (_) => RecordingPlayer(track: selected)),
+      ));
+      return true;
+    }
     try {
       final player = ref.read(musicPlayerControllerProvider);
       if (player.remote == null && await player.ensureInitialized() == null) {
         return false;
       }
-      if (!context.mounted) return false;
+      if (!context.mounted || selection != _selection) return true;
       await player.playSingle(playableFromTrack(track, stream));
       return true;
     } catch (_) {

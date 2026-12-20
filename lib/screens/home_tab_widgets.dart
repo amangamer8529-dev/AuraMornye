@@ -345,10 +345,10 @@ class _TrackItemWithStatus extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  PreviewButton(track: track),
                   IconButton(
+                    onLongPress: isQueued ? null : () => onDownload(forceQualityPicker:true),
                     tooltip: context.l10n.dialogDownload,
-                    icon: const Icon(Icons.download_rounded),
+                    icon: Icon(isQueued ? Icons.schedule_rounded : Icons.download_rounded),
                     onPressed: isQueued
                         ? null
                         : () {

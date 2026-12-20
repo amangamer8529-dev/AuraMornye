@@ -1156,7 +1156,8 @@ class _HomeTabState extends ConsumerState<HomeTab>
               AppRefreshIndicator.sliver(enabled: showExplore || showFeedError),
               if (_showsHome) const SliverToBoxAdapter(child: AppCrashBanner()),
               if (_showsSearch && !searchToolbar) _buildSearchBarSliver(),
-              if (_showsHome && builtIn && !isDesktopPlatform)
+              if (_showsHome && builtIn && Platform.isAndroid &&
+                  !ref.watch(homeOfflineProvider.select((s) => s.value ?? false)))
                 const SliverToBoxAdapter(child: FroggySpotlight()),
               _buildHomeIntroSliver(
                 sectionMotion: sectionMotion,

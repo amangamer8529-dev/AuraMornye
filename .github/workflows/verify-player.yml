@@ -7,43 +7,41 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 28
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Check Android notification paths and platform links
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          channel: stable
+          flutter-version-file: .fvmrc
+          cache: true
+      - name: Analyze and test streaming, Home, downloads and in-app updates
         run: |
-          git grep -nE 'nativeWorkerVerificationPaused|handleVerificationNotificationTap|_verificationWaitCoordinator|_waitForForeground|streamMusic|streamCatalogOffline|streamSongs|streamTrending|streamCannotPlay|_streamSearch|FroggyStreams' -- lib/ android/app/src test/ ':!lib/l10n/*' |head -35 || true
-          python3 - <<'PY'
-          import requests,re,concurrent.futures
-          def check(id):
-            try:
-              url='https://song.link/'+requests.utils.quote('https://www.deezer.com/track/'+str(id),safe='')
-              r=requests.get(url,timeout=8)
-              print("VIDEO",id,r.status_code,re.findall('.{18}youtube.{55}',r.text,re.I)[:5])
-            except Exception as e: print("UNREACHABLE",id,str(e)[:55])
-          with concurrent.futures.ThreadPoolExecutor(3) as pool: list(pool.map(check,[140295501,645583792,908604612,115671688,2104071737]))
-          for id in ['pIWaVJPl0-c','60ItHLz5WEA','NJAv_7lHUIU','Hkvopu9hVd8','fHI8X4OXluQ']:
-            try:
-              r=requests.get('https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v='+id+'&format=json',timeout=5)
-              print('EMBED',id,r.status_code,r.json().get('title'),r.json().get('author_name'))
-            except Exception as e: print('NOEMBED',id,r.status_code)
-          for aid in ['15103893','395391917','89766992','137217782']:
-            try:
-              r=requests.get('https://api.deezer.com/album/'+aid+'/image?size=big',timeout=5)
-              print('COVER',aid,r.status_code,r.headers.get('Content-Type'),r.url[:116])
-            except Exception as e:print('NOCOVER',aid)
-          PY
-      - name: Run download fallback and access-control regression tests
-        working-directory: rust_backend
-        run: |
-          rustup show
-          cargo fmt -p mornye-extensions
+          set -eu
+          dart scripts/prepare_flutter_sdk.dart
+          flutter pub get > /tmp/pub.log || { tail -22 /tmp/pub.log; exit 1; }
+          dart scripts/gen_l10n.dart
+          dart format lib/{widgets/{froggy_spotlight,track_detail_actions},providers/{download_queue_provider,download_queue_provider_backoff,download_queue_provider_single_item,download_queue_provider_native_worker,track_provider},screens/{home_tab,home_tab_widgets,recording_player,home_tab_search_results,settings/app_settings_page},models/download_item,main,services/{instant_stream_service,recording_links,froggy_catalog,download_queue_codec}}.dart test/{froggy_playback,search_result_play_local,queue_verification_label,download_queue_persistence,extension_auto_update_settings}_test.dart
           echo FORMAT_START
-          git diff -U2 -- crates/extensions/src/backend/downloads.rs crates/extensions/src/backend/downloads/tests.rs
+          git diff -U2 -- 'lib/*.dart' 'test/*.dart' ':!lib/l10n/*'
           echo FORMAT_END
-          cargo test --locked -p mornye-extensions --lib backend::downloads::tests > /tmp/native 2>&1 || { tail -75 /tmp/native; exit 1; }
-          tail -10 /tmp/native
-          cargo test --locked -p mornye-extensions --test signed_session_verification > /tmp/verification 2>&1 || { tail -35 /tmp/verification; exit 1; }
-          tail -8 /tmp/verification
+          failed=0
+          flutter analyze --no-pub >/tmp/analyze 2>&1 & analysis=$!
+          i=0
+          for aid in 15103893 395391917 137217782 89766992; do
+            curl -fsSL --max-time 8 "https://api.deezer.com/album/$aid/image?size=big" -o "/tmp/froggy-cover-$i.jpg" || true
+            i=$((i+1))
+          done
+          flutter test -r expanded --no-pub --dart-define=REVIEW_HOME=true test/{froggy_playback,search_result_play_local,instant_stream_service,queue_verification_label,home_search_tabs,extension_auto_update_settings,download_queue_persistence,update_checker,apk_downloader,settings_search}_test.dart > /tmp/out 2>&1 || failed=1
+          wait "$analysis" || failed=1
+          cat /tmp/analyze
+          grep -m 20 -A10 -E "Error:|FAIL|\[E\]$|Expected:|Exception caught|EXCEPTION CAUGHT|All tests passed" /tmp/out | head -165 || true
+          tail -6 /tmp/out
+          if [ -f /tmp/home-check.png ]; then
+            echo ART_START
+            base64 -w 1024 /tmp/home-check.png
+            echo ART_END
+          fi
+          exit "$failed"
