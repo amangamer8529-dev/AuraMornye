@@ -11,6 +11,7 @@ import 'package:mornye/providers/extension_provider.dart';
 import 'package:mornye/providers/library_collections_provider.dart';
 import 'package:mornye/providers/local_library_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
+import 'package:mornye/services/provider_quality.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
 import 'package:mornye/utils/desktop_platform.dart';
@@ -68,10 +69,12 @@ void downloadSingleTrack(
     );
   } else {
     final extensionState = ref.read(extensionProvider);
-    final service = resolveEffectiveDownloadService(
-      settings.defaultService,
+    final choice = bestDownloadChoice(
       extensionState,
+      preferred: settings.defaultService,
+      recommended: recommendedService,
     );
+    final service = choice.service;
     if (service.isEmpty) {
       if (!context.mounted) return;
       showAppSnackBar(
@@ -85,6 +88,7 @@ void downloadSingleTrack(
         .addToQueue(
           track,
           service,
+          qualityOverride: choice.quality,
           playlistName: playlistName,
           playlistPosition: playlistPosition,
           keepBoth: keepBoth,
@@ -301,10 +305,12 @@ Future<void> queueTracksSkippingDownloaded(
     return;
   }
 
-  final service = resolveEffectiveDownloadService(
-    settings.defaultService,
+  final choice = bestDownloadChoice(
     ref.read(extensionProvider),
+    preferred: settings.defaultService,
+    recommended: recommendedService,
   );
+  final service = choice.service;
   if (service.isEmpty) {
     showAppSnackBar(
       context,
@@ -314,7 +320,12 @@ Future<void> queueTracksSkippingDownloaded(
   }
   ref
       .read(downloadQueueProvider.notifier)
-      .addMultipleToQueue(tracksToQueue, service, playlistName: playlistName);
+      .addMultipleToQueue(
+        tracksToQueue,
+        service,
+        qualityOverride: choice.quality,
+        playlistName: playlistName,
+      );
   onQueued?.call();
   showQueuedSnackbar(context, tracksToQueue.length, skippedCount);
 }
