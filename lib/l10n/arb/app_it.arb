@@ -367,6 +367,14 @@
   },
   "@@locale": "it",
   "@@last_modified": "2026-04-28",
+  "setupStartStreaming": "Ascolta in streaming",
+  "setupStreamIntro": "Ascolta online senza salvare i brani. Scegli Avanti per configurare i download.",
+  "streamMusic": "Streaming",
+  "streamUnavailable": "La traccia completa non è disponibile da questa fonte.",
+  "streamTrending": "Tendenze su Audius",
+  "streamSongs": "Brani su Audius",
+  "streamCatalogOffline": "Impossibile contattare Audius.",
+  "streamCannotPlay": "Impossibile avviare lo streaming.",
   "appName": "Froggy",
   "@appName": {
     "description": "App name - DO NOT TRANSLATE"

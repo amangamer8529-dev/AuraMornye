@@ -367,6 +367,14 @@
   },
   "@@locale": "vi",
   "@@last_modified": "2026-04-28",
+  "setupStartStreaming": "Nghe trực tuyến",
+  "setupStreamIntro": "Nghe nhạc mà không cần lưu bài hát. Chọn Tiếp theo để thiết lập tải xuống.",
+  "streamMusic": "Trực tuyến",
+  "streamUnavailable": "Nguồn này không hỗ trợ nghe trọn bài.",
+  "streamTrending": "Thịnh hành trên Audius",
+  "streamSongs": "Bài hát trên Audius",
+  "streamCatalogOffline": "Không thể kết nối với Audius.",
+  "streamCannotPlay": "Không thể phát trực tuyến.",
   "appName": "Froggy",
   "@appName": {
     "description": "App name - DO NOT TRANSLATE"

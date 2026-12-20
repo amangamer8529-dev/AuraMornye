@@ -442,6 +442,8 @@
   "streamSongs": "Lagu di Audius",
   "streamCatalogOffline": "Tidak dapat terhubung ke Audius.",
   "streamCannotPlay": "Streaming tidak dapat dimulai.",
+  "setupStartStreaming": "Mulai streaming",
+  "setupStreamIntro": "Dengarkan secara online tanpa menyimpan lagu. Pilih Berikutnya untuk mengatur unduhan.",
   "appName": "Froggy",
   "@appName": {
     "description": "App name - DO NOT TRANSLATE"

@@ -367,6 +367,14 @@
   },
   "@@locale": "uk",
   "@@last_modified": "2026-04-28",
+  "setupStartStreaming": "Слухати онлайн",
+  "setupStreamIntro": "Слухайте музику без збереження на пристрої. Щоб налаштувати завантаження, натисніть «Далі».",
+  "streamMusic": "Онлайн",
+  "streamUnavailable": "Повна версія недоступна в цьому джерелі.",
+  "streamTrending": "Популярне на Audius",
+  "streamSongs": "Пісні на Audius",
+  "streamCatalogOffline": "Не вдалося підключитися до Audius.",
+  "streamCannotPlay": "Не вдалося розпочати відтворення.",
   "appName": "Froggy",
   "@appName": {
     "description": "App name - DO NOT TRANSLATE"

@@ -373,6 +373,8 @@
   "streamSongs": "Audius के गाने",
   "streamCatalogOffline": "Audius से कनेक्ट नहीं हो सका।",
   "streamCannotPlay": "गाना शुरू नहीं हो सका।",
+  "setupStartStreaming": "स्ट्रीमिंग शुरू करें",
+  "setupStreamIntro": "फ़ोन में गाने सेव किए बिना ऑनलाइन सुनें। डाउनलोड सेट अप करने के लिए आगे बढ़ें।",
   "appName": "Froggy",
   "@appName": {
     "description": "App name - DO NOT TRANSLATE"

@@ -225,7 +225,6 @@ class _TutorialScreenState extends ConsumerState<TutorialScreen> {
         64,
         512,
       ),
-      color: Theme.of(context).colorScheme.primary,
       fit: BoxFit.contain,
     );
   }

@@ -1136,7 +1136,12 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setLyricsTranslateDownloads(bool enabled) =>
       _commit(state.copyWith(lyricsTranslateDownloads: enabled));
 
-  Future<void> setFirstLaunchComplete() async {
+  Future<void> setFirstLaunchComplete() => _finishSetup(streaming: false);
+
+  /// Skip the download tutorial and open the player in a single saved update.
+  Future<void> completeStreamingSetup() => _finishSetup(streaming: true);
+
+  Future<void> _finishSetup({required bool streaming}) async {
     // The router leaves setup as soon as this flag changes. Persist the final
     // folder settings first so a restart cannot send the user back to setup.
     await ensureLoaded();
@@ -1149,7 +1154,11 @@ class SettingsNotifier extends Notifier<AppSettings> {
     try {
       do {
         _saveQueued = false;
-        final completed = state.copyWith(isFirstLaunch: false);
+        final completed = state.copyWith(
+          isFirstLaunch: false,
+          hasCompletedTutorial: streaming || state.hasCompletedTutorial,
+          playerMode: streaming ? 'internal' : state.playerMode,
+        );
         if (!await prefs.setString(
           _settingsKey,
           jsonEncode(completed.toJson()),

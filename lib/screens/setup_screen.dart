@@ -650,6 +650,30 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
     return p.join(appDir.path, desktopOutputFolderName);
   }
 
+  bool get _offersStreaming =>
+      _platform == TargetPlatform.android && !isAndroidTv && !_isDesktop;
+
+  Future<void> _startStreaming() async {
+    if (_isLoading) return;
+    setState(() => _isLoading = true);
+    try {
+      // No folder creation, file picker or media access for online listening.
+      await _progressStore.clear();
+      if (!mounted) return;
+      await ref.read(settingsProvider.notifier).completeStreamingSetup();
+      if (mounted) context.go('/');
+    } catch (e) {
+      if (mounted) {
+        showAppSnackBar(
+          context,
+          content: Text(context.l10n.snackbarError(context.friendlyError(e))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   Future<void> _completeSetup() async {
     if (_selectedDirectory == null) return;
     setState(() => _isLoading = true);
@@ -850,7 +874,18 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
                 )
               else
                 const SizedBox(width: 48),
-              const Spacer(),
+              if (_offersStreaming && _currentStep >= 2)
+                Expanded(
+                  child: TextButton(
+                    onPressed: _isLoading ? null : _startStreaming,
+                    child: Text(
+                      context.l10n.setupStartStreaming,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                )
+              else
+                const Spacer(),
               SizedBox(
                 width: 48,
                 height: 48,
