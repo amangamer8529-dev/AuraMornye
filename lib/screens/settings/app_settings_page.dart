@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/constants/app_info.dart';
 import 'package:mornye/services/update_checker.dart';
@@ -337,7 +338,7 @@ class _CheckForUpdateNowState extends ConsumerState<_CheckForUpdateNow> {
       return;
     }
     await showUpdateDialog(
-      context: context,
+      context,
       updateInfo: result,
       forced: result.releasesBehind >= UpdateChecker.forceUpdateThreshold,
       onDisableUpdates: () {

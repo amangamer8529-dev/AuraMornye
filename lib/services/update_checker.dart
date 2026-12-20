@@ -388,7 +388,8 @@ class UpdateChecker {
 
       if (!_isNewerVersion(latestVersion, _installedVersion)) {
         if (snapshot.verified) {
-          _confirmedCurrent = latestVersion == _installedVersion ||
+          _confirmedCurrent =
+              latestVersion == _installedVersion ||
               _isNewerVersion(_installedVersion, latestVersion);
           _log.i(
             'No update available (current: $_installedVersion, latest: $latestVersion, channel: $channel)',

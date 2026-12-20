@@ -61,28 +61,31 @@ void main() {
     await root.delete(recursive: true);
   });
 
-  test('manual checks distinguish current, offline and newer Froggy releases', () async {
-    String? latest = '5.5.9';
-    final checker = UpdateChecker(
-      installedVersion: '5.5.9',
-      isAndroid: true,
-      supportedAbis: ['arm64-v8a'],
-      client: MockClient((request) async {
-        final version = latest;
-        if (version == null) throw http.ClientException('Offline');
-        return http.Response(jsonEncode([release(version)]), 200);
-      }),
-    );
-    expect(await checker.checkForUpdate(), isNull);
-    expect(checker.confirmedCurrent, isTrue);
-    latest = null;
-    expect(await checker.checkForUpdate(), isNull);
-    expect(checker.confirmedCurrent, isFalse);
-    latest = '5.5.10';
-    final newer = await checker.checkForUpdate();
-    expect(newer?.version, '5.5.10');
-    expect(checker.confirmedCurrent, isFalse);
-  });
+  test(
+    'manual checks distinguish current, offline and newer Froggy releases',
+    () async {
+      String? latest = '5.5.9';
+      final checker = UpdateChecker(
+        installedVersion: '5.5.9',
+        isAndroid: true,
+        supportedAbis: ['arm64-v8a'],
+        client: MockClient((request) async {
+          final version = latest;
+          if (version == null) throw http.ClientException('Offline');
+          return http.Response(jsonEncode([release(version)]), 200);
+        }),
+      );
+      expect(await checker.checkForUpdate(), isNull);
+      expect(checker.confirmedCurrent, isTrue);
+      latest = null;
+      expect(await checker.checkForUpdate(), isNull);
+      expect(checker.confirmedCurrent, isFalse);
+      latest = '5.5.10';
+      final newer = await checker.checkForUpdate();
+      expect(newer?.version, '5.5.10');
+      expect(checker.confirmedCurrent, isFalse);
+    },
+  );
 
   for (final (abi, asset) in [
     ('arm64-v8a', 'arm64'),
