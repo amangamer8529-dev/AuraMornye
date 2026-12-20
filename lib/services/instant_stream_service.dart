@@ -89,9 +89,9 @@ class InstantStreamService {
           }
         }
         matches.sort(
-          (a, b) =>
-              audioQualityRank(b.audioQuality)
-                  .compareTo(audioQualityRank(a.audioQuality)),
+          (a, b) => audioQualityRank(
+            b.audioQuality,
+          ).compareTo(audioQualityRank(a.audioQuality)),
         );
         final resolved = await Future.wait(
           matches.take(3).map((match) => resolve(match, extension)),

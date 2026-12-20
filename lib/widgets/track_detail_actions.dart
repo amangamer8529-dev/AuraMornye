@@ -230,8 +230,9 @@ Future<void> queueTracksSkippingDownloaded(
     } catch (e) {
       // Several callers do not await this flow. A failed history lookup must
       // still let the local library check and queueing continue.
-      AppLogger('DownloadFlow')
-          .w('Download history duplicate check failed: $e');
+      AppLogger(
+        'DownloadFlow',
+      ).w('Download history duplicate check failed: $e');
     }
   }
   if (!context.mounted) return;

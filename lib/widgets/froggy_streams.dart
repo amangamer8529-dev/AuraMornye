@@ -64,8 +64,9 @@ class FroggyStreams extends ConsumerWidget {
               query.isEmpty
                   ? context.l10n.streamTrending
                   : context.l10n.streamSongs,
-              style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
           ),
         ),

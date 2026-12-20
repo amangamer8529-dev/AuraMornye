@@ -8,15 +8,17 @@ int audioQualityRank(String? quality) {
     '_',
   );
   if (value.isEmpty) return 0;
-  if (RegExp(r'(^|_)(HI_RES_LOSSLESS|HI_RES_FLAC_MAX|HI_RES_MAX|ULTRA_HD)(_|$)')
-      .hasMatch(value)) {
+  if (RegExp(
+    r'(^|_)(HI_RES_LOSSLESS|HI_RES_FLAC_MAX|HI_RES_MAX|ULTRA_HD)(_|$)',
+  ).hasMatch(value)) {
     return 4000;
   }
   if (RegExp(r'(^|_)(HI_RES|HIRES|24_BIT)(_|$)').hasMatch(value)) return 3000;
   if (RegExp(r'(^|_)(LOSSLESS|FLAC|ALAC|WAV|PCM)(_|$)').hasMatch(value))
     return 2000;
-  final rate = RegExp(r'(?:^|_)(64|96|128|160|192|224|256|320)(?:_?KBPS|_|$)')
-      .firstMatch(value);
+  final rate = RegExp(
+    r'(?:^|_)(64|96|128|160|192|224|256|320)(?:_?KBPS|_|$)',
+  ).firstMatch(value);
   if (rate != null) return 1000 + int.parse(rate.group(1)!);
   if (value.contains('HIGH')) return 1200;
   if (value.contains('MEDIUM') || value.contains('NORMAL')) return 1100;
@@ -44,8 +46,9 @@ List<QualityOption> rankedDownloadQualities(Extension provider) {
 extension on List<MapEntry<int, QualityOption>> {
   List<QualityOption> sortedByRank() {
     sort((a, b) {
-      final rank = downloadQualityRank(b.value)
-          .compareTo(downloadQualityRank(a.value));
+      final rank = downloadQualityRank(
+        b.value,
+      ).compareTo(downloadQualityRank(a.value));
       return rank != 0 ? rank : a.key.compareTo(b.key);
     });
     return map((entry) => entry.value).toList();
