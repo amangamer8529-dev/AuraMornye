@@ -14,18 +14,26 @@ jobs:
           persist-credentials: false
       - name: Check Android notification paths and platform links
         run: |
-          git grep -niE 'verification_required|[Vv]erificationRequired|[Ww]aiting for verification|[Cc]hallenge|[Vv]erification[Nn]otification' -- 'android/app/src/main/*.kt' 'lib/*.dart' |grep -vE '(l10n|extension_auth_launcher|download_verification_retry_guard)'|cut -c1-160|head -90 || true
-          git grep -n 'streamMusic\|streamCatalogOffline\|streamSongs\|streamTrending\|streamCannotPlay\|_streamSearch' -- lib/ ':!lib/l10n/*' |head -30 || true
-          git grep -n 'runExtensionOperationWithVerificationRetry' -- lib/ |head -50 || true
+          git grep -nE 'nativeWorkerVerificationPaused|handleVerificationNotificationTap|_verificationWaitCoordinator|_waitForForeground|streamMusic|streamCatalogOffline|streamSongs|streamTrending|streamCannotPlay|_streamSearch|FroggyStreams' -- lib/ android/app/src test/ ':!lib/l10n/*' |head -35 || true
           python3 - <<'PY'
           import requests,re,concurrent.futures
           def check(id):
             try:
               url='https://song.link/'+requests.utils.quote('https://www.deezer.com/track/'+str(id),safe='')
               r=requests.get(url,timeout=8)
-              print("VIDEO",id,r.status_code,re.findall(r'(?:music\.)?youtube.com/watch\?v=[A-Za-z0-9_-]{11}',r.text)[:4],len(r.content))
+              print("VIDEO",id,r.status_code,re.findall('.{18}youtube.{55}',r.text,re.I)[:5])
             except Exception as e: print("UNREACHABLE",id,str(e)[:55])
           with concurrent.futures.ThreadPoolExecutor(3) as pool: list(pool.map(check,[140295501,645583792,908604612,115671688,2104071737]))
+          for id in ['pIWaVJPl0-c','60ItHLz5WEA','NJAv_7lHUIU','Hkvopu9hVd8','fHI8X4OXluQ']:
+            try:
+              r=requests.get('https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v='+id+'&format=json',timeout=5)
+              print('EMBED',id,r.status_code,r.json().get('title'),r.json().get('author_name'))
+            except Exception as e: print('NOEMBED',id,r.status_code)
+          for aid in ['15103893','395391917','89766992','137217782']:
+            try:
+              r=requests.get('https://api.deezer.com/album/'+aid+'/image?size=big',timeout=5)
+              print('COVER',aid,r.status_code,r.headers.get('Content-Type'),r.url[:116])
+            except Exception as e:print('NOCOVER',aid)
           PY
       - name: Run download fallback and access-control regression tests
         working-directory: rust_backend

@@ -32,6 +32,7 @@ void downloadSingleTrack(
   String? playlistName,
   int? playlistPosition,
   bool forceQualityPicker = false,
+  bool useSavedQuality = false,
 
   /// Saves beside an existing file of the same name instead of skipping.
   bool keepBoth = false,
@@ -42,7 +43,10 @@ void downloadSingleTrack(
     showAddedToQueueSnackBar(context, track.name);
   }
 
-  if (settings.askQualityBeforeDownload || forceQualityPicker) {
+  final configured = resolveEffectiveDownloadService(
+      settings.defaultService, ref.read(extensionProvider));
+  if (forceQualityPicker ||
+      (settings.askQualityBeforeDownload && (!useSavedQuality || configured.isEmpty))) {
     // A context menu may be disposed before the quality picker is submitted.
     final container = ProviderScope.containerOf(context, listen: false);
     DownloadServicePicker.show(
@@ -67,11 +71,7 @@ void downloadSingleTrack(
       },
     );
   } else {
-    final extensionState = ref.read(extensionProvider);
-    final service = resolveEffectiveDownloadService(
-      settings.defaultService,
-      extensionState,
-    );
+    final service = configured;
     if (service.isEmpty) {
       if (!context.mounted) return;
       showAppSnackBar(

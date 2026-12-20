@@ -903,6 +903,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
         track,
         recommendedService:
             trackState.searchExtensionId ?? trackState.searchSource,
+        useSavedQuality: true,
         forceQualityPicker: forceQualityPicker,
       );
     }

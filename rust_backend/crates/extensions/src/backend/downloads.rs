@@ -325,9 +325,8 @@ impl Backend {
             let account_mode = self
                 .account_download_enabled(&id)
                 .map_err(|error| error.to_string())?;
-            let can_try_another = request.use_fallback
-                && !account_mode
-                && !manifest.stops_provider_fallback();
+            let can_try_another =
+                request.use_fallback && !account_mode && !manifest.stops_provider_fallback();
             let availability = if direct {
                 source_availability
                     .clone()

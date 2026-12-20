@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:io';
+
+import 'package:mornye/services/froggy_catalog.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mornye/models/track.dart';
@@ -398,12 +401,18 @@ class TrackNotifier extends Notifier<TrackState> {
     try {
       final includeExtensions = settings.useExtensionProviders;
 
-      final metadataTrackResults =
-          await PlatformBridge.searchTracksWithMetadataProviders(
-            query,
-            limit: 20,
-            includeExtensions: includeExtensions,
-          );
+      final allowCatalog = Platform.isAndroid &&
+          settings.usesBuiltInPlayer && (requestFilter == null || requestFilter == 'track') &&
+          !query.contains('://') && !query.startsWith('spotify:');
+      List<Map<String, dynamic>> metadataTrackResults;
+      try {
+        metadataTrackResults = await PlatformBridge.searchTracksWithMetadataProviders(
+          query, limit: 20, includeExtensions: includeExtensions,
+        );
+      } catch (_) {
+        if (!allowCatalog) rethrow;
+        metadataTrackResults = const [];
+      }
       if (!_isRequestValid(requestId)) {
         _log.w('Search request cancelled (requestId=$requestId)');
         return;
@@ -419,6 +428,11 @@ class TrackNotifier extends Notifier<TrackState> {
         }
       }
 
+      if (tracks.isEmpty && allowCatalog) {
+        final songs = await FroggyCatalog.search(query);
+        if (!_isRequestValid(requestId)) return;
+        tracks.addAll(songs);
+      }
       _log.i(
         'Search completed: provider=metadata_extensions, '
         'tracks=${tracks.length}, extensions=$includeExtensions, '

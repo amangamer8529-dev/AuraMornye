@@ -334,6 +334,8 @@ fn fallback_uses_all_allowed_download_providers_even_with_incomplete_priority() 
     let permitted = download(true);
     assert_eq!(permitted["success"], true, "{permitted}");
     assert_eq!(permitted["service"], ids[3]);
+    // Reuse the fixture name for the independent catalog miss below.
+    std::fs::remove_file(permitted["file_path"].as_str().unwrap()).unwrap();
     mode(ids[0], "miss");
     let recovered = download(true);
     assert_eq!(recovered["success"], true, "{recovered}");
