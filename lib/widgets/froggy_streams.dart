@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/models/track.dart';
 import 'package:mornye/providers/music_player_provider.dart';
+import 'package:mornye/providers/extension_provider.dart';
 import 'package:mornye/services/froggy_catalog.dart';
+import 'package:mornye/services/instant_stream_service.dart';
 import 'package:mornye/services/playable_media.dart';
 import 'package:mornye/widgets/app_snack_bar.dart';
 import 'package:mornye/widgets/player_artwork.dart';
@@ -126,9 +128,30 @@ class _StreamTile extends ConsumerWidget {
           throw StateError('Player unavailable');
         }
         if (!context.mounted) return;
-        await player.playAll([
-          for (final track in songs) playableFromTrack(track, track.streamUrl!),
-        ], initialIndex: index);
+        final candidates = await InstantStreamService.candidates(
+          song,
+          ref.read(extensionProvider),
+        );
+        if (!context.mounted) return;
+        for (final candidate in candidates) {
+          try {
+            await player.playAll([
+              for (var i = 0; i < songs.length; i++)
+                if (i == index)
+                  playableFromTrack(
+                    candidate.track,
+                    candidate.url,
+                    mediaId: source,
+                  )
+                else
+                  playableFromTrack(songs[i], songs[i].streamUrl!),
+            ], initialIndex: index);
+            return;
+          } catch (_) {
+            if (!context.mounted) return;
+          }
+        }
+        throw StateError('No matching stream could start');
       } catch (_) {
         if (!context.mounted) return;
         showAppSnackBar(context, content: Text(context.l10n.streamCannotPlay));
