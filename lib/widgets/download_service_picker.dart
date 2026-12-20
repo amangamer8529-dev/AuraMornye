@@ -7,6 +7,7 @@ import 'package:mornye/providers/extension_provider.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/providers/settings_provider.dart';
+import 'package:mornye/services/provider_quality.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/theme/mornye_icons.dart';
 import 'package:mornye/theme/mornye_theme.dart';
@@ -105,11 +106,11 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
         }
       }
     });
-    _selectedService = resolveEffectiveDownloadService(
-      ref.read(settingsProvider).defaultService,
+    _selectedService = bestDownloadChoice(
       ref.read(extensionProvider),
-      recommendedService: widget.recommendedService,
-    );
+      preferred: ref.read(settingsProvider).defaultService,
+      recommended: widget.recommendedService,
+    ).service;
   }
 
   List<QualityOption> _getQualityOptions(List<Extension> downloadExtensions) {
@@ -117,7 +118,7 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
         .where((e) => e.id == _selectedService)
         .firstOrNull;
     if (ext != null && ext.qualityOptions.isNotEmpty) {
-      return ext.qualityOptions;
+      return rankedDownloadQualities(ext);
     }
 
     return const [];
@@ -143,11 +144,11 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
     final state = ref.read(extensionProvider);
     final downloadExtensions = state.downloadProviders();
     if (!downloadExtensions.any((ext) => ext.id == _selectedService)) {
-      _selectedService = resolveEffectiveDownloadService(
-        ref.read(settingsProvider).defaultService,
+      _selectedService = bestDownloadChoice(
         state,
-        recommendedService: widget.recommendedService,
-      );
+        preferred: ref.read(settingsProvider).defaultService,
+        recommended: widget.recommendedService,
+      ).service;
     }
     final hasProviders = downloadExtensions.isNotEmpty;
     final qualityOptions = _getQualityOptions(downloadExtensions);
