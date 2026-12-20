@@ -1,0 +1,27 @@
+name: Verify Froggy playback
+on:
+  push:
+    branches: [froggy/player-checks]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Inspect player integration and test public recording metadata
+        run: |
+          git grep -nE 'openVerificationAndAwaitGrant|InstantStreamService|FroggyStreams|downloadSingleTrack\(|getTrackPlatformLinks|_handleVerificationRequiredDownload|verificationRequired|[Tt]rackPlatformLinks' -- lib/*.dart 'lib/**/*.dart' 'android/app/src/main/*' | cut -c1-144 | head -108
+          git grep -nE 'api.song.link|track_platform_links|linksByPlatform' -- rust_backend/crates | cut -c1-144 | head -48
+          python3 - <<'PY'
+          import requests
+          for url in ['https://api.deezer.com/search?q=Alan+Walker+Faded&limit=4','https://itunes.apple.com/search?term=Alan+Walker+Faded&entity=song&country=IN&limit=4','https://api.song.link/v1-alpha.1/links?url=https://open.spotify.com/track/698ItKASDavgwZ3WjaWjtz&userCountry=IN','https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=60ItHLz5WEA&format=json']:
+            try:
+              r=requests.get(url,timeout=9)
+              d=r.json()
+              print('TEST',url.split('?')[0],r.status_code, [(i.get('title'),i.get('artist',{}).get('name'),i.get('id')) for i in d.get('data',[])],[(i.get('trackName'),i.get('artistName'),i.get('trackId')) for i in d.get('results',[])],[(k,v.get('url')) for k,v in d.get('linksByPlatform',{}).items() if 'youtube' in k.lower()],d.get('title'))
+            except Exception as e: print('TEST',url.split('?')[0],str(e)[:90])
+          PY
