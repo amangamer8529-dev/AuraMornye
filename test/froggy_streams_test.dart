@@ -7,7 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mornye/l10n/app_localizations.dart';
 import 'package:mornye/models/track.dart';
 import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/services/music_player_service.dart' show MusicPlayerHandler;
+import 'package:mornye/services/music_player_service.dart'
+    show MusicPlayerHandler;
 import 'package:mornye/widgets/froggy_streams.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

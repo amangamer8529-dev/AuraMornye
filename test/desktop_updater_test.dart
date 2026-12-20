@@ -226,7 +226,7 @@ void main() {
     );
 
     test(
-      'desktop reads the desktop repository, Android the main one',
+      'desktop and Android read Froggy releases',
       () async {
         final requested = <Uri>[];
         UpdateChecker recording(UpdateHost host) => UpdateChecker(
@@ -240,17 +240,18 @@ void main() {
         await recording(_appImageHost).checkForUpdate();
         await recording(UpdateHost.android).checkForUpdate();
         expect(requested.map((url) => url.path), [
-          '/repos/mornyeapp/Mornye-Desktop/releases',
-          '/repos/mornyeapp/Mornye/releases',
+          '/repos/amangamer8529-dev/AuraMornye/releases',
+          '/repos/amangamer8529-dev/AuraMornye/releases',
         ]);
       },
     );
 
     test(
-      'a main repository list saved before the split is not reused',
+      'an upstream repository list is not reused for Froggy',
       () async {
         // Saved by an earlier desktop build, which read the main repository.
         SharedPreferences.setMockInitialValues({
+          'update_checker_releases_repo': 'mornyeapp/Mornye',
           'update_checker_releases_json': jsonEncode([release()]),
           'update_checker_releases_etag': '"main"',
         });

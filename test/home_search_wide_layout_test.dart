@@ -430,7 +430,7 @@ void main() {
     testWidgets('$style song covers activate like the phone row', (
       tester,
     ) async {
-      // Without a download extension, a song tap ends in this notice.
+      // A song with no full stream shows a playback notice.
       const settings = AppSettings(
         searchProvider: 'example',
         hasSearchedBefore: true,
@@ -438,7 +438,7 @@ void main() {
         deduplicateDownloads: false,
         searchViewMode: 'grid',
       );
-      const notice = 'No extensions with download provider';
+      const notice = 'No full stream is available from this source.';
 
       await pumpSearchFixture(
         tester,
@@ -450,7 +450,7 @@ void main() {
       // A narrow window keeps the rows.
       expect(_songCell(0), findsNothing);
       await tester.tap(find.text('Found track 0'));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.text(notice), findsOneWidget);
 
       await pumpSearchFixture(
@@ -467,7 +467,7 @@ void main() {
       expect(_songCell(0), findsOneWidget);
       expect(find.text(notice), findsNothing);
       await tester.tap(find.text('Found track 0'));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.text(notice), findsOneWidget);
       await _dismissSnackBars(tester);
 

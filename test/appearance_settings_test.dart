@@ -25,12 +25,12 @@ import 'support/page_back.dart';
 import 'support/tooltip_finder.dart';
 
 void main() {
-  test('full liquid glass defaults to off and round-trips', () {
-    const enabled = ThemeSettings(mornyeFullLiquidGlass: true);
-    expect(ThemeSettings.fromJson({}).mornyeFullLiquidGlass, isFalse);
-    expect(ThemeSettings.fromJson(enabled.toJson()), enabled);
+  test('full liquid glass defaults to on and round-trips', () {
+    const disabled = ThemeSettings(mornyeFullLiquidGlass: false);
+    expect(ThemeSettings.fromJson({}).mornyeFullLiquidGlass, isTrue);
+    expect(ThemeSettings.fromJson(disabled.toJson()), disabled);
     expect(
-      enabled.copyWith(mornyeFullLiquidGlass: false),
+      disabled.copyWith(mornyeFullLiquidGlass: true),
       const ThemeSettings(),
     );
   });
@@ -142,6 +142,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       kThemeStyleKey: 'mornye',
       kThemeModeKey: ThemeMode.dark.name,
+      kUseAmoledKey: false,
     });
     final prefs = await SharedPreferences.getInstance();
     await openSettings(tester, prefs);
@@ -182,7 +183,10 @@ void main() {
   testWidgets('full liquid glass can be saved on a low-end phone', (
     tester,
   ) async {
-    SharedPreferences.setMockInitialValues({kThemeStyleKey: 'mornye'});
+    SharedPreferences.setMockInitialValues({
+      kThemeStyleKey: 'mornye',
+      kMornyeFullLiquidGlassKey: false,
+    });
     final prefs = await SharedPreferences.getInstance();
     await openSettings(tester, prefs, lowEnd: true);
     final toggle = find.byKey(const ValueKey('mornye-full-liquid-glass'));
@@ -214,7 +218,8 @@ void main() {
     bool mornye = false,
   }) async {
     SharedPreferences.setMockInitialValues({
-      if (mornye) kThemeStyleKey: 'mornye',
+      kThemeStyleKey: mornye ? 'mornye' : 'material',
+      kMornyeFullLiquidGlassKey: false,
     });
     final prefs = await SharedPreferences.getInstance();
     await openSettings(

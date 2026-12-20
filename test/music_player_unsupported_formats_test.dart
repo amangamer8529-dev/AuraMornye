@@ -254,7 +254,7 @@ void main() {
   });
 
   test(
-    'a remote ALAC song gets a lossless copy only after AVPlayer refuses it',
+    'a failed web stream never creates a local FLAC copy',
     () async {
       const url = 'http://127.0.0.1/music/123';
       const track = PlayableMedia(
@@ -270,11 +270,8 @@ void main() {
       expect(native.resumedSources, [url]);
       native.sourceFailures.add(url);
       await p.handler.skipToQueueItem(0);
-      expect(p.conversions, hasLength(1));
-      final args = p.conversions.single;
-      expect(args, containsAllInOrder(['-i', url, '-c:a', 'flac']));
-      expect(args, isNot(contains('-sample_fmt')));
-      expect(native.resumedSources.last, _output(args));
+      expect(p.conversions, isEmpty);
+      expect(native.resumedSources, [url]);
     },
   );
 

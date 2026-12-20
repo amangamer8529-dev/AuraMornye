@@ -208,7 +208,7 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('opens on the first category, with support beside About', (
+      testWidgets('opens on the first category, ending with Logs and About', (
         tester,
       ) async {
         final semantics = tester.ensureSemantics();
@@ -257,7 +257,7 @@ void main() {
           'settings-category:Appearance',
         ]);
         expect(categories.sublist(categories.length - 2), [
-          'settings-category:Support Development',
+          'settings-category:Logs',
           'settings-category:About',
         ]);
         expect(
