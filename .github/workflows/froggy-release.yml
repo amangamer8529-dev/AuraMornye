@@ -7,26 +7,28 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: froggy-android-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-froggy-android:
+    if: github.ref == 'refs/heads/main'
     name: Build Froggy Android APK (Lite)
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Java 25
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6
         with:
           distribution: temurin
           java-version: "25"
@@ -58,29 +60,6 @@ jobs:
           echo "ANDROID_NDK_ROOT=$NDK_DIR" >> "$GITHUB_ENV"
           echo "Using Android NDK: $NDK_DIR"
 
-      - name: Configure release signing (when secrets are present)
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
-            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/froggy-release.jks
-            cat > android/key.properties <<EOF
-          storePassword=$KEYSTORE_PASSWORD
-          keyPassword=$KEY_PASSWORD
-          keyAlias=$KEY_ALIAS
-          storeFile=froggy-release.jks
-          EOF
-            echo "Configured permanent release signing."
-          elif [ -n "$KEYSTORE_BASE64$KEYSTORE_PASSWORD$KEY_ALIAS$KEY_PASSWORD" ]; then
-            echo "::error::Release signing is partially configured. Set all four signing secrets."
-            exit 1
-          else
-            echo "::warning::Development signing is in use. APK updates require the same signing key."
-          fi
-
       - name: Fetch Flutter packages & generate Froggy launcher icons
         run: |
           flutter pub get
@@ -93,54 +72,87 @@ jobs:
         run: |
           bash scripts/build_android.sh --lite
 
-      - name: Prepare Release APK & SHA-256 Checksum
-        id: pkg
+      - name: Stage the ARM64 build for signing
+        run: cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk intermediate.bin
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: internal-build-for-signing
+          path: intermediate.bin
+          retention-days: 2
+          compression-level: 0
+          if-no-files-found: error
+
+  release:
+    name: Sign, verify in-place upgrade and publish
+    needs: build-froggy-android
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: internal-build-for-signing
+      - name: Check release version and fetch the previous public APK
+        id: package
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION="$(grep -E '^version:' pubspec.yaml | head -n 1 | awk '{print $2}' | cut -d'+' -f1)"
-          mkdir -p release_out
-          APK_SRC="build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
-          if [ ! -f "$APK_SRC" ]; then
-            APK_SRC="build/app/outputs/flutter-apk/app-release.apk"
+          set -euo pipefail
+          version="$(awk '/^version:/{print $2; exit}' pubspec.yaml | cut -d+ -f1)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          grep -Fq "const String version = '$version';" lib/constants/app_info.dart
+          previous=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')
+          [[ "$previous" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "v$version" == "$previous" ]]; then
+            echo 'Already published. Keeping the original APK and tag.'
+            echo 'skip=true' >> "$GITHUB_OUTPUT"
+            exit 0
           fi
-          APK_NAME="Froggy-v${VERSION}-arm64-v8a.apk"
-          cp "$APK_SRC" "release_out/$APK_NAME"
-          (cd release_out && sha256sum "$APK_NAME" > SHA256SUMS.txt)
-          TOOLS_DIR="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
-          PACKAGE="$("$TOOLS_DIR/aapt" dump badging "release_out/$APK_NAME" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
-          test "$PACKAGE" = "com.amangamer.froggy"
-          "$TOOLS_DIR/aapt" dump badging "release_out/$APK_NAME" > "$RUNNER_TEMP/froggy-badging.txt"
-          grep -E "^application-label:'Froggy'|^application: label='Froggy'" "$RUNNER_TEMP/froggy-badging.txt"
-          if grep -Ei "^application-label[^:]*:.*(mornye|moryne)" "$RUNNER_TEMP/froggy-badging.txt"; then
-            echo "::error::Old launcher name in Android resources"
-            exit 1
+          [[ "$(printf '%s\n' "$previous" "v$version" | sort -V | tail -1)" == "v$version" ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+          mv intermediate.bin candidate.apk
+          gh release download "$previous" -p "Froggy-$previous-arm64-v8a.apk" -O previous.apk
+          if [[ "$previous" == v5.5.8 ]]; then
+            echo '3b91533bec2a3bb388adafacef47688fc7a996a68a4e0cb23a86c55b5ef1653c  previous.apk' | sha256sum -c -
           fi
-          "$TOOLS_DIR/apksigner" verify --verbose --print-certs "release_out/$APK_NAME" > release_out/SIGNING.txt
-          printf 'Package: %s\n' "$PACKAGE" >> release_out/SIGNING.txt
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
-          ls -lh release_out/
 
-      - name: Upload APK build artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Froggy-v${{ steps.pkg.outputs.version }}-arm64-v8a
-          path: release_out/*
+      - name: Sign with the persistent Froggy key
+        if: steps.package.outputs.skip != 'true'
+        env:
+          FROGGY_SIGNING_PASSWORD: ${{ secrets.FROGGY_SIGNING_PASSWORD }}
+        run: bash scripts/froggy_signing.sh "${{ steps.package.outputs.version }}" "${{ steps.package.outputs.previous }}"
 
-      - name: Publish Froggy GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ steps.pkg.outputs.version }}
-          name: Froggy v${{ steps.pkg.outputs.version }}
-          body: |
-            Automated Android ARM64 Lite release build of **Froggy** (`v${{ steps.pkg.outputs.version }}`).
-            - Stream public Audius tracks from Home or Search → Stream. No account or extension is needed.
-            - Song taps play music. Saving a file requires a separate download action.
-            - Froggy launcher, widgets, notifications and language updates (`com.amangamer.froggy`).
-            - If your installed copy has a different signing key, back up your library first. Android requires matching keys for an in-place update.
-            - Built from commit `${{ github.sha }}`
-          files: |
-            release_out/${{ steps.pkg.outputs.apk_name }}
-            release_out/SHA256SUMS.txt
-            release_out/SIGNING.txt
-          make_latest: true
-          overwrite_files: true
+      - name: Test replacement on Android 14
+        if: steps.package.outputs.skip != 'true'
+        run: bash scripts/verify_froggy_upgrade.sh "${{ steps.package.outputs.version }}"
+
+      - name: Publish the verified release
+        if: steps.package.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.package.outputs.version }}
+        run: |
+          set -euo pipefail
+          (cd release_out && sha256sum -c SHA256SUMS.txt)
+          {
+            echo "Froggy v$VERSION for Android ARM64"
+            echo
+            if [[ "$VERSION" == 5.5.9 ]]; then
+              echo "Upgrading from a temporary signing key requires a one-time reinstall."
+              echo
+              echo "1. In the old app, go to Settings → Backup & Restore → Create backup file. Save it outside the app and check that the file is there. Keep your music files separately."
+              echo "2. Remove the old copy, install the APK below and restore the backup in Settings → Backup & Restore."
+              echo "3. For future updates, use Settings → App → Check now or the update prompt, tap Download & Install and confirm in Android."
+            else
+              echo "Use Settings → App → Check now or the Froggy update prompt. Tap Download & Install and confirm in Android."
+            fi
+            echo
+            echo "Built from commit $GITHUB_SHA"
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --latest \
+            --title "Froggy v$VERSION" --notes-file "$RUNNER_TEMP/notes.md" \
+            "release_out/Froggy-v$VERSION-arm64-v8a.apk" release_out/SHA256SUMS.txt release_out/SIGNING.txt

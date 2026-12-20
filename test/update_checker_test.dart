@@ -61,6 +61,32 @@ void main() {
     await root.delete(recursive: true);
   });
 
+  test(
+    'manual checks distinguish current, offline and newer Froggy releases',
+    () async {
+      String? latest = '5.5.9';
+      final checker = UpdateChecker(
+        installedVersion: '5.5.9',
+        isAndroid: true,
+        supportedAbis: ['arm64-v8a'],
+        client: MockClient((request) async {
+          final version = latest;
+          if (version == null) throw http.ClientException('Offline');
+          return http.Response(jsonEncode([release(version)]), 200);
+        }),
+      );
+      expect(await checker.checkForUpdate(), isNull);
+      expect(checker.confirmedCurrent, isTrue);
+      latest = null;
+      expect(await checker.checkForUpdate(), isNull);
+      expect(checker.confirmedCurrent, isFalse);
+      latest = '5.5.10';
+      final newer = await checker.checkForUpdate();
+      expect(newer?.version, '5.5.10');
+      expect(checker.confirmedCurrent, isFalse);
+    },
+  );
+
   for (final (abi, asset) in [
     ('arm64-v8a', 'arm64'),
     ('armeabi-v7a', 'arm32'),
@@ -107,14 +133,14 @@ void main() {
     });
   }
 
-  test('discovers Mornye release assets after the app rename', () async {
+  test('discovers Froggy ARM64 release assets after the app rename', () async {
     final renamedRelease = release('5.2.1')
       ..['assets'] = [
         for (final abi in ['arm32', 'arm64'])
           {
-            'name': 'Mornye-5.2.1-$abi.apk',
+            'name': 'Froggy-v5.2.1-$abi.apk',
             'browser_download_url':
-                'https://example.test/Mornye-5.2.1-$abi.apk',
+                'https://example.test/Froggy-v5.2.1-$abi.apk',
             'digest': 'sha256:${List.filled(64, 'a').join()}',
           },
       ];
@@ -129,7 +155,7 @@ void main() {
     final update = await checker.checkForUpdate();
     expect(
       update?.apkDownloadUrl,
-      'https://example.test/Mornye-5.2.1-arm64.apk',
+      'https://example.test/Froggy-v5.2.1-arm64.apk',
     );
     expect(update?.apkSha256, List.filled(64, 'a').join());
   });

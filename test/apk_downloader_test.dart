@@ -209,4 +209,89 @@ void main() {
       );
     },
   );
+
+  test('retrying install reuses only a matching verified file', () async {
+    final dir = await Directory.systemTemp.createTemp('froggy-retry-');
+    addTearDown(() => dir.delete(recursive: true));
+    final payload = [0x50, 0x4b, 3, 4, 1, 2, 3];
+    final expected = sha256.convert(payload).toString();
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      final args = call.arguments as Map;
+      final request = jsonDecode(args['request_json'] as String) as Map;
+      final bytes = await File(request['path'] as String).readAsBytes();
+      return {'sha256': sha256.convert(bytes).toString()};
+    });
+    var requests = 0;
+    final client = MockClient((request) async {
+      requests++;
+      return http.Response.bytes(payload, 200, request: request);
+    });
+    addTearDown(client.close);
+    Future<String?> download() => ApkDownloader.downloadApk(
+      url: 'https://updates.example.test/Froggy.apk',
+      version: '5.5.10',
+      expectedSha256: expected,
+      client: client,
+      downloadDirectory: dir,
+    );
+    final first = await download();
+    expect(first, isNotNull);
+    expect(await download(), first);
+    expect(requests, 1);
+    await File(first!).writeAsBytes([0]);
+    expect(await download(), first);
+    expect(requests, 2);
+  });
+
+  test('a rejected range starts a new clean download', () async {
+    final dir = await Directory.systemTemp.createTemp('froggy-part-');
+    addTearDown(() => dir.delete(recursive: true));
+    const url = 'https://updates.example.test/Froggy.apk';
+    final part = File(p.join(dir.path, 'Froggy-5.5.10.apk.part'));
+    await part.writeAsBytes([1, 2]);
+    await File('${part.path}.json').writeAsString(jsonEncode({'url': url}));
+    var requests = 0;
+    final client = MockClient((request) async {
+      requests++;
+      if (requests == 1) {
+        expect(request.headers['range'], 'bytes=2-');
+        return http.Response('', 416);
+      }
+      expect(request.headers['range'], isNull);
+      return http.Response.bytes([0x50, 0x4b, 3, 4], 200);
+    });
+    addTearDown(client.close);
+    final path = await ApkDownloader.downloadApk(
+      url: url,
+      version: '5.5.10',
+      client: client,
+      downloadDirectory: dir,
+    );
+    expect(path, isNotNull);
+    expect(requests, 2);
+    expect(await part.exists(), isFalse);
+  });
+
+  test(
+    'the installer reports signature and permission errors to the dialog',
+    () async {
+      const updates = MethodChannel('com.amangamer.froggy/updates');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      addTearDown(() => messenger.setMockMethodCallHandler(updates, null));
+      for (final status in ApkInstallResult.values) {
+        messenger.setMockMethodCallHandler(updates, (call) async {
+          expect(call.method, 'install');
+          expect(call.arguments, {'path': '/Froggy.apk', 'version': '5.5.10'});
+          return status.name;
+        });
+        expect(
+          await ApkDownloader.installApk('/Froggy.apk', version: '5.5.10'),
+          status,
+        );
+      }
+    },
+  );
 }

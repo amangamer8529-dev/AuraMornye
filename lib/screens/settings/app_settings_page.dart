@@ -1,4 +1,9 @@
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
+import 'package:mornye/constants/app_info.dart';
+import 'package:mornye/services/update_checker.dart';
+import 'package:mornye/widgets/update_dialog.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/widgets/app_alert_dialog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -77,6 +82,8 @@ class AppSettingsPage extends ConsumerWidget {
                         .read(settingsProvider.notifier)
                         .setExtensionVerificationBrowserMode(mode),
                   ),
+                  if (defaultTargetPlatform == TargetPlatform.android)
+                    const _CheckForUpdateNow(),
                   SettingsSwitchItem(
                     icon: Icons.system_update_outlined,
                     title: context.l10n.optionsCheckUpdates,
@@ -298,6 +305,60 @@ class AppSettingsPage extends ConsumerWidget {
       }
     }
   }
+}
+
+class _CheckForUpdateNow extends ConsumerStatefulWidget {
+  const _CheckForUpdateNow();
+
+  @override
+  ConsumerState<_CheckForUpdateNow> createState() => _CheckForUpdateNowState();
+}
+
+class _CheckForUpdateNowState extends ConsumerState<_CheckForUpdateNow> {
+  bool _checking = false;
+
+  Future<void> _check() async {
+    if (_checking) return;
+    setState(() => _checking = true);
+    final checker = UpdateChecker();
+    final result = await checker.checkForUpdate(
+      channel: ref.read(settingsProvider).updateChannel,
+    );
+    if (!mounted) return;
+    setState(() => _checking = false);
+    if (result == null) {
+      showAppSnackBar(
+        context,
+        content: Text(
+          checker.confirmedCurrent
+              ? context.l10n.updateAlreadyCurrent
+              : context.l10n.updateCheckFailed,
+        ),
+      );
+      return;
+    }
+    await showUpdateDialog(
+      context,
+      updateInfo: result,
+      forced: result.releasesBehind >= UpdateChecker.forceUpdateThreshold,
+      onDisableUpdates: () {
+        if (mounted) {
+          ref.read(settingsProvider.notifier).setCheckForUpdates(false);
+        }
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => SettingsItem(
+    icon: Icons.system_update_alt_rounded,
+    title: context.l10n.updateCheckNow,
+    subtitle: 'Froggy v${AppInfo.version}',
+    trailing: _checking
+        ? const AppLoadingIndicator(size: 20)
+        : const AppIcon(Icons.refresh_rounded),
+    onTap: _checking ? null : _check,
+  );
 }
 
 class _UpdateChannelSelector extends StatelessWidget {

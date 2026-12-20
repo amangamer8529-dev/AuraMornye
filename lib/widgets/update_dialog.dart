@@ -50,6 +50,8 @@ class _UpdateDialogState extends State<UpdateDialog> {
   /// Why the last attempt failed. Shown in the dialog, as a page message
   /// would sit behind it.
   String? _notice;
+  bool _apkReady = false;
+  bool _installerOpened = false;
 
   /// Room for a release's written notes; a bare commit list is cut here.
   static const int _changelogLimit = 8096;
@@ -104,6 +106,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
   }
 
   Future<void> _downloadAndInstall() async {
+    if (_isDownloading) return;
     if (_opensReleasePage) {
       await _openReleasePage();
       return;
@@ -113,11 +116,18 @@ class _UpdateDialogState extends State<UpdateDialog> {
       return;
     }
     final apkUrl = widget.updateInfo.apkDownloadUrl!;
+    _installerOpened = false;
+    if (widget.updateInfo.apkSha256 == null) {
+      setState(() => _notice = context.l10n.updateInvalidApk);
+      return;
+    }
 
     setState(() {
       _isDownloading = true;
       _progress = 0;
-      _statusText = context.l10n.updateStartingDownload;
+      _statusText = _apkReady
+          ? context.l10n.updateStartingInstaller
+          : context.l10n.updateStartingDownload;
       _notice = null;
     });
 
@@ -125,9 +135,13 @@ class _UpdateDialogState extends State<UpdateDialog> {
 
     // Without a foreground service the download freezes when the screen
     // turns off; its notification then carries the progress.
-    await notificationService.beginUpdateDownloadWork(
-      version: widget.updateInfo.version,
-    );
+    try {
+      await notificationService.beginUpdateDownloadWork(
+        version: widget.updateInfo.version,
+      );
+    } catch (_) {
+      // A missing notification permission must not block the foreground UI.
+    }
     final progressNotifications = UpdateProgressNotifications(
       (received, total) => notificationService.showUpdateDownloadProgress(
         version: widget.updateInfo.version,
@@ -155,45 +169,50 @@ class _UpdateDialogState extends State<UpdateDialog> {
       );
     } finally {
       await progressNotifications.finish();
-      await notificationService.endBackgroundWork(
-        NotificationService.updateDownloadWorkKind,
-      );
-    }
-
-    if (filePath != null) {
-      await notificationService.cancelUpdateNotification();
-
-      await notificationService.showUpdateDownloadComplete(
-        version: widget.updateInfo.version,
-      );
-
-      if (mounted) {
-        if (widget.forced) {
-          // Keep the mandatory dialog up behind the installer so backing out
-          // of the install cannot bypass it; allow a retry.
-          setState(() {
-            _isDownloading = false;
-            _statusText = '';
-          });
-        } else {
-          Navigator.pop(context);
-        }
-      }
-
-      await ApkDownloader.installApk(filePath);
-    } else {
-      await notificationService.cancelUpdateNotification();
-
-      await notificationService.showUpdateDownloadFailed();
-
-      if (mounted) {
-        setState(() {
-          _isDownloading = false;
-          _statusText = context.l10n.updateDownloadFailed;
-          _notice = context.l10n.updateFailedMessage;
-        });
+      try {
+        await notificationService.endBackgroundWork(
+          NotificationService.updateDownloadWorkKind,
+        );
+        await notificationService.cancelUpdateNotification();
+      } catch (_) {
+        // Android can stop the notification service independently.
       }
     }
+
+    if (!mounted) return;
+    if (filePath == null) {
+      setState(() {
+        _isDownloading = false;
+        _apkReady = false;
+        _statusText = context.l10n.updateDownloadFailed;
+        _notice = context.l10n.updateFailedMessage;
+      });
+      return;
+    }
+
+    setState(() => _statusText = context.l10n.updateStartingInstaller);
+    final status = await ApkDownloader.installApk(
+      filePath,
+      version: widget.updateInfo.version,
+    );
+    if (!mounted) return;
+    final l10n = context.l10n;
+    setState(() {
+      _isDownloading = false;
+      _statusText = '';
+      _apkReady = status != ApkInstallResult.invalid;
+      _installerOpened = status == ApkInstallResult.launched;
+      _notice = switch (status) {
+        ApkInstallResult.launched => l10n.updateConfirmAndroid,
+        ApkInstallResult.permission => l10n.updateAllowFroggy,
+        ApkInstallResult.invalid => l10n.updateInvalidApk,
+        ApkInstallResult.signerMismatch => l10n.updateSigningMismatch,
+        ApkInstallResult.notNewer => l10n.updateOldPackage,
+        ApkInstallResult.retry ||
+        ApkInstallResult.busy ||
+        ApkInstallResult.unavailable => l10n.updateInstallerUnavailable,
+      };
+    });
   }
 
   Future<void> _downloadAndInstallDesktop() async {
@@ -281,6 +300,8 @@ class _UpdateDialogState extends State<UpdateDialog> {
     null =>
       _opensReleasePage
           ? context.l10n.updateViewRelease
+          : _apkReady
+          ? context.l10n.updateInstallAgain
           : context.l10n.updateDownloadInstall,
   };
 
@@ -664,7 +685,9 @@ class _UpdateDialogState extends State<UpdateDialog> {
                     child: Text(
                       _notice!,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.error,
+                        color: _installerOpened
+                            ? colorScheme.onSurface
+                            : colorScheme.error,
                       ),
                     ),
                   ),
@@ -700,17 +723,11 @@ class _UpdateDialogState extends State<UpdateDialog> {
                             null =>
                               _opensReleasePage
                                   ? Icons.open_in_new_rounded
+                                  : _apkReady
+                                  ? Icons.system_update_rounded
                                   : Icons.download_rounded,
                           }, size: 20),
-                          label: Text(switch (_desktopFinish) {
-                            _DesktopFinish.restart =>
-                              context.l10n.updateRestartNow,
-                            _DesktopFinish.quit => context.l10n.updateQuitApp,
-                            null =>
-                              _opensReleasePage
-                                  ? context.l10n.updateViewRelease
-                                  : context.l10n.updateDownloadInstall,
-                          }),
+                          label: Text(_primaryLabel(context)),
                           style: FilledButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 14),
                           ),

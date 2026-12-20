@@ -204,6 +204,8 @@ class MainActivity: DiscordRpcActivity() {
     internal var libraryScanProgressEventSink: EventChannel.EventSink? = null
     internal var lastLibraryScanProgressPayload: String? = null
     internal var flutterBackCallback: OnBackPressedCallback? = null
+    private val froggyUpdates = FroggyUpdateInstaller(this)
+
     internal val safTreeLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { activityResult ->
@@ -523,6 +525,7 @@ class MainActivity: DiscordRpcActivity() {
             pendingSafTreeResult = null
             pending?.success(null)
         }
+        froggyUpdates.detach()
         concertCalendarChannel?.setMethodCallHandler(null)
         concertCalendarChannel = null
         audioOutputChannel?.setMethodCallHandler(null)
@@ -563,6 +566,7 @@ class MainActivity: DiscordRpcActivity() {
         onBackPressedDispatcher.addCallback(this, flutterBackCallback!!)
 
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        froggyUpdates.attach(messenger)
         registerConcertCalendarChannel(messenger)
         registerAudioOutputChannel(messenger)
         registerSystemBarsChannel(messenger)
