@@ -7,25 +7,106 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 19
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Verify recording identifiers and public cross-service URLs
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          channel: stable
+          flutter-version-file: .fvmrc
+          cache: true
+      - name: Compile the Android player in an isolated Flutter app
         run: |
-          python3 - <<'PY'
-          import requests,urllib.parse,re,json,html
-          from html.parser import HTMLParser
-          class Links(HTMLParser):
-            def handle_starttag(self,tag,attrs):
-              if tag=='a':
-                href=dict(attrs).get('href','')
-                if 'youtube' in str(href).lower():print('ANCHOR',href[:168])
-          for url in ['https://www.deezer.com/track/140295501','https://www.deezer.com/track/115671688','https://open.spotify.com/track/698ItKASDavgwZ3WjaWjtz']:
-            r=requests.get('https://song.link/'+urllib.parse.quote(url,safe=''),timeout=10)
-            print('Recording',r.status_code, r.url[:110])
-            Links().feed(r.text)
-            print('LINKS',re.findall('.{10}youtube.{130}',r.text,re.I)[:5])
-            print('SCRIPTS',re.findall('<script.{1,110}?>',r.text)[:8])
-          PY
+          set -euo pipefail
+          root=$PWD
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/maven.gradle" <<'GRADLE'
+          beforeSettings { settings ->
+            settings.pluginManagement.repositories {
+              mavenCentral()
+              google()
+              gradlePluginPortal()
+            }
+          }
+          GRADLE
+          project="$RUNNER_TEMP/froggy"
+          flutter create --no-pub --project-name froggy --org com.amangamer --platforms android "$project"
+          cd "$project"
+          cp "$root/android/gradle/wrapper/gradle-wrapper.properties" android/gradle/wrapper/gradle-wrapper.properties
+          kt=android/app/src/main/kotlin/com/amangamer/froggy
+          cp "$root"/android/app/src/main/kotlin/com/zarz/mornye/FroggyRecordingView.kt "$kt"/
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><application|' android/app/src/main/AndroidManifest.xml
+          cat > "$kt/MainActivity.kt" <<'KT'
+          package com.amangamer.froggy
+          import com.zarz.mornye.FroggyRecordingFactory
+          import io.flutter.embedding.android.FlutterActivity
+          import io.flutter.embedding.engine.FlutterEngine
+          class MainActivity : FlutterActivity() {
+              override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+                  super.configureFlutterEngine(flutterEngine)
+                  flutterEngine.platformViewsController.registry.registerViewFactory(
+                      "com.amangamer.froggy/recording", FroggyRecordingFactory(),
+                  )
+              }
+          }
+          KT
+          cat > lib/main.dart <<'DART'
+          import 'package:flutter/material.dart';
+          import 'package:flutter/services.dart';
+          void main() => runApp(const MaterialApp(home: TestPage()));
+          class TestPage extends StatelessWidget {
+            const TestPage({super.key});
+            @override
+            Widget build(BuildContext context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => const Scaffold(
+                      body: Center(
+                        child: SizedBox(
+                          height: 270,
+                          child: AndroidView(
+                            viewType: 'com.amangamer.froggy/recording',
+                            creationParams: 'pIWaVJPl0-c',
+                            creationParamsCodec: StandardMessageCodec(),
+                          ),
+                        ),
+                      ),
+                    ),
+                  )),
+                  child: const Text('Faded'),
+                ),
+              ),
+            );
+          }
+          DART
+          flutter pub get >/dev/null
+          flutter build apk --debug --target-platform android-x64 >/tmp/froggy-build-log 2>&1 || { tail -60 /tmp/froggy-build-log; exit 1; }
+      - name: Open the official player on Android 14 and check playback
+        run: |
+          set -euo pipefail
+          root=$PWD
+          cd "$RUNNER_TEMP/froggy"
+          source <(sed '/^adb install upgrade-test.apk/,$d' "$root/scripts/verify_froggy_upgrade.sh")
+          adb install build/app/outputs/flutter-apk/app-debug.apk
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          adb logcat -c
+          adb shell am start -W -n com.amangamer.froggy/.MainActivity
+          sleep 8
+          adb shell input tap 540 1140
+          sleep 16
+          adb shell uiautomator dump /sdcard/window.xml || true
+          adb shell cat /sdcard/window.xml | tr '>' '\n' | grep -oE 'text="[^"]+"|content-desc="[^"]+"' | head -30 || true
+          adb logcat -d -s flutter:I chromium:E AndroidRuntime:E | tail -18 |cut -c1-176
+          adb shell dumpsys media_session | grep -E 'PlaybackState|title=|description=' |head -9 || true
+          adb exec-out screencap -p > /tmp/shot.png
+          if command -v convert >/dev/null; then convert /tmp/shot.png -resize 460x -quality 83 /tmp/shot.jpg; else cp /tmp/shot.png /tmp/shot.jpg; fi
+          echo SHOT_START
+          base64 -w 1024 /tmp/shot.jpg
+          echo SHOT_END
+          adb shell input keyevent KEYCODE_BACK
+          sleep 2
+          adb logcat -d -s AndroidRuntime:E |tail -18
