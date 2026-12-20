@@ -52,7 +52,7 @@ jobs:
           avdmanager list avd
           "$ANDROID_HOME/emulator/emulator" -list-avds
           ls -a "$ANDROID_AVD_HOME"
-          "$ANDROID_HOME/emulator/emulator" -avd Froggy -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 2 -accel on >/tmp/emu.log 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" -avd Froggy -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4 -accel on >/tmp/emu.log 2>&1 &
           for i in $(seq 1 80); do
             if timeout 6 adb shell getprop sys.boot_completed 2>/dev/null | grep -q '1'; then break; fi
             if ! kill -0 $! 2>/dev/null; then tail -30 /tmp/emu.log; exit 1;fi
@@ -65,6 +65,9 @@ jobs:
           adb shell settings put global transition_animation_scale 0
           adb shell settings put global animator_duration_scale 0
           adb shell input keyevent 82
+          adb shell wm size 720x1520
+          adb shell wm density 280
+          sleep 18
           adb install Froggy.apk
           adb logcat -c
           adb shell pm path com.amangamer.froggy
@@ -98,8 +101,16 @@ jobs:
           device.jsonrpc.setConfigurator({"waitForIdleTimeout":0,"waitForSelectorTimeout":0})
           def ui():
               try:
-                  t=device.dump_hierarchy(compressed=False)
-                  return list(ET.fromstring(t).iter("node"))
+                  t=device.dump_hierarchy(compressed=False,root_in_active=True)
+                  nodes=list(ET.fromstring(t).iter("node"))
+                  if any("Pixel Launcher isn't responding" in label(n) or "System UI isn't responding" in label(n) for n in nodes):
+                      wait=next((n for n in nodes if label(n)=="Wait"),None)
+                      if wait is not None:
+                          print("Waiting for emulator launcher")
+                          tap(wait)
+                          time.sleep(3)
+                          return []
+                  return nodes
               except Exception as e:
                   print(type(e).__name__,str(e)[:120])
                   return []
@@ -107,7 +118,12 @@ jobs:
               last=None
               for attempt in range(attempts):
                   nodes=ui()
-                  labels=[label(n) for n in nodes if label(n)][:26]
+                  if attempt in (3,7) and any("Apps list" in label(n) for n in nodes):
+                      shell("am","start","-n","com.amangamer.froggy/com.zarz.mornye.MainActivity")
+                      time.sleep(4)
+                      continue
+                  labels=[label(n) for n in nodes if label(n) and n.get("package")==package][:28]
+                  if not labels:labels=[label(n) for n in nodes if label(n)][:15]
                   if not labels and attempt==3:print("Visible UI nodes",len(nodes),shell("dumpsys window | grep 'mCurrentFocus'"),flush=True)
                   if labels and labels!=last:
                       print("Screen:",' | '.join(labels)[:680],flush=True)
@@ -121,12 +137,13 @@ jobs:
           def songs():
               return set(shell("find /sdcard/Music /sdcard/Download -type f 2>/dev/null").splitlines())
           initial=songs()
-          welcome,_=lookup("Start streaming",13)
+          welcome,_=lookup("Start streaming",17)
           tap(welcome)
           time.sleep(4)
           heading,nodes=lookup('Trending on Audius',15)
           print('Visible shelf',[(label(n)[:55],rect(n)) for n in nodes if n.get('clickable')=='true'][:12])
           left,top,right,bottom=rect(heading)
+          nodes=[n for n in nodes if n.get("package")==package]
           width=max(rect(n)[2] for n in nodes)
           tiles=sorted([n for n in nodes if n.get("clickable")=="true" and rect(n)[1]>=bottom-1 and rect(n)[1]<bottom+width*.23 and rect(n)[3]-rect(n)[1]>width*.12 and rect(n)[2]-rect(n)[0]>width*.12],key=lambda n:rect(n)[0])
           if tiles:
