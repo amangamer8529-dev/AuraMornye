@@ -12,16 +12,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Inspect player integration and test public recording metadata
+      - name: Check public catalog matching for original recordings
         run: |
-          git grep -nE 'openVerificationAndAwaitGrant|InstantStreamService|FroggyStreams|downloadSingleTrack\(|getTrackPlatformLinks|_handleVerificationRequiredDownload|verificationRequired|[Tt]rackPlatformLinks' -- lib/*.dart 'lib/**/*.dart' 'android/app/src/main/*' | cut -c1-144 | head -108
-          git grep -nE 'api.song.link|track_platform_links|linksByPlatform' -- rust_backend/crates | cut -c1-144 | head -48
+          git grep -nE 'extensionVerificationBrowser|verificationRequired|_verificationWaitCoordinator|queueWaitingForVerification|handleVerificationNotificationTap|[Aa]udius|streamTrending|_streamSearch|FroggyCatalog' -- 'lib/**/*.dart' 'test/*.dart' ':!lib/l10n/*' |cut -c1-165|head -124
           python3 - <<'PY'
-          import requests
-          for url in ['https://api.deezer.com/search?q=Alan+Walker+Faded&limit=4','https://itunes.apple.com/search?term=Alan+Walker+Faded&entity=song&country=IN&limit=4','https://api.song.link/v1-alpha.1/links?url=https://open.spotify.com/track/698ItKASDavgwZ3WjaWjtz&userCountry=IN','https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=60ItHLz5WEA&format=json']:
+          import requests, urllib.parse, concurrent.futures
+          def check(q):
             try:
-              r=requests.get(url,timeout=9)
-              d=r.json()
-              print('TEST',url.split('?')[0],r.status_code, [(i.get('title'),i.get('artist',{}).get('name'),i.get('id')) for i in d.get('data',[])],[(i.get('trackName'),i.get('artistName'),i.get('trackId')) for i in d.get('results',[])],[(k,v.get('url')) for k,v in d.get('linksByPlatform',{}).items() if 'youtube' in k.lower()],d.get('title'))
-            except Exception as e: print('TEST',url.split('?')[0],str(e)[:90])
+              d=requests.get('https://api.deezer.com/search',params={'q':q,'limit':5},timeout=9).json()['data'][0]
+              detail=requests.get('https://api.deezer.com/track/'+str(d['id']),timeout=9).json()
+              print('TUNE',q,d['title'],d['artist']['name'],d['id'],detail.get('isrc'),d['duration'],d['album']['id'],d['album']['title'])
+              link=requests.get("https://api.unitune.art/v1-alpha.1/links",params={'url':d['link']},timeout=11)
+              print('MAP',q,link.status_code,[(k,v.get('url')) for k,v in link.json().get('linksByPlatform',{}).items() if 'youtube' in k.lower()])
+            except Exception as e: print('ERR',q,str(e)[:135])
+          with concurrent.futures.ThreadPoolExecutor(2) as pool:
+            list(pool.map(check,['Alan Walker Faded','Alan Walker On My Way','Sia Cheap Thrills','The Weeknd Blinding Lights','Arijit Singh Kesariya']))
           PY
