@@ -7,7 +7,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -17,21 +17,184 @@ jobs:
           channel: stable
           flutter-version-file: .fvmrc
           cache: true
-      - name: Analyze updater and test download, permissions and error handling
+      - name: Build a disposable Flutter test app using the Froggy installer
         run: |
-          git grep -nE "ApkDownloader.installApk|ApkDownloader.downloadApk|showUpdateDialog\\(" -- 'lib/*.dart' || true
-          dart scripts/prepare_flutter_sdk.dart
-          flutter pub get >/tmp/pub.log || { tail -20 /tmp/pub.log; exit 1; }
-          dart scripts/gen_l10n.dart
-          dart format lib/screens/settings/app_settings_page.dart lib/services/update_checker.dart lib/services/apk_downloader.dart lib/widgets/update_dialog.dart test/update_checker_test.dart test/apk_downloader_test.dart
-          echo FORMAT_START
-          git diff -U2 -- lib/screens/settings/app_settings_page.dart lib/services/update_checker.dart lib/services/apk_downloader.dart lib/widgets/update_dialog.dart test/update_checker_test.dart test/apk_downloader_test.dart
-          echo FORMAT_END
-          failed=0
-          flutter analyze --no-pub >/tmp/analyze 2>&1 & analysis=$!
-          flutter test -r expanded --no-pub test/apk_downloader_test.dart test/update_checker_test.dart test/update_progress_notifications_test.dart test/froggy_streams_test.dart test/settings_search_test.dart >/tmp/out 2>&1 || failed=1
-          wait "$analysis" || failed=1
-          cat /tmp/analyze
-          grep -A10 -E "Error:|FAIL|\[E\]$|Expected:|Exception caught|EXCEPTION CAUGHT|All tests passed" /tmp/out | head -160 || true
-          tail -6 /tmp/out
-          exit "$failed"
+          set -euo pipefail
+          root=$PWD
+          project="$RUNNER_TEMP/froggy"
+          flutter create --no-pub --project-name froggy --org com.amangamer --platforms android "$project"
+          cd "$project"
+          sed -i -e 's/^name: .*/name: mornye/' -e 's/^version: .*/version: 5.5.9+2187/' pubspec.yaml
+          mkdir -p lib/services lib/utils android/app/src/main/res/xml
+          cp "$root"/lib/services/{apk_downloader,native_file_hash}.dart lib/services/
+          cp "$root"/android/app/src/main/res/xml/file_paths.xml android/app/src/main/res/xml/
+          kt=android/app/src/main/kotlin/com/amangamer/froggy
+          cp "$root"/android/app/src/main/kotlin/com/zarz/mornye/FroggyUpdate*.kt "$kt"/
+          python3 - "$root" <<'PY'
+          from pathlib import Path
+          import re, sys
+          p=Path('android/app/src/main/AndroidManifest.xml')
+          original=(Path(sys.argv[1])/p).read_text()
+          provider=re.search(r'<provider\s+android:name="androidx.core.content.FileProvider".*?</provider>',original,re.S)[0]
+          s=p.read_text().replace('<application','<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <application',1).replace('</application>',provider+'\n</application>').replace('android:name=".MainActivity"', 'android:name="com.zarz.mornye.MainActivity"').replace('android:label="froggy"', 'android:label="Froggy"')
+          p.write_text(s)
+          PY
+          cat >> android/app/build.gradle.kts <<'KOTLIN'
+          
+          dependencies {
+              implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+              implementation("androidx.activity:activity-ktx:1.13.0")
+              implementation("androidx.fragment:fragment-ktx:1.8.9")
+          }
+          KOTLIN
+          cat > "$kt/MainActivity.kt" <<'KT'
+          package com.zarz.mornye
+          import io.flutter.embedding.android.FlutterFragmentActivity
+          import io.flutter.embedding.engine.FlutterEngine
+          import kotlinx.coroutines.*
+          class MainActivity : FlutterFragmentActivity() {
+            internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+            private val updates = FroggyUpdateInstaller(this)
+            override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+              super.configureFlutterEngine(flutterEngine)
+              updates.attach(flutterEngine.dartExecutor.binaryMessenger)
+            }
+            override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+              updates.detach()
+              super.cleanUpFlutterEngine(flutterEngine)
+            }
+          }
+          KT
+          cat > lib/utils/logger.dart <<'DART'
+          class AppLogger {
+            AppLogger(String name);
+            void e(Object m) => print(m);
+            void w(Object m) => print(m);
+            void i(Object m) => print(m);
+          }
+          DART
+          cat > lib/services/platform_bridge.dart <<'DART'
+          import 'package:flutter/services.dart';
+          class PlatformBridge {
+            static Future<Map<String,dynamic>> runNativeDataJob(Map<String,dynamic> arg) async => throw MissingPluginException();
+          }
+          DART
+          cat > lib/main.dart <<'DART'
+          import 'dart:convert';
+          import 'package:crypto/crypto.dart';
+          import 'package:flutter/material.dart';
+          import 'package:http/http.dart' as http;
+          import 'package:http/testing.dart';
+          import 'services/apk_downloader.dart';
+          import 'fixture.dart';
+          void main() async {
+            runApp(const MaterialApp(home: Scaffold(body: Text('Froggy installer test'))));
+            await Future.delayed(const Duration(seconds: 3));
+            Future<String> artifact(String encoded) async {
+              final data = base64.decode(encoded);
+              final client = MockClient((req) async => http.Response.bytes(data, 200));
+              final path = await ApkDownloader.downloadApk(
+                url: 'https://example.invalid/Froggy.apk',
+                version: '5.5.10',
+                expectedSha256: sha256.convert(data).toString(), client: client,
+              );
+              print('FROGGY_FILE $path');
+              client.close();
+              return path!;
+            }
+            final wrong = await artifact(other);
+            final rejected = await ApkDownloader.installApk(wrong, version: '5.5.10');
+            print('FROGGY_REJECT $rejected');
+            if (rejected != ApkInstallResult.signerMismatch) return;
+            final ready = await artifact(same);
+            final invalid = await ApkDownloader.installApk(ready, version: '5.5.11');
+            print('FROGGY_VERSION $invalid');
+            if (invalid != ApkInstallResult.invalid) return;
+            final accepted = await ApkDownloader.installApk(ready, version: '5.5.10');
+            print('FROGGY_INSTALL $accepted');
+          }
+          DART
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          platform=$(find "$ANDROID_HOME/platforms" -name android.jar | sort -V | tail -n 1)
+          mkdir -p fixture/res/values "$HOME/.android"
+          echo '<resources><string name="label">Froggy</string></resources>' > fixture/res/values/strings.xml
+          echo '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.amangamer.froggy" android:versionName="5.5.10" android:versionCode="2188"><uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35"/><application android:hasCode="false" android:label="@string/label"/></manifest>' > fixture/AndroidManifest.xml
+          "$tools/aapt" package -f -S fixture/res -M fixture/AndroidManifest.xml -I "$platform" -F fixture/base.apk
+          if [[ ! -f "$HOME/.android/debug.keystore" ]]; then
+            keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey -dname 'CN=Android Debug, O=Android, C=US' -keyalg RSA -validity 5000
+          fi
+          keytool -genkeypair -alias sample -dname 'CN=Sample' -keystore fixture/test.p12 -storepass testonly -keyalg RSA -validity 2
+          "$tools/apksigner" sign --ks fixture/test.p12 --ks-pass pass:testonly --out fixture/other.apk fixture/base.apk
+          "$tools/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --out fixture/same.apk fixture/base.apk
+          printf "const same = '%s';\nconst other = '%s';\n" "$(base64 -w0 fixture/same.apk)" "$(base64 -w0 fixture/other.apk)" > lib/fixture.dart
+          flutter pub add http crypto path_provider > /tmp/deps || { tail -25 /tmp/deps; exit 1; }
+          flutter build apk --debug --target-platform android-x64 >/tmp/build-fixture.txt 2>&1 || { tail -65 /tmp/build-fixture.txt; exit 1; }
+          echo "Built isolated test app"
+      - name: Test the permission return and confirm the update inside Android
+        run: |
+          set -euo pipefail
+          root=$PWD
+          cd "$RUNNER_TEMP/froggy"
+          source <(sed '/^adb install upgrade-test.apk/,$d' "$root/scripts/verify_froggy_upgrade.sh")
+          adb install build/app/outputs/flutter-apk/app-debug.apk
+          info() { adb shell dumpsys package com.amangamer.froggy | sed -nE 's/^ *(versionCode=[0-9]+|versionName=[^ ]+|firstInstallTime=.+).*/\1/p'; }
+          before=$(info)
+          echo "$before"
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          adb logcat -c
+          adb shell am start -W -n com.amangamer.froggy/com.zarz.mornye.MainActivity
+          cat >/tmp/tap-ui.py <<'PY'
+          import sys, time, subprocess as sp, re, xml.etree.ElementTree as ET
+          def adb(*args):
+            return sp.check_output(['adb','shell',*args], timeout=20).decode('utf-8',errors='replace')
+          target=sys.argv[1]
+          last=None
+          for i in range(16):
+            try:
+              adb('uiautomator','dump','/sdcard/window.xml')
+              nodes=list(ET.fromstring(adb('cat','/sdcard/window.xml')).iter('node'))
+            except Exception:
+              time.sleep(2)
+              continue
+            labels=[n.get('text') for n in nodes if n.get('text')]
+            if labels!=last:
+              print('Visible text',str(labels)[:380],flush=True)
+              last=labels
+            for n in nodes:
+              pkg=n.get('package','')
+              if target=='permission':
+                if pkg!='com.android.settings' or n.get('class')!='android.widget.Switch': continue
+                if n.get('checked')=='true': break
+              if target=='confirm':
+                if 'packageinstaller' not in pkg or n.get('text','').lower()!='update': continue
+                if n.get('enabled')!='true': continue
+              time.sleep(1.4)
+              x,y,a,b=map(int,re.findall(r'\d+',n.get('bounds')))
+              print('Tapped',target,flush=True)
+              adb('input','tap',str((x+a)//2),str((y+b)//2))
+              time.sleep(2)
+              break
+            else:
+              time.sleep(1)
+              continue
+            if target=='permission': adb('input','keyevent','KEYCODE_BACK')
+            sys.exit(0)
+          sys.exit('Did not reach '+target+' screen')
+          PY
+          diagnostics() {
+            adb logcat -d -s flutter:I Froggy:W AndroidRuntime:E | tail -40 | cut -c1-200
+            adb shell dumpsys activity activities | grep mResumedActivity | head -2 || true
+          }
+          python3 /tmp/tap-ui.py permission || { diagnostics; exit 1; }
+          python3 /tmp/tap-ui.py confirm || { diagnostics; exit 1; }
+          for i in {1..12}; do
+            if info | grep -Fxq 'versionName=5.5.10'; then break; fi
+            sleep 2
+          done
+          diagnostics
+          after=$(info)
+          echo "$after"
+          grep -Fxq 'versionName=5.5.10' <<< "$after"
+          [[ "$(grep firstInstallTime <<< "$before")" == "$(grep firstInstallTime <<< "$after")" ]]
+          echo 'PASS: Test Flutter app rejected wrong signer and version and completed in-app replacement after Android permission and confirmation.'

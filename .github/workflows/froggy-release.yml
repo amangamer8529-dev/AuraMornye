@@ -141,11 +141,14 @@ jobs:
           {
             echo "Froggy v$VERSION for Android ARM64"
             echo
-            echo "Open the Froggy update prompt and tap Download & Install. Android will ask you to confirm."
             if [[ "$VERSION" == 5.5.9 ]]; then
+              echo "Upgrading from a temporary signing key requires a one-time reinstall."
               echo
-              echo "One-time change from older test builds"
-              echo "Back up your library before removing a copy signed with an earlier temporary key. Install v5.5.9 once, then restore your backup. Future releases will use this same signing key."
+              echo "1. In the old app, go to Settings → Backup & Restore → Create backup file. Save it outside the app and check that the file is there. Keep your music files separately."
+              echo "2. Remove the old copy, install the APK below and restore the backup in Settings → Backup & Restore."
+              echo "3. For future updates, use Settings → App → Check now or the update prompt, tap Download & Install and confirm in Android."
+            else
+              echo "Use Settings → App → Check now or the Froggy update prompt. Tap Download & Install and confirm in Android."
             fi
             echo
             echo "Built from commit $GITHUB_SHA"
