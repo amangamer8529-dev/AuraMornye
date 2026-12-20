@@ -6,7 +6,11 @@ permissions:
   contents: read
 jobs:
   phone:
-    name: Check published Froggy release on an Android emulator
+    name: Check Froggy on Android API ${{ matrix.api }}
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 34]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -28,7 +32,7 @@ jobs:
           if test -n "$old" && test -n "$new"; then
             if test "$old" = "$new"; then echo 'Matching APK signer'; else echo 'Different APK signer from v5.5.7'; fi
           fi
-      - name: Start a fresh Android 11 Google APIs test device
+      - name: Start a fresh Android Google APIs test device
         run: |
           set -eu
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
@@ -42,7 +46,7 @@ jobs:
           fi
           export ANDROID_AVD_HOME="$HOME/.android/avd"
           mkdir -p "$ANDROID_AVD_HOME"
-          image='system-images;android-30;google_apis;x86_64'
+          image='system-images;android-${{ matrix.api }};google_apis;x86_64'
           sdkmanager --install "$image" "emulator" "platform-tools" >/tmp/android-setup.log 2>&1 || { tail -c 500 /tmp/android-setup.log; exit 1; }
           echo no | avdmanager create avd -n Froggy -k "$image" --device pixel_4 -p "$ANDROID_AVD_HOME/Froggy.avd" --force
           avdmanager list avd
@@ -64,7 +68,10 @@ jobs:
           adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER com.amangamer.froggy
           adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n com.amangamer.froggy/com.zarz.mornye.MainActivity
           sleep 4
-          adb shell pidof com.amangamer.froggy || true
+          adb shell dumpsys window | grep 'mCurrentFocus' || true
+          adb logcat -d -b crash | head -100 || true
+          adb logcat -d | grep -Ei '(com.amangamer.froggy|FATAL EXCEPTION|Failed to load|libflutter|flutter |libndk_translation|crash_dump|[EF] AndroidRuntime|linker.*error|SIG[A-Z]{3,})' | cut -c1-275 | tail -90 || true
+          adb shell pidof com.amangamer.froggy || exit 1
       - name: Listen from Home and Search without file permissions
         run: |
           python3 -u - <<'PY'
@@ -167,7 +174,8 @@ jobs:
           test ! -f /tmp/emu.log || tail -12 /tmp/emu.log
           adb devices
           timeout 8 adb shell dumpsys window | grep 'mCurrentFocus' || true
-          timeout 8 adb logcat -d -t 2200 | grep -E '( E libEGL|I flutter|libflutter|AndroidRuntime|[EF] flutter|Fatal signal|com.amangamer.froggy:|ExoPlayerImplInternal|FATAL EXCEPTION|UnsatisfiedLinkError|libndk_translation|Playback error|MediaCodecAudioRenderer)' | cut -c1-215 | tail -65 || true
+          timeout 8 adb logcat -b crash -d | head -60 || true
+          timeout 8 adb logcat -d -t 2200 | grep -E '( E libEGL|I flutter|libflutter|E AndroidRuntime|[EF] flutter|Fatal signal|com.amangamer.froggy:|ExoPlayerImplInternal|FATAL EXCEPTION|UnsatisfiedLinkError|libndk_translation|Playback error|MediaCodecAudioRenderer)' | cut -c1-215 | tail -65 || true
       - name: Stop emulator
         if: always()
         run: timeout 10 adb emu kill || true
