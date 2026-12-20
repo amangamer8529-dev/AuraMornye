@@ -367,6 +367,14 @@
   },
   "@@locale": "zh_TW",
   "@@last_modified": "2026-04-28",
+  "setupStartStreaming": "開始串流播放",
+  "setupStreamIntro": "無需儲存歌曲即可線上收聽。選擇「下一步」來設定下載。",
+  "streamMusic": "串流播放",
+  "streamUnavailable": "此來源不提供完整歌曲的串流播放。",
+  "streamTrending": "Audius 熱門歌曲",
+  "streamSongs": "Audius 歌曲",
+  "streamCatalogOffline": "無法連線至 Audius。",
+  "streamCannotPlay": "無法開始播放。",
   "appName": "Froggy",
   "@appName": {
     "description": "App name - DO NOT TRANSLATE"

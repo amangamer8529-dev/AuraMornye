@@ -868,6 +868,8 @@
   "streamSongs": "Songs on Audius",
   "streamCatalogOffline": "Could not reach Audius.",
   "streamCannotPlay": "Could not start this stream.",
+  "setupStartStreaming": "Start streaming",
+  "setupStreamIntro": "Listen online without saving songs. Choose Next to set up downloads.",
   "appName": "Froggy",
   "@appName": {
     "description": "App name - DO NOT TRANSLATE"

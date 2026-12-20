@@ -78,13 +78,23 @@ extension _SetupScreenSteps on _SetupScreenState {
                   ),
                   SizedBox(height: subtitleGap),
                   Text(
-                    context.l10n.setupDownloadInFlac,
+                    _offersStreaming
+                        ? context.l10n.setupStreamIntro
+                        : context.l10n.setupDownloadInFlac,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                       height: 1.5,
                     ),
                   ),
+                  if (_offersStreaming) ...[
+                    const SizedBox(height: 24),
+                    FilledButton.icon(
+                      onPressed: _isLoading ? null : _startStreaming,
+                      icon: const Icon(Icons.play_arrow_rounded),
+                      label: Text(context.l10n.setupStartStreaming),
+                    ),
+                  ],
                 ],
               ),
             ),

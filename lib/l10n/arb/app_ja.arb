@@ -367,6 +367,14 @@
   },
   "@@locale": "ja",
   "@@last_modified": "2026-04-28",
+  "setupStartStreaming": "ストリーミングを開始",
+  "setupStreamIntro": "曲を保存せずにオンラインで聴けます。ダウンロードを設定する場合は「次へ」を選びます。",
+  "streamMusic": "ストリーミング",
+  "streamUnavailable": "このソースでは曲全体を再生できません。",
+  "streamTrending": "Audius の人気曲",
+  "streamSongs": "Audius の曲",
+  "streamCatalogOffline": "Audius に接続できませんでした。",
+  "streamCannotPlay": "再生を開始できませんでした。",
   "appName": "Froggy",
   "@appName": {
     "description": "App name - DO NOT TRANSLATE"

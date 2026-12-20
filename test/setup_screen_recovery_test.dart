@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_3_expressive/material_3_expressive.dart'
     show M3EExtendedFab;
 import 'package:permission_handler/permission_handler.dart';
@@ -154,6 +155,46 @@ void main() {
     for (final channel in [_device, _permissions, _backend]) {
       messenger.setMockMethodCallHandler(channel, null);
     }
+  });
+
+  testWidgets('streaming starts without file access or a folder', (
+    tester,
+  ) async {
+    audioGranted = notificationsGranted = false;
+    final router = GoRouter(
+      initialLocation: '/setup',
+      routes: [
+        GoRoute(path: '/setup', builder: (_, _) => const SetupScreen()),
+        GoRoute(path: '/', builder: (_, _) => const Text('Streaming home')),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [settingsProvider.overrideWith(_Settings.new)],
+        child: MaterialApp.router(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start streaming'));
+    await tester.pumpAndSettle();
+    expect(find.text('Streaming home'), findsOneWidget);
+    expect(permissionRequests, 0);
+    expect(pickerCalls, 0);
+    expect(prefs.getString('setup_progress_v1'), isNull);
+    final saved = AppSettings.fromJson(
+      jsonDecode(prefs.getString('app_settings')!) as Map<String, dynamic>,
+    );
+    expect(saved.isFirstLaunch, isFalse);
+    expect(saved.hasCompletedTutorial, isTrue);
+    expect(saved.usesBuiltInPlayer, isTrue);
+    expect(saved.downloadDirectory, isEmpty);
+    expect(saved.downloadTreeUri, isEmpty);
   });
 
   Future<void> openFolderStep(WidgetTester tester) async {

@@ -367,6 +367,14 @@
   },
   "@@locale": "tr",
   "@@last_modified": "2026-04-28",
+  "setupStartStreaming": "Çevrimiçi dinle",
+  "setupStreamIntro": "Şarkıları kaydetmeden dinleyin. İndirmeleri ayarlamak için İleri’ye dokunun.",
+  "streamMusic": "Çevrimiçi",
+  "streamUnavailable": "Bu kaynakta parçanın tamamı dinlenemiyor.",
+  "streamTrending": "Audius’ta popüler",
+  "streamSongs": "Audius şarkıları",
+  "streamCatalogOffline": "Audius’a bağlanılamadı.",
+  "streamCannotPlay": "Oynatma başlatılamadı.",
   "appName": "Froggy",
   "@appName": {
     "description": "App name - DO NOT TRANSLATE"

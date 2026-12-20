@@ -367,6 +367,14 @@
   },
   "@@locale": "nl",
   "@@last_modified": "2026-04-28",
+  "setupStartStreaming": "Streamen starten",
+  "setupStreamIntro": "Luister online zonder nummers op te slaan. Kies Volgende om downloads in te stellen.",
+  "streamMusic": "Stream",
+  "streamUnavailable": "Deze bron biedt geen volledige stream aan.",
+  "streamTrending": "Trending op Audius",
+  "streamSongs": "Nummers op Audius",
+  "streamCatalogOffline": "Audius is niet bereikbaar.",
+  "streamCannotPlay": "De stream kan niet worden gestart.",
   "appName": "Froggy",
   "@appName": {
     "description": "App name - DO NOT TRANSLATE"
