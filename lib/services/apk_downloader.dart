@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
-import 'package:open_filex/open_filex.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:mornye/services/native_file_hash.dart';
 import 'package:mornye/utils/logger.dart';
@@ -11,7 +11,19 @@ final _log = AppLogger('ApkDownloader');
 
 typedef ProgressCallback = void Function(int received, int total);
 
+enum ApkInstallResult {
+  launched,
+  permission,
+  invalid,
+  signerMismatch,
+  notNewer,
+  retry,
+  busy,
+  unavailable,
+}
+
 class ApkDownloader {
+  static const _updates = MethodChannel('com.amangamer.froggy/updates');
   static const _streamIdleTimeout = Duration(seconds: 60);
   static const _progressInterval = Duration(milliseconds: 500);
 
@@ -34,11 +46,9 @@ class ApkDownloader {
     IOSink? sink;
 
     try {
-      final dir = downloadDirectory ?? await getExternalStorageDirectory();
-      if (dir == null) {
-        _log.e('Could not get storage directory');
-        return null;
-      }
+      final dir =
+          downloadDirectory ??
+          Directory('${(await getTemporaryDirectory()).path}/froggy-updates');
       await dir.create(recursive: true);
 
       final safeVersion = version.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
@@ -47,10 +57,26 @@ class ApkDownloader {
       );
       final partFile = File('${finalFile.path}.part');
       final metadataFile = File('${partFile.path}.json');
+      final expected = expectedSha256?.trim().toLowerCase() ?? '';
+      if (expected.isNotEmpty && !RegExp(r'^[a-f0-9]{64}$').hasMatch(expected)) {
+        return null;
+      }
+      // Returning from Android Settings can recreate the whole activity.
+      // Reuse the verified payload, even if the user needed to reopen Froggy.
+      if (await finalFile.exists()) {
+        if (expected.isNotEmpty && await _hashApk(finalFile) == expected) {
+          final length = await finalFile.length();
+          onProgress?.call(length, length);
+          return finalFile.path;
+        }
+        await finalFile.delete();
+      }
       final metadata = await _readResumeMetadata(metadataFile);
 
       var resumeOffset = 0;
-      if (await partFile.exists() && metadata?['url'] == url) {
+      if (await partFile.exists() &&
+          metadata?['url'] == url &&
+          (metadata?['sha256'] == null || metadata?['sha256'] == expected)) {
         resumeOffset = await partFile.length();
       } else {
         if (await partFile.exists()) await partFile.delete();
@@ -74,6 +100,18 @@ class ApkDownloader {
         await _discardPartial(partFile, metadataFile);
         return null;
       }
+      if (response.statusCode == 416 && resumeOffset > 0) {
+        await response.stream.drain<void>();
+        await _discardPartial(partFile, metadataFile);
+        return await downloadApk(
+          url: url,
+          version: version,
+          expectedSha256: expectedSha256,
+          onProgress: onProgress,
+          downloadDirectory: dir,
+          client: effectiveClient,
+        );
+      }
       if (response.statusCode == 416) {
         _log.w('Server rejected the saved download range; clearing partial');
         await _discardPartial(partFile, metadataFile);
@@ -91,6 +129,7 @@ class ApkDownloader {
           'url': url,
           'etag': response.headers['etag'] ?? '',
           'total': total,
+          'sha256': expected,
         }),
         flush: true,
       );
@@ -128,13 +167,7 @@ class ApkDownloader {
         return null;
       }
 
-      final expected = expectedSha256?.trim().toLowerCase() ?? '';
       if (expected.isNotEmpty) {
-        if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(expected)) {
-          _log.e('Release supplied an invalid SHA-256 digest');
-          await _discardPartial(partFile, metadataFile);
-          return null;
-        }
         final actual = await _hashApk(partFile);
         if (actual != expected) {
           _log.e('APK SHA-256 verification failed');
@@ -220,12 +253,22 @@ class ApkDownloader {
     if (await metadata.exists()) await metadata.delete();
   }
 
-  static Future<void> installApk(String filePath) async {
+  static Future<ApkInstallResult> installApk(
+    String filePath, {
+    required String version,
+  }) async {
     try {
-      final result = await OpenFilex.open(filePath);
-      _log.i('Open result: ${result.type} - ${result.message}');
+      final status = await _updates.invokeMethod<String>('install', {
+        'path': filePath,
+        'version': version,
+      });
+      return ApkInstallResult.values.firstWhere(
+        (result) => result.name == status,
+        orElse: () => ApkInstallResult.unavailable,
+      );
     } catch (e) {
       _log.e('Install error: $e');
+      return ApkInstallResult.unavailable;
     }
   }
 }

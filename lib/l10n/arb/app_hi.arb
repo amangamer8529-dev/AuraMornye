@@ -375,6 +375,13 @@
   "streamCannotPlay": "गाना शुरू नहीं हो सका।",
   "setupStartStreaming": "स्ट्रीमिंग शुरू करें",
   "setupStreamIntro": "फ़ोन में गाने सेव किए बिना ऑनलाइन सुनें। डाउनलोड सेट अप करने के लिए आगे बढ़ें।",
+  "updateInstallAgain": "अपडेट इंस्टॉल करें",
+  "updateConfirmAndroid": "Android में अपडेट की पुष्टि करें। इंस्टॉलर बंद हो गया हो तो अपडेट इंस्टॉल करें पर फिर से टैप करें।",
+  "updateAllowFroggy": "Android सेटिंग में Froggy को ऐप इंस्टॉल करने की अनुमति दें और दोबारा कोशिश करें।",
+  "updateInvalidApk": "Froggy इस APK की पुष्टि नहीं कर सका। अपडेट फिर से जाँचें।",
+  "updateSigningMismatch": "इस अपडेट की साइनिंग कुंजी अलग है। पुराना ऐप हटाने से पहले अपनी लाइब्रेरी का बैकअप लें।",
+  "updateOldPackage": "यह APK पहले से इंस्टॉल है या मौजूदा वर्शन से पुराना है।",
+  "updateInstallerUnavailable": "Android इंस्टॉलर नहीं खुला। दोबारा कोशिश करें।",
   "appName": "Froggy",
   "@appName": {
     "description": "App name - DO NOT TRANSLATE"
