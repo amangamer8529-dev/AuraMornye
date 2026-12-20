@@ -19,13 +19,14 @@ jobs:
           for version in 5.5.7 5.5.8; do
             curl -fsSL --retry 2 "https://github.com/amangamer8529-dev/AuraMornye/releases/download/v$version/SIGNING.txt" -o "signing-$version.txt" || true
           done
-          grep -E '^Signer #1 certificate (DN|SHA-256 digest):|^Package:' signing-5.5.8.txt || true
-          if test -s signing-5.5.7.txt && test -s signing-5.5.8.txt; then
-            if diff -q <(grep '^Signer #1 certificate SHA-256 digest:' signing-5.5.7.txt) <(grep '^Signer #1 certificate SHA-256 digest:' signing-5.5.8.txt); then
-              echo 'Matching APK signer'
-            else
-              echo 'Different APK signer from v5.5.7'
-            fi
+          cat signing-5.5.8.txt
+          cert() {
+            grep -m1 -i 'certificate SHA-256 digest:' "$1" | awk '{print $NF}'
+          }
+          old="$(cert signing-5.5.7.txt)"
+          new="$(cert signing-5.5.8.txt)"
+          if test -n "$old" && test -n "$new"; then
+            if test "$old" = "$new"; then echo 'Matching APK signer'; else echo 'Different APK signer from v5.5.7'; fi
           fi
       - name: Start a fresh Android 11 Google APIs test device
         run: |
@@ -39,9 +40,14 @@ jobs:
               sudo chgrp "$(id -gn)" /dev/kvm && sudo chmod g+rw /dev/kvm
             fi
           fi
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           image='system-images;android-30;google_apis;x86_64'
           sdkmanager --install "$image" "emulator" "platform-tools" >/tmp/android-setup.log 2>&1 || { tail -c 500 /tmp/android-setup.log; exit 1; }
-          echo no | avdmanager create avd -n Froggy -k "$image" --device pixel_4 --force
+          echo no | avdmanager create avd -n Froggy -k "$image" --device pixel_4 -p "$ANDROID_AVD_HOME/Froggy.avd" --force
+          avdmanager list avd
+          "$ANDROID_HOME/emulator/emulator" -list-avds
+          ls -a "$ANDROID_AVD_HOME"
           "$ANDROID_HOME/emulator/emulator" -avd Froggy -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 2 -accel on >/tmp/emu.log 2>&1 &
           for i in $(seq 1 80); do
             if timeout 6 adb shell getprop sys.boot_completed 2>/dev/null | grep -q '1'; then break; fi
