@@ -133,6 +133,30 @@ void main() {
     });
   }
 
+  test('uses a matching ARM64 checksum when the release digest is missing', () async {
+    const apk='Froggy-v5.6.0-arm64-v8a.apk';
+    const folder='https://github.com/amangamer8529-dev/AuraMornye/releases/download/v5.6.0';
+    final data=release('5.6.0')..['assets']=[
+      for (final name in [apk,'SHA256SUMS.txt'])
+        {'name':name,'browser_download_url':'$folder/$name'},
+    ];
+    var matched=false;
+    final checker=UpdateChecker(
+      installedVersion:'5.5.9',isAndroid:true,supportedAbis:['arm64-v8a'],
+      client:MockClient((request) async {
+        if (request.url.toString()=='$folder/SHA256SUMS.txt'){
+          return http.Response("${'a'*64}  another.apk\n${matched ? '${'b'*64}  $apk' : ''}\n",200);
+        }
+        return http.Response(jsonEncode([data]),200);
+      }),
+    );
+    expect((await checker.checkForUpdate())?.apkSha256,isNull);
+    matched=true;
+    final info=await checker.checkForUpdate();
+    expect(info?.apkSha256, 'b'*64);
+    expect(info?.apkDownloadUrl,'$folder/$apk');
+  });
+
   test('discovers Froggy ARM64 release assets after the app rename', () async {
     final renamedRelease = release('5.2.1')
       ..['assets'] = [

@@ -126,7 +126,7 @@ class RecordingLinks {
 
   static Future<String?> resolve(
     Track track, {
-    RecordingLookup lookup = PlatformBridge.getTrackPlatformLinks,
+    RecordingLookup? lookup,
     http.Client? client,
   }) async {
     if (track.isCollection || track.source == 'local') return null;
@@ -134,29 +134,44 @@ class RecordingLinks {
     if (known != null) return known;
     final spotify = spotifyId(track.id.trim());
     var code = FroggyCatalog.isrc(track.isrc);
-    if (spotify == null && code == null) {
-      if (track.name.trim().isEmpty || track.artistName.trim().isEmpty) {
-        return null;
+    final transport=client??http.Client();
+    try {
+      final catalog=FroggyCatalog(transport);
+      if (lookup == null || client != null) {
+        try {
+          final links=await catalog.videoLinks(track);
+          for (final url in links) {
+            final id=youtubeId(url);
+            if (id!=null) return id;
+          }
+        } catch (_) {
+          // The native catalog can still resolve a Spotify ID or an ISRC.
+        }
       }
-      final transport = client ?? http.Client();
-      try {
-        code = await FroggyCatalog(transport).lookupIsrc(track);
-      } catch (_) {
-        return null;
-      } finally {
-        if (client == null) transport.close();
+      if (spotify == null && code == null) {
+        if (track.name.trim().isEmpty || track.artistName.trim().isEmpty) {
+          return null;
+        }
+        try {
+          code = await catalog.lookupIsrc(track);
+        } catch (_) {
+          return null;
+        }
+        if (code == null) return null;
+        final found = embeddedId(track.copyWith(isrc: code));
+        if (found != null) return found;
       }
-      if (code == null) return null;
-      final found = embeddedId(track.copyWith(isrc: code));
-      if (found != null) return found;
+    } finally {
+      if (client == null) transport.close();
     }
+    final resolveLinks=lookup??PlatformBridge.getTrackPlatformLinks;
     // Resolve by recording, never by the top text search hit.
     for (final entry in [
       if (spotify != null) (spotify, ''),
       if (code != null) ('', code),
     ]) {
       try {
-        final links = await lookup(
+        final links = await resolveLinks(
           spotifyId: entry.$1,
           isrc: entry.$2,
         ).timeout(const Duration(seconds: 9));

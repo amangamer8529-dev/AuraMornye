@@ -418,7 +418,9 @@ final _homeShelfMemoProvider = Provider<_HomeShelfMemo>(
 /// Everything under the Home header. Sections without content leave no gap
 /// behind.
 class _HomeSections extends ConsumerWidget {
-  const _HomeSections({required this.inset, this.sliverMotion});
+  const _HomeSections({required this.inset, this.sliverMotion, this.songsOnly=false});
+
+  final bool songsOnly;
 
   /// Horizontal page margin, wider on tablets.
   final double inset;
@@ -769,13 +771,21 @@ class _HomeSections extends ConsumerWidget {
           loads.difference(shownLoads).every(answered) &&
           !(mornye && showPlayer && !answered(homeRecentlyPlayedProvider));
     }
+    const music = {
+      HomeSection.quickPlay,HomeSection.recentlyAdded,HomeSection.recommended,
+      HomeSection.onRepeat,HomeSection.continueListening,HomeSection.recentlyPlayed,
+      HomeSection.hiRes,HomeSection.newReleases,HomeSection.mixes,HomeSection.topPicks,
+    };
     final sections = {
       for (final section in order)
-        if (layout.shows(section)) section: ?built[section],
+        if (layout.shows(section) && (!songsOnly || music.contains(section))) section: ?built[section],
     };
 
     Widget? nothingYet;
-    if (settled) {
+    final hasPicks = Platform.isAndroid && showPlayer && !offline &&
+        layout.shows(HomeSection.recommended) &&
+        ref.watch(settingsProvider.select((s)=>s.homeFeedProvider!=AppSettings.homeFeedProviderOff));
+    if (!hasPicks && (settled || (songsOnly && sections.isEmpty && shownLoads.every(answered)))) {
       nothingYet = ConstrainedBox(
         constraints: BoxConstraints(
           minHeight: MediaQuery.sizeOf(context).height * (mornye ? 0.5 : 0.3),
@@ -800,7 +810,7 @@ class _HomeSections extends ConsumerWidget {
     // Everything with something to show is turned off: say so rather than
     // leave a blank page, once the shown shelves have answered.
     Widget? allHidden;
-    if (sections.isEmpty && !bare && shownLoads.every(answered)) {
+    if (!hasPicks && !songsOnly && sections.isEmpty && !bare && shownLoads.every(answered)) {
       allHidden = ConstrainedBox(
         constraints: BoxConstraints(
           minHeight: MediaQuery.sizeOf(context).height * (mornye ? 0.5 : 0.3),

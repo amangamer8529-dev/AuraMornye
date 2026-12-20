@@ -1,4 +1,4 @@
-name: Verify in-app Android update
+name: Verify Froggy playback
 on:
   push:
     branches: [froggy/player-checks]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 19
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -17,111 +17,24 @@ jobs:
           channel: stable
           flutter-version-file: .fvmrc
           cache: true
-      - name: Compile both sides of an isolated update with the production installer
+      - name: Analyze and test streaming, Home, downloads and in-app updates
         run: |
-          set -euo pipefail
-          root=$PWD
-          mkdir -p "$HOME/.gradle/init.d"
-          cat > "$HOME/.gradle/init.d/maven.gradle" <<'GRADLE'
-          beforeSettings { settings ->
-            settings.pluginManagement.repositories {
-              mavenCentral()
-              google()
-              gradlePluginPortal()
-            }
-          }
-          GRADLE
-          project="$RUNNER_TEMP/froggy"
-          flutter create --no-pub --project-name froggy --org com.amangamer --platforms android "$project"
-          cd "$project"
-          cp "$root/android/gradle/wrapper/gradle-wrapper.properties" android/gradle/wrapper/gradle-wrapper.properties
-          kt=android/app/src/main/kotlin/com/amangamer/froggy
-          for file in "$root"/android/app/src/main/kotlin/com/zarz/mornye/FroggyUpdate*.kt; do
-            sed 's/^package com.zarz.mornye/package com.amangamer.froggy/' "$file" >"$kt/$(basename "$file")"
-          done
-          sed -i 's|<application|<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/><application|;s|</application>|<receiver android:name=".FroggyInstallStatusReceiver" android:exported="false"/></application>|' android/app/src/main/AndroidManifest.xml
-          cat > "$kt/MainActivity.kt" <<'KT'
-          package com.amangamer.froggy
-          import io.flutter.embedding.android.FlutterFragmentActivity
-          import io.flutter.embedding.engine.FlutterEngine
-          import kotlinx.coroutines.CoroutineScope
-          import kotlinx.coroutines.Dispatchers
-          import kotlinx.coroutines.SupervisorJob
-          class MainActivity : FlutterFragmentActivity() {
-              internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-              private val installer = FroggyUpdateInstaller(this)
-              override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
-                  super.configureFlutterEngine(flutterEngine)
-                  installer.attach(flutterEngine.dartExecutor.binaryMessenger)
-              }
-              override fun onDestroy() {
-                  installer.detach()
-                  super.onDestroy()
-              }
-          }
-          KT
-          cat > lib/main.dart <<'DART'
-          import 'package:flutter/material.dart';
-          import 'package:flutter/services.dart';
-          void main() => runApp(const MaterialApp(home: TestPage()));
-          class TestPage extends StatelessWidget {
-            const TestPage({super.key});
-            @override
-            Widget build(BuildContext context) => Scaffold(
-              body: Center(
-                child: ElevatedButton(
-                  onPressed: () async {
-                    const c = MethodChannel('com.amangamer.froggy/updates');
-                    final d = await c.invokeMethod<String>('directory');
-                    final result = await c.invokeMethod<String>('install',{'version':'5.6.1','path':'$d/Froggy-5.6.1.apk'});
-                    debugPrint('FROGGY_INSTALL $result');
-                  },
-                  child: const Text('Install update'),
-                ),
-              ),
-            );
-          }
-          DART
-          echo 'dependencies { implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0") }' >> android/app/build.gradle.kts
-          flutter pub get >/dev/null
-          for ver in 0 1; do
-            flutter build apk --debug --target-platform android-x64 --build-name="5.6.$ver" --build-number="$((189+ver))" >/tmp/froggy-build-log 2>&1 || { tail -70 /tmp/froggy-build-log; exit 1; }
-            cp build/app/outputs/flutter-apk/app-debug.apk "/tmp/test$ver.apk"
-          done
-      - name: Tap Install update and confirm the real Android 14 system prompt
-        run: |
-          set -euo pipefail
-          source <(sed '/^adb install upgrade-test.apk/,$d' scripts/verify_froggy_upgrade.sh)
-          app=com.amangamer.froggy
-          adb install /tmp/test0.apk
-          adb shell input keyevent KEYCODE_WAKEUP
-          adb shell wm dismiss-keyguard
-          adb shell appops set "$app" REQUEST_INSTALL_PACKAGES allow
-          adb shell run-as "$app" mkdir -p cache/froggy-updates files
-          adb shell run-as "$app" touch files/library-marker
-          adb exec-in run-as "$app" sh -c "'cat >cache/froggy-updates/Froggy-5.6.1.apk'" < /tmp/test1.apk
-          adb shell run-as "$app" ls -l cache/froggy-updates/
-          adb logcat -c
-          adb shell am start -W -n "$app/.MainActivity"
-          sleep 8
-          adb shell input tap 540 1140
-          sleep 9
-          adb logcat -d -s flutter:I Froggy:W AndroidRuntime:E PackageInstaller:E | tail -35 | cut -c1-205
-          adb shell uiautomator dump /sdcard/window.xml
-          adb exec-out cat /sdcard/window.xml > /tmp/window.xml
-          python3 - <<'PY'
-          import xml.etree.ElementTree as ET,re,subprocess
-          for node in ET.parse('/tmp/window.xml').iter('node'):
-              t=node.get('text','').strip()
-              if t:print(t[:144])
-              if t.lower() in ('update','install') and 'packageinstaller' in node.get('package',''):
-                  x,y,r,b=map(int,re.findall(r'\d+',node.get('bounds')))
-                  subprocess.run(['adb','shell','input','tap',str((x+r)//2),str((y+b)//2)],check=True)
-                  break
-          else:raise SystemExit('No Android confirmation prompt')
-          PY
-          sleep 12
-          adb shell dumpsys package "$app" | grep -E 'versionName=|versionCode='
-          adb shell dumpsys package "$app" | grep 'versionName=5.6.1'
-          adb shell run-as "$app" ls files/library-marker
-          echo 'PASS: Froggy launched the system installer from its own update button and Android preserved the data file.'
+          set -eu
+          dart scripts/prepare_flutter_sdk.dart
+          flutter pub get > /tmp/pub.log || { tail -22 /tmp/pub.log; exit 1; }
+          dart scripts/gen_l10n.dart
+          grep -r -E 'getCacheDir|getCodeCacheDir|getTemporaryPath' ~/.pub-cache/hosted/pub.dev/path_provider_android-2.3.1/lib | cut -c1-195 | head -10 || true
+          git grep -nE 'l10n\.(about(Contributors|Translators|ReportIssue|SpecialThanks|FeatureRequest|Telegram)|settingsDonate)|DonatePage\(|zarzet|sachinsenal0x64|Credits 125' -- 'lib/*.dart' ':!lib/l10n/*' | head -26 || true
+          dart format lib/{widgets/{froggy_spotlight,track_detail_actions},providers/{download_queue_provider,download_queue_provider_backoff,download_queue_provider_single_item,download_queue_provider_native_worker,track_provider},screens/{home_tab,home_tab_widgets,recording_player,home_tab_search_results,settings/app_settings_page},models/download_item,main,services/{instant_stream_service,recording_links,froggy_catalog,download_queue_codec}}.dart test/{froggy_playback,search_result_play_local,queue_verification_label,download_queue_persistence,extension_auto_update_settings}_test.dart
+          dart format lib/{services/{update_checker,apk_downloader},screens/{home_tab_intro,settings/{settings_tab,about_page,appearance_settings_page_widgets}},widgets/{app_sliver_header,update_dialog}}.dart test/{update_checker,apk_downloader,about_form_translators}_test.dart
+          echo FORMAT_START
+          git diff -U2 -- 'lib/*.dart' 'test/*.dart' ':!lib/l10n/*'
+          echo FORMAT_END
+          failed=0
+          flutter analyze --no-pub >/tmp/analyze 2>&1 & analysis=$!
+          flutter test -r expanded --no-pub test/{about_form_translators,accessibility_guidelines,froggy_playback,search_result_play_local,instant_stream_service,queue_verification_label,home_search_tabs,extension_auto_update_settings,download_queue_persistence,update_checker,apk_downloader,settings_search}_test.dart > /tmp/out 2>&1 || failed=1
+          wait "$analysis" || failed=1
+          cat /tmp/analyze
+          grep -m 20 -A10 -E "Error:|FAIL|\[E\]$|Expected:|Exception caught|EXCEPTION CAUGHT|All tests passed" /tmp/out | head -165 || true
+          tail -6 /tmp/out
+          exit "$failed"

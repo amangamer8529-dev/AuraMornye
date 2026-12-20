@@ -220,6 +220,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
     with AutomaticKeepAliveClientMixin, SingleTickerProviderStateMixin {
   bool get _showsSearch => widget.mode == HomeTabMode.search;
   bool get _showsHome => widget.mode == HomeTabMode.browse;
+  bool _songsOnly = false;
   final _historySnapshot = TrackHistorySnapshot();
   final _urlController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
@@ -1153,7 +1154,16 @@ class _HomeTabState extends ConsumerState<HomeTab>
                 _buildDesktopSearchToolbarSliver()
               else
                 _buildHeaderSliver(greeting: greeting),
-              if (_showsHome)
+              if (_showsHome && Platform.isAndroid && builtIn)
+                SliverToBoxAdapter(
+                  child: FroggyHomeMenu(
+                    songsOnly: _songsOnly,
+                    onModeChanged: (songs) => setState(() => _songsOnly = songs),
+                    onDownloads: () => _openHomeDownloads(context),
+                    onPodcasts: () => pushPage<void>(context, (_) => const PodcastsScreen()),
+                  ),
+                ),
+              if (_showsHome && (!_songsOnly || !builtIn))
                 const SliverToBoxAdapter(child: _HomeStatusLine()),
               AppRefreshIndicator.sliver(enabled: showExplore || showFeedError),
               if (_showsHome) const SliverToBoxAdapter(child: AppCrashBanner()),
@@ -1547,6 +1557,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
     final sections = !_showsHome
         ? const SizedBox.shrink()
         : _HomeSections(
+            songsOnly: _songsOnly && ref.watch(playerUiEnabledProvider),
             // Mornye's sections add 8 to reach its page margin.
             inset:
                 (context.isMornye ? mornyePageMargin() - 8 : 16) +

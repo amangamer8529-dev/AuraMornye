@@ -17,6 +17,59 @@ import 'package:mornye/widgets/app_snack_bar.dart';
 import 'package:mornye/widgets/player_artwork.dart';
 import 'package:mornye/widgets/track_detail_actions.dart';
 
+/// Home filters music in place and opens the same downloads and podcast
+/// pages as the Library.
+class FroggyHomeMenu extends StatelessWidget {
+  const FroggyHomeMenu({super.key,required this.songsOnly,required this.onModeChanged,
+      required this.onDownloads, required this.onPodcasts});
+  final bool songsOnly;
+  final ValueChanged<bool> onModeChanged;
+  final VoidCallback onDownloads;
+  final VoidCallback onPodcasts;
+
+  @override
+  Widget build(BuildContext context){
+    final l10n=context.l10n;
+    final colors=Theme.of(context).colorScheme;
+    Widget chip(String text, bool active, VoidCallback action,{IconData? icon}){
+      final ink=active?colors.onPrimary:colors.onSurface;
+      return Padding(
+        padding:const EdgeInsetsDirectional.only(end:8),
+        child:Semantics(
+          selected:active,button:true,
+          child:Material(
+            color:active?colors.primary:colors.onSurface.withValues(alpha:.10),
+            borderRadius:BorderRadius.circular(28),
+            clipBehavior:Clip.antiAlias,
+            child:InkWell(
+              onTap:action,
+              child:Container(
+                constraints:const BoxConstraints(minHeight:48,minWidth:56),
+                alignment:Alignment.center,
+                padding:const EdgeInsets.symmetric(horizontal:16,vertical:8),
+                child:Row(mainAxisSize:MainAxisSize.min,children:[
+                  if(icon!=null)...[Icon(icon,size:17,color:ink),const SizedBox(width:6)],
+                  Text(text,style:TextStyle(color:ink,fontWeight:FontWeight.w600,fontSize:14)),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return SingleChildScrollView(
+      scrollDirection:Axis.horizontal,
+      padding:const EdgeInsets.fromLTRB(16,4,8,14),
+      child:Row(children:[
+        chip(l10n.libraryFilterAll,!songsOnly,()=>onModeChanged(false)),
+        chip(l10n.searchSongs,songsOnly,()=>onModeChanged(true)),
+        chip(l10n.libraryDownloads,false,onDownloads,icon:Icons.arrow_circle_down_outlined),
+        chip(l10n.libraryPodcasts,false,onPodcasts,icon:Icons.headphones_rounded),
+      ]),
+    );
+  }
+}
+
 /// Home reuses the person's enabled song feed and recommendation order.
 /// Empty libraries get a small set of immediately playable picks.
 class FroggySpotlight extends ConsumerWidget {
@@ -175,8 +228,47 @@ class _FroggyFeatureCardState extends State<FroggyFeatureCard> {
           cacheWidth: size,
         );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-      child: GestureDetector(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+      child: Column(
+        crossAxisAlignment:CrossAxisAlignment.stretch,
+        children:[
+          LayoutBuilder(builder:(context,c){
+            final single=c.maxWidth<274 || MediaQuery.textScalerOf(context).scale(14)>20;
+            final columns=single ? 1 : c.maxWidth>=640 ? 4 : 2;
+            final tileWidth=(c.maxWidth-8*(columns-1))/columns;
+            return Wrap(spacing:8,runSpacing:8,children:[
+              for(final (i,entry) in widget.songs.take(4).indexed)
+                SizedBox(
+                  key:ValueKey('quick-${entry.id}'),
+                  width:tileWidth,
+                  child:Material(
+                    color:colors.onSurface.withValues(alpha:.11),
+                    borderRadius:BorderRadius.circular(8),
+                    clipBehavior:Clip.antiAlias,
+                    child:InkWell(
+                      onTap:(){
+                        setState(()=>_index=i);
+                        widget.onPlay(entry);
+                      },
+                      child:Semantics(
+                        button:true,label:l10n.a11yOpenTrackByArtist(entry.name,entry.artistName),
+                        excludeSemantics:true,
+                        child:Row(children:[
+                          SizedBox.square(dimension:56,child:art(entry,172)),
+                          const SizedBox(width:10),
+                          Expanded(child:Text(entry.name,maxLines:2,overflow:TextOverflow.ellipsis,
+                            style:TextStyle(fontWeight:FontWeight.w700,fontSize:13.5,
+                              height:1.16,color:colors.onSurface))),
+                          const SizedBox(width:8),
+                        ]),
+                      ),
+                    ),
+                  ),
+                ),
+            ]);
+          }),
+          const SizedBox(height:20),
+          GestureDetector(
         onHorizontalDragEnd: (details) {
           final v = details.primaryVelocity ?? 0;
           if (v.abs() > 65) {
@@ -203,7 +295,7 @@ class _FroggyFeatureCardState extends State<FroggyFeatureCard> {
             borderRadius: BorderRadius.circular(26),
             border: Border.all(color: Colors.white.withValues(alpha: .1)),
           ),
-          padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
           child: LayoutBuilder(
             builder: (context, c) {
               final compact =
@@ -227,7 +319,7 @@ class _FroggyFeatureCardState extends State<FroggyFeatureCard> {
                         16,
                         0,
                       ),
-                      minimumSize: const Size(78, 42),
+                      minimumSize: const Size(78, 48),
                       shape: const StadiumBorder(),
                     ),
                     onPressed: () => widget.onPlay(song),
@@ -242,7 +334,7 @@ class _FroggyFeatureCardState extends State<FroggyFeatureCard> {
                     tooltip: l10n.dialogDownload,
                     style: IconButton.styleFrom(
                       backgroundColor: Colors.white.withValues(alpha: .13),
-                      minimumSize: const Size.square(42),
+                      minimumSize: const Size.square(48),
                     ),
                     onPressed: () => widget.onDownload(song, false),
                     onLongPress: () => widget.onDownload(song, true),
@@ -369,61 +461,13 @@ class _FroggyFeatureCardState extends State<FroggyFeatureCard> {
                     ],
                   ),
                   if (compact) ...[const SizedBox(height: 12), actions],
-                  if (widget.songs.length > 1) ...[
-                    const SizedBox(height: 15),
-                    Row(
-                      children: [
-                        for (final (i, entry) in widget.songs.indexed)
-                          Expanded(
-                            child: Semantics(
-                              button: true,
-                              selected: i == _index,
-                              label: '${entry.name} · ${entry.artistName}',
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () => setState(() => _index = i),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 5,
-                                  ),
-                                  child: Center(
-                                    child: AnimatedContainer(
-                                      duration: duration,
-                                      padding: const EdgeInsets.all(2),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(
-                                          width: 2,
-                                          color: i == _index
-                                              ? Colors.white
-                                              : Colors.transparent,
-                                        ),
-                                      ),
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(8),
-                                        child: SizedBox.square(
-                                          dimension: math.min(
-                                            42.0,
-                                            c.maxWidth / widget.songs.length -
-                                                8,
-                                          ),
-                                          child: art(entry, 150),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
                 ],
               );
             },
           ),
         ),
+      ),
+        ],
       ),
     );
   }

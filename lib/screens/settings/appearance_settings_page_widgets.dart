@@ -499,18 +499,24 @@ class _MornyeAccentPicker extends StatelessWidget {
               ),
             );
           }
-          final roomy = width >= count * _full + (count - 1) * 8;
-          // A phone is a little too narrow for seven full swatches: shrink
-          // them to one row rather than leave the last one on its own.
-          final size = roomy
-              ? _full
-              : ((width - (count - 1) * 6) / count).clamp(_smallest, _full);
+          // Keep every phone target at least 48 dp. Balance narrow rows
+          // instead of shrinking the buttons or leaving one color alone.
           final swatches = [
             for (final accent in MornyeAccent.values)
-              _swatch(context, accent, labels[accent]!, size),
+              _swatch(context, accent, labels[accent]!, _full),
           ];
-          if (roomy || size * count > width) {
-            return Wrap(spacing: 8, runSpacing: 8, children: swatches);
+          if (width < count * _full) {
+            return Center(
+              child: SizedBox(
+                width: 4 * _full + 3 * 10,
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 10,
+                  runSpacing: 8,
+                  children: swatches,
+                ),
+              ),
+            );
           }
           return Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

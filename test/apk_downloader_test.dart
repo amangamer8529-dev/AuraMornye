@@ -245,6 +245,31 @@ void main() {
     expect(requests, 2);
   });
 
+  test('a corrupted partial retries once from zero before installation', () async {
+    final dir = await Directory.systemTemp.createTemp('froggy-corrupt-');
+    addTearDown(() => dir.delete(recursive: true));
+    const url = 'https://updates.example.test/Froggy.apk';
+    final part = File(p.join(dir.path, 'Froggy-5.6.0.apk.part'));
+    final payload=[0x50,0x4b,3,4,1,2,3,4];
+    await part.writeAsBytes([0x50,0x4b,3,4,8]);
+    await File('${part.path}.json').writeAsString(jsonEncode({'url':url}));
+    var requests = 0;
+    final client = MockClient((request) async {
+      if (++requests==1) {
+        expect(request.headers['range'], 'bytes=5-');
+        return http.Response.bytes(payload.sublist(5),206,headers:{'content-range':'bytes 5-7/8'});
+      }
+      expect(request.headers['range'], isNull);
+      return http.Response.bytes(payload,200);
+    });
+    addTearDown(client.close);
+    final result=await ApkDownloader.downloadApk(url:url,version:'5.6.0',client:client,
+      downloadDirectory:dir,expectedSha256:sha256.convert(payload).toString());
+    expect(requests,2);
+    expect(await File(result!).readAsBytes(),payload);
+    expect(await part.exists(),isFalse);
+  });
+
   test('a rejected range starts a new clean download', () async {
     final dir = await Directory.systemTemp.createTemp('froggy-part-');
     addTearDown(() => dir.delete(recursive: true));

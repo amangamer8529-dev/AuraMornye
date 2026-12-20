@@ -125,6 +125,37 @@ class FroggyCatalog {
     return found.isrc;
   }
 
+  /// Public metadata links, never a media download. Some artists have
+  /// multiple videos for a title, so check the edition before accepting one.
+  Future<Iterable<String>> videoLinks(Track track) async {
+    if (track.isCollection || track.artistName.trim().isEmpty ||
+        track.name.trim().isEmpty) return const [];
+    final uri=Uri.https('www.theaudiodb.com','/api/v1/json/123/searchtrack.php',{
+      's': track.artistName.trim(),
+      't': track.name.trim(),
+    });
+    final response=await client.get(uri).timeout(const Duration(seconds:4));
+    if(response.statusCode!=200) return const [];
+    final json=jsonDecode(utf8.decode(response.bodyBytes));
+    if(json is! Map || json['track'] is! List) return const [];
+    final links=<String>[];
+    for(final row in (json['track'] as List).whereType<Map<String,dynamic>>()){
+      final link=row['strMusicVid'];
+      if(link is! String || link.isEmpty) continue;
+      final ms=int.tryParse(row['intDuration']?.toString() ?? '') ?? 0;
+      final candidate=Track(
+        id:row['idTrack']?.toString()??'',
+        name:row['strTrack']?.toString()??'',
+        artistName:row['strArtist']?.toString()??'',
+        albumName:row['strAlbum']?.toString()??'',
+        duration:(ms/1000).round(),
+        isrc:isrc(row['strISRC']?.toString()),
+      );
+      if(sameRecording(track,candidate)) links.add(link);
+    }
+    return links;
+  }
+
   static Future<List<Track>> search(String query) async {
     final client = http.Client();
     try {

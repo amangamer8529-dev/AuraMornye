@@ -8,6 +8,7 @@ import 'package:mornye/l10n/app_localizations.dart';
 import 'package:mornye/models/track.dart';
 import 'package:mornye/services/froggy_catalog.dart';
 import 'package:mornye/services/recording_links.dart';
+import 'package:mornye/services/instant_stream_service.dart';
 import 'package:mornye/widgets/froggy_spotlight.dart';
 
 void main() {
@@ -58,6 +59,33 @@ void main() {
       }
     },
   );
+
+  test('a full audio URL is used as-is, but never a preview', () {
+    const stream='https://example.org/track.opus';
+    const clip='https://example.org/clip.mp3';
+    final track=withoutId.copyWith(previewUrl:clip);
+    expect(InstantStreamService.fullAudio(track,stream),stream);
+    expect(InstantStreamService.fullAudio(track,clip),isNull);
+  });
+
+  test('catalog fallback rejects the wrong artist, duration and recording', () async {
+    final song=withoutId.copyWith(name:'Another song',artistName:'A & B',isrc:'USXYZ1234567');
+    final row={'strTrack':song.name,'strArtist':song.artistName,'intDuration':'212000',
+      'strMusicVid':'https://youtu.be/ABCDEFGHIJK'};
+    final client=MockClient((request) async {
+      expect(request.url.host,'www.theaudiodb.com');
+      expect(request.url.queryParameters['s'],'A & B');
+      return http.Response(jsonEncode({'track':[
+        {...row,'strArtist':'Somebody'},
+        {...row,'intDuration':'103000'},
+        {...row,'strISRC':'USAAA1234567'},
+        {...row,'strMusicVid':'https://example.test/watch?v=ABCDEFGHIJK'},
+        {...row,'strMusicVid':'https://www.youtube.com/watch?v=12345678901'},
+      ]}),200);
+    });
+    addTearDown(client.close);
+    expect(await RecordingLinks.resolve(song,client:client),'12345678901');
+  });
 
   test(
     'uses recording links for catalog songs outside the starting picks',
@@ -200,10 +228,13 @@ void main() {
         await tester.tap(find.byTooltip('Download'));
         expect(saved, ['Faded']);
         expect(played, ['Faded']);
-        await tester.fling(find.text('Faded'), const Offset(-200, 0), 1400);
+        await tester.fling(find.text('Faded').last, const Offset(-200, 0), 1400);
         await tester.pumpAndSettle();
-        expect(find.text('Kesariya'), findsOneWidget);
+        expect(find.text('Kesariya'), findsNWidgets(2));
         expect(played, ['Faded']);
+        expect(saved, ['Faded']);
+        await tester.tap(find.byKey(ValueKey('quick-${songs[2].id}')));
+        expect(played, ['Faded','Blinding Lights']);
         expect(saved, ['Faded']);
         expect(tester.takeException(), isNull);
       },

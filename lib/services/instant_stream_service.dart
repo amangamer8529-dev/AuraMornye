@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/screens/recording_player.dart';
+import 'package:mornye/services/froggy_catalog.dart';
 import 'package:mornye/services/recording_links.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mornye/models/track.dart';
@@ -32,6 +33,44 @@ class InstantStreamService {
     return uri.toString();
   }
 
+  static String? fullAudio(Track track, String? url) {
+    final candidate = playableUrl(url);
+    return candidate == track.previewUrl?.trim() ? null : candidate;
+  }
+
+  static Future<String?> _resolve(String source, Track track) async {
+    try {
+      final result = await PlatformBridge.invokeExtensionAction(
+        source,
+        'resolveStream',
+        input: {'id': track.id},
+      ).timeout(_timeout);
+      return fullAudio(track, result['stream_url']?.toString());
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Extensions use their own track IDs. Never supply a foreign ID or
+  /// accept the first title hit as a substitute for the selected song.
+  static Future<String?> _matchingStream(String source, Track track) async {
+    try {
+      final rows=await PlatformBridge.searchTracksWithMetadataProvider(
+        source, '${track.artistName} ${track.name}',limit:8,
+      ).timeout(const Duration(seconds:3));
+      for (final row in rows) {
+        final other=Track.fromBackendMap(row,source:source);
+        if (!FroggyCatalog.sameRecording(track,other)) continue;
+        final direct=fullAudio(other,other.streamUrl);
+        if (direct!=null) return direct;
+        if (other.id.isNotEmpty) return await _resolve(source,other);
+      }
+    } catch (_) {
+      // A provider can be offline or unable to play this song.
+    }
+    return null;
+  }
+
   static Future<bool> streamTrack(
     BuildContext context,
     WidgetRef ref,
@@ -43,24 +82,23 @@ class InstantStreamService {
     if (track.isCollection || track.source == 'local') return false;
     final selection = ++_selection;
     final source = track.source;
-    var stream = playableUrl(track.streamUrl);
-    try {
-      if (stream == null && source != null && source.isNotEmpty) {
-        final extensions = ref.read(extensionProvider).extensions;
-        final extension = extensions
-            .where((item) => item.id == source && item.enabled)
-            .firstOrNull;
-        if (extension?.capabilities['streamPlayback'] == true) {
-          final result = await PlatformBridge.invokeExtensionAction(
-            source,
-            'resolveStream',
-            input: {'id': track.id},
-          ).timeout(_timeout);
-          stream = playableUrl(result['stream_url']?.toString());
+    var stream = fullAudio(track,track.streamUrl);
+    if(stream==null){
+      final enabled=ref.read(extensionProvider).extensions.where(
+        (e)=>e.enabled && e.capabilities['streamPlayback']==true,
+      ).toList();
+      if(source!=null && enabled.any((e)=>e.id==source)){
+        stream=await _resolve(source,track);
+      }
+      if (!context.mounted || selection!=_selection) return true;
+      if (stream==null && ref.read(settingsProvider).useExtensionProviders) {
+        final sources=enabled.where((e)=>e.id!=source && e.hasMetadataProvider).take(2);
+        if(sources.isNotEmpty) {
+          final results=await Future.wait(sources.map((e)=>_matchingStream(e.id,track)
+              .timeout(const Duration(seconds:4), onTimeout:()=>null)));
+          stream=results.whereType<String>().firstOrNull;
         }
       }
-    } catch (_) {
-      _log.d('The selected extension could not resolve a full stream');
     }
     if (!context.mounted || selection != _selection) return true;
     if (stream == track.previewUrl?.trim()) stream = null;

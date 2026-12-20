@@ -164,7 +164,7 @@ class AppSliverHeader extends StatelessWidget {
       );
 
   /// A glass toolbar button's size on a Mornye phone.
-  static const double _barButton = 44;
+  static const double _barButton = 48;
 
   /// [child] on a round glass disc when [glass].
   static Widget _onBarGlass(bool glass, Widget child) =>

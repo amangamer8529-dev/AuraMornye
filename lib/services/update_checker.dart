@@ -441,6 +441,13 @@ class UpdateChecker {
       final assets = _collectApkAssets(releaseAssets);
       final selectedAsset = await _selectApkForCurrentDevice(assets);
       final apkUrl = selectedAsset?.url;
+      var digest = selectedAsset?.sha256;
+      if (selectedAsset != null && digest == null) {
+        final checksums = _checksumsAsset(releaseAssets);
+        if (checksums != null) {
+          digest = await _releaseChecksum(selectedAsset, checksums);
+        }
+      }
 
       _log.i(
         'Update available: $latestVersion (prerelease: $isPrerelease, '
@@ -453,13 +460,36 @@ class UpdateChecker {
         changelog: body,
         downloadUrl: htmlUrl,
         apkDownloadUrl: apkUrl,
-        apkSha256: selectedAsset?.sha256,
+        apkSha256: digest,
         releasesBehind: releasesBehind,
       );
     } catch (e) {
       _log.e('Error checking for updates: $e');
       return null;
     }
+  }
+
+  /// Only accept a checksum from the same release directory, for the exact
+  /// file selected for this device. Android verifies the signer independently.
+  Future<String?> _releaseChecksum(_ApkAsset apk, ReleaseAsset checksums) async {
+    final uri = Uri.parse(checksums.url);
+    final payload = Uri.parse(apk.url);
+    if (uri.scheme != 'https' || uri.userInfo.isNotEmpty ||
+        uri.resolve('.') != payload.resolve('.') ||
+        uri.pathSegments.lastOrNull != checksums.name ||
+        payload.pathSegments.lastOrNull != apk.name) {
+      return null;
+    }
+    try {
+      final response = await (_client?.get ?? http.get)(uri)
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode == 200 && response.bodyBytes.length <= 65536) {
+        return sha256FromChecksums(response.body, apk.name);
+      }
+    } catch (_) {
+      _log.w('Could not read the release checksum');
+    }
+    return null;
   }
 
   static bool _isNewerVersion(String latest, String current) {
