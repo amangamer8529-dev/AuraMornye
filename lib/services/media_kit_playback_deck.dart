@@ -66,7 +66,7 @@ class MediaKitEngine implements MpvEngine, MpvPlaylistEngine {
         // opened (see [outputNotes]); mpv writes little else at this level
         // while a song plays.
         configuration: const PlayerConfiguration(
-          title: 'Mornye',
+          title: 'Froggy',
           logLevel: MPVLogLevel.v,
         ),
       ) {
@@ -74,7 +74,7 @@ class MediaKitEngine implements MpvEngine, MpvPlaylistEngine {
     _configured = Future.wait([
       // Names the PulseAudio and PipeWire stream. The app applies ReplayGain
       // itself, so mpv's stays at its default (off).
-      setProperty('audio-client-name', 'Mornye'),
+      setProperty('audio-client-name', 'Froggy'),
       // media_kit caches streams on disk, which fails where the cache folder
       // is not writable and reports a load error. Memory is enough for audio.
       setProperty('cache-on-disk', 'no'),

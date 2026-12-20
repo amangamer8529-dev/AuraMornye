@@ -5,8 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 
-const mornyeLockupAsset =
-    'assets/brand/logo/png/mornye-lockup-horizontal-white@1x.png';
+const mornyeLockupAsset = 'assets/images/logo-transparent.png';
 
 /// The colors of one banner: the two tones of its folds, the light they
 /// catch and their shade.
@@ -135,7 +134,7 @@ class MornyeMixBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final pixelRatio = MediaQuery.devicePixelRatioOf(context);
-    final logoWidth = width * 0.3;
+    final logoWidth = width * 0.16;
     // One small size for both lines; pointer layouts go one smaller.
     final captionSize = isDesktopPlatform ? 12.0 : 13.0;
     return RepaintBoundary(
@@ -238,7 +237,7 @@ Future<ui.FragmentProgram?> _loadSilk() => _silkLoad ??= () async {
   try {
     return _silkProgram = await ui.FragmentProgram.fromAsset(_silkAsset);
   } catch (error) {
-    debugPrint('Mornye banner field unavailable: $error');
+    debugPrint('Froggy banner field unavailable: $error');
     return null;
   }
 }();

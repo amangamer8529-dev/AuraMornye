@@ -9,7 +9,7 @@ import 'package:mornye/widgets/desktop/track_list_table.dart';
 import 'support/search_results_fixture.dart';
 
 const _path = 'network://nas/found-track-0.flac';
-const _notice = 'No extensions with download provider';
+const _notice = 'No full stream is available from this source.';
 
 /// The first found song has a download.
 class _History extends DownloadHistoryNotifier {
@@ -177,7 +177,7 @@ void main() {
       expect(playback.played, [_path]);
       expect(find.text(_notice), findsNothing);
 
-      // A song they do not have is still downloaded.
+      // No local file or stream means a notice and no automatic download.
       await tester.tap(find.text('Found track 1'));
       await tester.pumpAndSettle();
       expect(playback.played, [_path]);
@@ -185,7 +185,7 @@ void main() {
     });
   }
 
-  testWidgets('with duplicates allowed a tap downloads the song again', (
+  testWidgets('allowing duplicate downloads does not change tap to play', (
     tester,
   ) async {
     final playback = await pump(
@@ -201,8 +201,8 @@ void main() {
     );
 
     await tester.tap(find.text('Found track 0'));
-    await tester.pump();
-    expect(playback.played, isEmpty);
-    expect(find.text(_notice), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(playback.played, [_path]);
+    expect(find.text(_notice), findsNothing);
   });
 }

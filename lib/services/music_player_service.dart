@@ -204,11 +204,12 @@ enum SleepTimerMode {
 bool _isHttpSource(String source) =>
     const {'http', 'https'}.contains(Uri.tryParse(source)?.scheme);
 
-/// Whether [media] opens through the stream gateway: a station, or an
-/// episode streamed from its address rather than a download.
+/// A remote song streams on demand, even with a USB output selected.
+/// It bypasses the file resolver, conversion and whole-file prefetch.
 bool _opensThroughGateway(PlayableMedia media) =>
     media.kind.isLive ||
-    (media.kind == MediaKind.episode && _isHttpSource(media.source));
+    ((media.kind.isSong || media.kind == MediaKind.episode) &&
+        _isHttpSource(media.source));
 
 class MusicPlayerHandler extends BaseAudioHandler
     with QueueHandler, SeekHandler, WidgetsBindingObserver {

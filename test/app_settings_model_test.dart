@@ -494,10 +494,10 @@ void main() {
       expect(decoded.useSystemFont, isTrue);
       expect(copied.useSystemFont, isTrue);
       expect(ThemeSettings.fromJson({}).useSystemFont, isFalse);
-      expect(ThemeSettings.fromJson({}).mornyeAccent, MornyeAccent.blue);
+      expect(ThemeSettings.fromJson({}).mornyeAccent, MornyeAccent.red);
       expect(
         ThemeSettings.fromJson({kMornyeAccentKey: 'unknown'}).mornyeAccent,
-        MornyeAccent.blue,
+        MornyeAccent.red,
       );
       expect(
         ThemeSettings.fromJson({kMornyeAccentKey: 'red'}).mornyeAccent,
@@ -506,11 +506,11 @@ void main() {
       );
       expect(
         ThemeSettings.fromJson({'theme_mode': 'invalid'}).themeMode,
-        ThemeMode.system,
+        ThemeMode.dark,
       );
       expect(
         ThemeSettings.fromJson({'theme_style': 'invalid'}).style,
-        AppThemeStyle.material,
+        AppThemeStyle.mornye,
       );
     });
   });

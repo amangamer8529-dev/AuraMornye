@@ -235,7 +235,7 @@ void main() {
     }
     final compact = await item('Compact player');
     expect(compact.enabled, isFalse);
-    expect(compact.subtitle, endsWith('\n\nNot used by the Mornye style.'));
+    expect(compact.subtitle, endsWith('\n\nNot used by the Froggy style.'));
     expect(tester.takeException(), isNull);
   });
 

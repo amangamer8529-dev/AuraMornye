@@ -20,7 +20,7 @@ const autoBackupDaily = 'daily';
 const autoBackupWeekly = 'weekly';
 
 final _autoBackupName = RegExp(
-  r'^Mornye-auto-\d{4}-\d{2}-\d{2}-\d{4}\.' +
+  r'^Froggy-auto-\d{4}-\d{2}-\d{2}-\d{4}\.' +
       BackupService.fileExtension +
       r'$',
 );
@@ -30,7 +30,7 @@ String _two(int value) => value.toString().padLeft(2, '0');
 /// The file name of an automatic backup made at [time], such as
 /// `Mornye-auto-2026-12-09-0815.sflb`. Names sort in time order.
 String autoBackupFileName(DateTime time) =>
-    'Mornye-auto-${time.year.toString().padLeft(4, '0')}-${_two(time.month)}-'
+    'Froggy-auto-${time.year.toString().padLeft(4, '0')}-${_two(time.month)}-'
     '${_two(time.day)}-${_two(time.hour)}${_two(time.minute)}.'
     '${BackupService.fileExtension}';
 

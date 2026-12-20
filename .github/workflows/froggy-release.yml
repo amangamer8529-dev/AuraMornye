@@ -108,6 +108,12 @@ jobs:
           TOOLS_DIR="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           PACKAGE="$("$TOOLS_DIR/aapt" dump badging "release_out/$APK_NAME" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
           test "$PACKAGE" = "com.amangamer.froggy"
+          "$TOOLS_DIR/aapt" dump badging "release_out/$APK_NAME" > "$RUNNER_TEMP/froggy-badging.txt"
+          grep -E "^application-label:'Froggy'|^application: label='Froggy'" "$RUNNER_TEMP/froggy-badging.txt"
+          if grep -Ei "^application-label[^:]*:.*(mornye|moryne)" "$RUNNER_TEMP/froggy-badging.txt"; then
+            echo "::error::Old launcher name in Android resources"
+            exit 1
+          fi
           "$TOOLS_DIR/apksigner" verify --verbose --print-certs "release_out/$APK_NAME" > release_out/SIGNING.txt
           printf 'Package: %s\n' "$PACKAGE" >> release_out/SIGNING.txt
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -127,7 +133,10 @@ jobs:
           name: Froggy v${{ steps.pkg.outputs.version }}
           body: |
             Automated Android ARM64 Lite release build of **Froggy** (`v${{ steps.pkg.outputs.version }}`).
-            - Custom Froggy Liquid Glass icon & branding (`com.amangamer.froggy`)
+            - Stream public Audius tracks from Home or Search → Stream. No account or extension is needed.
+            - Song taps play music. Saving a file requires a separate download action.
+            - Froggy launcher, widgets, notifications and language updates (`com.amangamer.froggy`).
+            - If your installed copy has a different signing key, back up your library first. Android requires matching keys for an in-place update.
             - Built from commit `${{ github.sha }}`
           files: |
             release_out/${{ steps.pkg.outputs.apk_name }}

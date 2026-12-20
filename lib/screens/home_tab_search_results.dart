@@ -915,6 +915,7 @@ extension _HomeTabSearchResultsUI on _HomeTabState {
   }
 
   String _getSearchHint() {
+    if (_streamSearch) return context.l10n.homeSearchHintProvider('Audius');
     final settings = ref.read(settingsProvider);
     final extState = ref.read(extensionProvider);
     final searchProvider = HomeSearchProviderPolicy.resolveProvider(
@@ -1147,7 +1148,7 @@ extension _HomeTabSearchResultsUI on _HomeTabState {
       onClear: _clearAndRefresh,
       // Filtering the library needs neither the provider picker nor the
       // import actions.
-      prefixIcon: searchingLibrary
+      prefixIcon: searchingLibrary || _streamSearch
           ? null
           : _SearchProviderDropdown(
               onProviderChanged: () {

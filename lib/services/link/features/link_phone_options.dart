@@ -82,7 +82,7 @@ class LinkPhoneOptionsNotifier extends Notifier<LinkPhoneOptions> {
         compressUploads: prefs.getBool(compressUploadsKey) ?? false,
       );
     } on Object catch (error) {
-      _log.w('Could not read the Mornye Link choices: $error');
+      _log.w('Could not read the Froggy Link choices: $error');
     }
     // A choice made meanwhile stands.
     if (ref.mounted && !state.loaded) state = options;
@@ -112,7 +112,7 @@ class LinkPhoneOptionsNotifier extends Notifier<LinkPhoneOptions> {
     try {
       await write(await SharedPreferences.getInstance());
     } on Object catch (error) {
-      _log.w('Could not save the Mornye Link choices: $error');
+      _log.w('Could not save the Froggy Link choices: $error');
     }
   }
 }

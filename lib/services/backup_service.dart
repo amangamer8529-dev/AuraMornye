@@ -409,7 +409,7 @@ class BackupService {
     final stamp =
         '${now.year}${two(now.month)}${two(now.day)}_'
         '${two(now.hour)}${two(now.minute)}${two(now.second)}';
-    return File(p.join(backupsDir.path, 'mornye_backup_$stamp.$fileExtension'));
+    return File(p.join(backupsDir.path, 'Froggy_backup_$stamp.$fileExtension'));
   }
 
   static Future<BackupBundle?> parseFile(

@@ -339,8 +339,8 @@
   "appearanceAccentPink": "Rosado",
   "appearanceGlassClarity": "Transparencia del vidrio",
   "appearanceGlassOutlines": "Contornos de vidrio",
-  "appearanceGlassOutlinesSubtitle": "Mostrar bordes decorativos alrededor del cristal de Mornye. Si desactivas esta opción, se mantendrán el desenfoque y la refracción.",
-  "appearanceGlassClaritySubtitle": "Ajusta la transparencia en los menús y la navegación de Mornye. Se conserva el contraste del texto.",
+  "appearanceGlassOutlinesSubtitle": "Mostrar bordes decorativos alrededor del cristal de Froggy. Si desactivas esta opción, se mantendrán el desenfoque y la refracción.",
+  "appearanceGlassClaritySubtitle": "Ajusta la transparencia en los menús y la navegación de Froggy. Se conserva el contraste del texto.",
   "appearanceGlassTinted": "Tintado",
   "appearanceGlassClear": "Borrar",
   "appearanceGlassClearPerformance": "El vidrio muy transparente puede consumir más energía y dar una sensación menos fluida en dispositivos más antiguos. Reduce la claridad si es necesario.",
@@ -1508,7 +1508,7 @@
   "@snackbarFileNotFound": {
     "description": "Snackbar - file doesn't exist"
   },
-  "snackbarSelectExtFile": "Por favor, seleccione un archivo .mornye-ext",
+  "snackbarSelectExtFile": "Selecciona un archivo de extensión",
   "@snackbarSelectExtFile": {
     "description": "Snackbar - wrong file type selected"
   },
@@ -2491,7 +2491,7 @@
   "@extensionsNoExtensions": {
     "description": "Empty state - no extensions"
   },
-  "extensionsNoExtensionsSubtitle": "Instalar archivos .mornye-ext para añadir nuevos proveedores",
+  "extensionsNoExtensionsSubtitle": "Instala extensiones para añadir nuevos proveedores",
   "@extensionsNoExtensionsSubtitle": {
     "description": "Empty state subtitle"
   },
@@ -3481,7 +3481,7 @@
   "@tutorialWelcomeTitle": {
     "description": "Tutorial welcome page title"
   },
-  "tutorialWelcomeDesc": "Aprende a buscar música con extensiones, a elegir la calidad que desees y a administrar las descargas en Mornye.",
+  "tutorialWelcomeDesc": "Aprende a buscar música con extensiones, a elegir la calidad que desees y a administrar las descargas en Froggy.",
   "@tutorialWelcomeDesc": {
     "description": "Tutorial welcome page description"
   },
@@ -4936,7 +4936,7 @@
     "description": "Subtitle shown in the download location picker sheet"
   },
   "storageAutomaticFolder": "Carpeta automática",
-  "storageAutomaticDownloadFolder": "Utiliza «Descargar/Mornye» si es un dispositivo grabable; de lo contrario, utiliza el almacenamiento de la aplicación",
+  "storageAutomaticDownloadFolder": "Utiliza «Descargar/Froggy» si es un dispositivo grabable; de lo contrario, utiliza el almacenamiento de la aplicación",
   "storageSafRecommended": "Selecciona una carpeta (recomendado)",
   "storageDownloadFolderHint": "En el selector de carpetas de Android, abre la carpeta «Descargas» y selecciona «Froggy». Si no existe, créala con la opción «Nueva carpeta» y, a continuación, toca «Usar esta carpeta» para otorgar acceso.",
   "downloadFolderAccessLostTitle": "Se perdió el acceso a la carpeta de descargas",

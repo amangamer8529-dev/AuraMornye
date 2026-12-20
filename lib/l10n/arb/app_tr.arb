@@ -1506,7 +1506,7 @@
   "@snackbarFileNotFound": {
     "description": "Snackbar - file doesn't exist"
   },
-  "snackbarSelectExtFile": "Lütfen .mornye-ext dosyasını seçin",
+  "snackbarSelectExtFile": "Bir eklenti dosyası seçin",
   "@snackbarSelectExtFile": {
     "description": "Snackbar - wrong file type selected"
   },
@@ -2489,7 +2489,7 @@
   "@extensionsNoExtensions": {
     "description": "Empty state - no extensions"
   },
-  "extensionsNoExtensionsSubtitle": "Yeni sağlayıcılar eklemek için .mornye-ext dosyalarını yükleyin",
+  "extensionsNoExtensionsSubtitle": "Yeni sağlayıcılar eklemek için eklentileri yükleyin",
   "@extensionsNoExtensionsSubtitle": {
     "description": "Empty state subtitle"
   },
@@ -4934,7 +4934,7 @@
     "description": "Subtitle shown in the download location picker sheet"
   },
   "storageAutomaticFolder": "Otomatik klasör",
-  "storageAutomaticDownloadFolder": "Yazılabilirse Download/Mornye kullanılır, aksi halde uygulama depolaması",
+  "storageAutomaticDownloadFolder": "Yazılabilirse Download/Froggy kullanılır, aksi halde uygulama depolaması",
   "storageSafRecommended": "Klasör seç (Önerilen)",
   "storageDownloadFolderHint": "Android klasör seçicide Download klasörünü açıp Froggy'yi seçin. Yoksa Yeni klasör ile oluşturun, ardından erişim vermek için Bu klasörü kullan'a dokunun.",
   "downloadFolderAccessLostTitle": "İndirme klasörü erişimi kaybedildi",

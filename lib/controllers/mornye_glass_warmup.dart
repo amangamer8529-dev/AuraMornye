@@ -60,7 +60,7 @@ class MornyeGlassWarmup {
         _ready = true;
       },
       Priority.idle,
-      debugLabel: 'Prepare Mornye glass backdrop',
+      debugLabel: 'Prepare Froggy glass backdrop',
     );
   }
 }

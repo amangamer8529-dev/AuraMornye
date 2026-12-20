@@ -57,6 +57,7 @@ class _MusicFormats {
   Future<String?> afterFailure(PlayableMedia media, String path) async {
     // A station's stream never ends, so it has no whole copy to make.
     if (!_avPlayer || owns(path) || media.kind.isLive) return null;
+    if (media.kind.isSong && _isHttpSource(media.source)) return null;
     final format = _format(media);
     // A format AVPlayer never opens already had its copy attempt.
     if (format != null && format.never) return null;

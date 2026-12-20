@@ -134,7 +134,9 @@ internal class Media3SourceFactory(context: Context) {
     private val extractors = DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)
     private val defaultData = DefaultDataSource.Factory(
         context.applicationContext,
-        DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true),
+        DefaultHttpDataSource.Factory()
+            .setUserAgent("Froggy/5.5.8")
+            .setAllowCrossProtocolRedirects(true),
     )
 
     class Built(val source: MediaSource, val descriptor: DescriptorSource?)

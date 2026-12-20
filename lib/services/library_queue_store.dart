@@ -1674,7 +1674,7 @@ class LibraryQueueStore {
     final fallback = alias == 'l'
         ? "'local:' || l.id"
         : '''CASE WHEN h.origin_file_path IS NOT NULL
-                    AND h.service IN ('Network offline', 'Mornye Link')
+                    AND h.service IN ('Network offline', 'Froggy Link', 'Mornye Link')
                   THEN 'local:' || COALESCE(h.spotify_id, h.id)
                   ELSE COALESCE(NULLIF(TRIM(h.service), ''), 'builtin') || ':' || h.id
              END''';

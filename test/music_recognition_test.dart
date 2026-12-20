@@ -656,7 +656,7 @@ void main() {
         expect(find.text('Recently Identified'), findsOneWidget);
         expect(mic.stops, 1);
 
-        await tester.tap(find.text('Search in Mornye'));
+        await tester.tap(find.text('Search in Froggy'));
         await settle(tester);
         expect(popped, ['Found Song Found Artist']);
         expect(tester.takeException(), isNull);
@@ -675,8 +675,8 @@ void main() {
         await settle(tester);
         recognizer.reply(RecognitionMatched(song(isrc: 'USX1')));
         await settle(tester);
-        expect(find.text('Play in Mornye'), findsOneWidget);
-        expect(find.text('Search in Mornye'), findsNothing);
+        expect(find.text('Play in Froggy'), findsOneWidget);
+        expect(find.text('Search in Froggy'), findsNothing);
       });
 
       testWidgets('with another player the button only says Play ($name)', (
@@ -694,7 +694,7 @@ void main() {
         recognizer.reply(RecognitionMatched(song(isrc: 'USX1')));
         await settle(tester);
         expect(find.text('Play'), findsOneWidget);
-        expect(find.text('Play in Mornye'), findsNothing);
+        expect(find.text('Play in Froggy'), findsNothing);
       });
 
       testWidgets('shows no match, then cancel returns to idle ($name)', (
@@ -822,7 +822,7 @@ void main() {
         ),
       );
       await settle(tester);
-      expect(find.text('Search in Mornye'), findsOneWidget);
+      expect(find.text('Search in Froggy'), findsOneWidget);
       // One line as an album page's actions: the capsule, then round
       // buttons named by their help tags.
       final shazam = findByTooltip('Open in Shazam');
@@ -830,11 +830,11 @@ void main() {
       expect(shazam, findsOneWidget);
       expect(again, findsOneWidget);
       expect(find.text('Open in Shazam'), findsNothing);
-      final line = tester.getCenter(find.text('Search in Mornye')).dy;
+      final line = tester.getCenter(find.text('Search in Froggy')).dy;
       expect(tester.getCenter(shazam).dy, moreOrLessEquals(line, epsilon: 1));
       expect(tester.getCenter(again).dy, moreOrLessEquals(line, epsilon: 1));
       expect(
-        tester.getCenter(find.text('Search in Mornye')).dx,
+        tester.getCenter(find.text('Search in Froggy')).dx,
         lessThan(tester.getCenter(shazam).dx),
       );
       expect(find.text('Found Album'), findsOneWidget);

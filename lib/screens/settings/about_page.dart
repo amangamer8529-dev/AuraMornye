@@ -155,7 +155,7 @@ class AboutPage extends StatelessWidget {
                 _AboutSettingsItem(
                   icon: Icons.phone_android,
                   title: context.l10n.aboutMobileSource,
-                  subtitle: 'github.com/${AppInfo.githubRepo}',
+                  subtitle: 'Froggy · GitHub',
                   onTap: () => _launchUrl(context, AppInfo.githubUrl),
                   showDivider: true,
                 ),

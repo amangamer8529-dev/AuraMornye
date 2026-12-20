@@ -73,6 +73,16 @@ class _Explore extends ExploreNotifier {
 class _History extends DownloadHistoryNotifier {
   @override
   DownloadHistoryState build() => DownloadHistoryState();
+
+  @override
+  Future<DownloadHistoryItem?> getBySpotifyIdAsync(String spotifyId) async =>
+      null;
+
+  @override
+  Future<DownloadHistoryItem?> findByTrackAndArtistAsync(
+    String trackName,
+    String artistName,
+  ) async => null;
 }
 
 class _Recent extends RecentAccessNotifier {

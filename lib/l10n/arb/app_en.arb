@@ -862,6 +862,12 @@
   },
   "@@locale": "en",
   "@@last_modified": "2026-04-28",
+  "streamMusic": "Stream",
+  "streamUnavailable": "No full stream is available from this source.",
+  "streamTrending": "Trending on Audius",
+  "streamSongs": "Songs on Audius",
+  "streamCatalogOffline": "Could not reach Audius.",
+  "streamCannotPlay": "Could not start this stream.",
   "appName": "Froggy",
   "@appName": {
     "description": "App name - DO NOT TRANSLATE"
@@ -2567,7 +2573,7 @@
   "@snackbarFileNotFound": {
     "description": "Snackbar - file doesn't exist"
   },
-  "snackbarSelectExtFile": "Please select a .mornye-ext file",
+  "snackbarSelectExtFile": "Select an extension file",
   "@snackbarSelectExtFile": {
     "description": "Snackbar - wrong file type selected"
   },
@@ -3855,7 +3861,7 @@
   "@extensionsNoExtensions": {
     "description": "Empty state - no extensions"
   },
-  "extensionsNoExtensionsSubtitle": "Install .mornye-ext files to add new providers",
+  "extensionsNoExtensionsSubtitle": "Install extensions to add new providers",
   "@extensionsNoExtensionsSubtitle": {
     "description": "Empty state subtitle"
   },
@@ -5129,7 +5135,7 @@
   "@tutorialWelcomeTitle": {
     "description": "Tutorial welcome page title"
   },
-  "tutorialWelcomeDesc": "Learn how to find music with extensions, choose the quality you want, and manage downloads in Froggy.",
+  "tutorialWelcomeDesc": "Tap a song to stream it in Froggy. Use extensions for more sources and download options.",
   "@tutorialWelcomeDesc": {
     "description": "Tutorial welcome page description"
   },

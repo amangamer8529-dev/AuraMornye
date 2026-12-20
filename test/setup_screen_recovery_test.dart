@@ -192,7 +192,7 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(find.text('3/3'), findsOneWidget);
-      expect(find.text('${directory.path}/Mornye'), findsOneWidget);
+      expect(find.text('${directory.path}/Froggy'), findsOneWidget);
       expect(find.text('Get Started'), findsOneWidget);
       expect(permissionRequests, 0);
       expect(pickerCalls, 0);
@@ -399,7 +399,7 @@ void main() {
   ) async {
     final directory = Directory.systemTemp.createTempSync('mornye-setup-');
     addTearDown(() => directory.deleteSync(recursive: true));
-    final folder = '${directory.path}/Mornye';
+    final folder = '${directory.path}/Froggy';
     await prefs.setString(
       'setup_progress_v1',
       jsonEncode({'step': 4, 'directory': folder, 'treeUri': ''}),

@@ -1840,7 +1840,12 @@ class _HomeRecommendationTileState
           if (await InstantStreamService.streamTrack(context, ref, track)) {
             return;
           }
-          if (context.mounted) showOptions();
+          if (context.mounted) {
+            showAppSnackBar(
+              context,
+              content: Text(context.l10n.streamUnavailable),
+            );
+          }
         },
         onLongPress: () => showOptions(held: true),
       ),

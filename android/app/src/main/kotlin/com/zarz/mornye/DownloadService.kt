@@ -57,8 +57,8 @@ class DownloadService : Service() {
         private const val WIDGET_PROGRESS_INTERVAL_MS = 1000L
         private const val DOWNLOAD_RESULT_NOTIFICATION_ID = 1
         private const val VERIFICATION_REQUIRED_NOTIFICATION_ID = 4
-        private const val WAKELOCK_TAG = "Mornye:DownloadWakeLock"
-        private const val WIFI_RETURN_WAKELOCK_TAG = "Mornye:DownloadWifiReturn"
+        private const val WAKELOCK_TAG = "Froggy:DownloadWakeLock"
+        private const val WIFI_RETURN_WAKELOCK_TAG = "Froggy:DownloadWifiReturn"
         private const val WIFI_RETURN_GRACE_MS = 60_000L
 
         const val ACTION_START = "com.zarz.mornye.action.START_DOWNLOAD"
@@ -1527,7 +1527,7 @@ class DownloadService : Service() {
             // resources once for the batch, preserving caches between tracks.
             coreBackend.releaseIdleResources()
         } catch (e: Exception) {
-            android.util.Log.w("Mornye", "Failed to release idle download memory: ${e.message}")
+            android.util.Log.w("Froggy", "Failed to release idle download memory: ${e.message}")
         }
     }
 

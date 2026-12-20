@@ -10,10 +10,37 @@ import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/app_content_card.dart';
 import 'package:mornye/widgets/settings_form.dart';
 
-/// Keeps the built-in methods: no cache, no network.
+// Froggy supplies no built-in donation links. Exercise the existing
+// components only with explicit, offline test data.
+const _fixture = DonateConfig(
+  enabled: true,
+  title: 'Fixture',
+  methods: [
+    DonateMethod(
+      id: 'fixture',
+      title: 'Example link',
+      subtitle: 'Test',
+      url: 'https://example.test/',
+    ),
+    DonateMethod(
+      id: 'clipboard',
+      title: 'Example address',
+      subtitle: 'Test',
+      walletAddress: 'fixture-only',
+    ),
+  ],
+  supporters: [],
+  notices: [],
+);
+
 class _OfflineConfig extends AppRemoteConfigService {
   @override
-  Future<RemoteConfigSnapshot?> readCachedConfig() async => null;
+  Future<RemoteConfigSnapshot?> readCachedConfig() async =>
+      const RemoteConfigSnapshot(
+        config: AppRemoteConfig(donate: _fixture),
+        rawJson: '{}',
+        changed: false,
+      );
 
   @override
   Future<RemoteConfigSnapshot?> fetchConfigSnapshot({String? locale}) async =>
@@ -21,6 +48,11 @@ class _OfflineConfig extends AppRemoteConfigService {
 }
 
 void main() {
+  test('Froggy does not ship support links', () {
+    expect(DonateConfig.fallback().enabled, isFalse);
+    expect(DonateConfig.fallback().methods, isEmpty);
+  });
+
   const browser = MethodChannel('plugins.flutter.io/url_launcher');
   final l10n = lookupAppLocalizations(const Locale('en'));
 
@@ -41,15 +73,17 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: DonatePage(remoteConfigService: _OfflineConfig()),
+      ProviderScope(
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DonatePage(remoteConfigService: _OfflineConfig()),
+        ),
       ),
     );
     await tester.pump();
 
-    final method = DonateConfig.fallback().methods.firstWhere(
+    final method = _fixture.methods.firstWhere(
       (method) => !method.isWallet && (method.url ?? '').isNotEmpty,
     );
     final row = find.text(method.title);
@@ -80,18 +114,18 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('id'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: DonatePage(remoteConfigService: _OfflineConfig()),
+      ProviderScope(
+        child: MaterialApp(
+          locale: const Locale('id'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DonatePage(remoteConfigService: _OfflineConfig()),
+        ),
       ),
     );
     await tester.pump();
 
-    final method = DonateConfig.fallback().methods.firstWhere(
-      (method) => method.isWallet,
-    );
+    final method = _fixture.methods.firstWhere((method) => method.isWallet);
     final row = find.text(method.title);
     await tester.ensureVisible(row);
     await tester.pump();
@@ -151,7 +185,7 @@ void main() {
     );
     await tester.pump();
 
-    final methods = DonateConfig.fallback().methods;
+    final methods = _fixture.methods;
     expect(find.byType(SettingsFormLinkRow), findsNWidgets(methods.length));
     expect(find.byType(AppContentCard), findsNothing);
 

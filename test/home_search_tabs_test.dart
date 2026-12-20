@@ -466,8 +466,9 @@ void main() {
       expect(find.text('No search providers yet'), findsNothing);
       expect(find.text('Recently visited artist'), findsOneWidget);
       expect(
-        tester.getTopLeft(find.text('Recently visited artist')).dy,
-        lessThan(300),
+        tester.getTopLeft(find.text('Recently visited artist')).dy -
+            tester.getBottomLeft(find.text('Stream')).dy,
+        lessThan(180),
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -1825,6 +1826,16 @@ class _Explore extends ExploreNotifier {
 class _History extends DownloadHistoryNotifier {
   @override
   DownloadHistoryState build() => DownloadHistoryState();
+
+  @override
+  Future<DownloadHistoryItem?> getBySpotifyIdAsync(String spotifyId) async =>
+      null;
+
+  @override
+  Future<DownloadHistoryItem?> findByTrackAndArtistAsync(
+    String trackName,
+    String artistName,
+  ) async => null;
 }
 
 /// One song with no source id, as songs sent over Link arrive.

@@ -130,13 +130,13 @@ void main() {
       expect(
         DesktopFFmpegTools.searchDirectories(
           operatingSystem: 'macos',
-          executablePath: '/Applications/Mornye.app/Contents/MacOS/Mornye',
+          executablePath: '/Applications/Froggy.app/Contents/MacOS/Froggy',
           environment: {'MORNYE_FFMPEG_DIR': '/opt/ff', 'PATH': '/a:/b'},
         ),
         [
           '/opt/ff',
-          '/Applications/Mornye.app/Contents/Resources/ffmpeg',
-          '/Applications/Mornye.app/Contents/MacOS',
+          '/Applications/Froggy.app/Contents/Resources/ffmpeg',
+          '/Applications/Froggy.app/Contents/MacOS',
           '/a',
           '/b',
         ],
@@ -152,10 +152,10 @@ void main() {
       expect(
         DesktopFFmpegTools.searchDirectories(
           operatingSystem: 'windows',
-          executablePath: r'C:\Program Files\Mornye\mornye.exe',
+          executablePath: r'C:\Program Files\Froggy\mornye.exe',
           environment: {'PATH': r'C:\tools;;C:\bin'},
         ),
-        [r'C:\Program Files\Mornye\ffmpeg', r'C:\tools', r'C:\bin'],
+        [r'C:\Program Files\Froggy\ffmpeg', r'C:\tools', r'C:\bin'],
       );
     });
 
@@ -181,11 +181,11 @@ void main() {
     test('appends .exe on Windows and leaves missing tools null', () async {
       final tools = await DesktopFFmpegTools.locate(
         operatingSystem: 'windows',
-        executablePath: r'C:\Mornye\mornye.exe',
+        executablePath: r'C:\Froggy\mornye.exe',
         environment: const {},
-        isFile: (path) async => path == r'C:\Mornye\ffmpeg\ffmpeg.exe',
+        isFile: (path) async => path == r'C:\Froggy\ffmpeg\ffmpeg.exe',
       );
-      expect(tools.ffmpegPath, r'C:\Mornye\ffmpeg\ffmpeg.exe');
+      expect(tools.ffmpegPath, r'C:\Froggy\ffmpeg\ffmpeg.exe');
       expect(tools.ffprobePath, isNull);
     });
   });

@@ -1506,7 +1506,7 @@
   "@snackbarFileNotFound": {
     "description": "Snackbar - file doesn't exist"
   },
-  "snackbarSelectExtFile": "请选择 .mornye-ext 文件",
+  "snackbarSelectExtFile": "请选择扩展文件",
   "@snackbarSelectExtFile": {
     "description": "Snackbar - wrong file type selected"
   },
@@ -2489,7 +2489,7 @@
   "@extensionsNoExtensions": {
     "description": "Empty state - no extensions"
   },
-  "extensionsNoExtensionsSubtitle": "安装 .mornye-ext 文件以添加新的提供商",
+  "extensionsNoExtensionsSubtitle": "安装扩展以添加新提供商",
   "@extensionsNoExtensionsSubtitle": {
     "description": "Empty state subtitle"
   },
@@ -4934,7 +4934,7 @@
     "description": "Subtitle shown in the download location picker sheet"
   },
   "storageAutomaticFolder": "自动文件夹",
-  "storageAutomaticDownloadFolder": "可写时使用 Download/Mornye，否则使用应用存储",
+  "storageAutomaticDownloadFolder": "可写时使用 Download/Froggy，否则使用应用存储",
   "storageSafRecommended": "选择文件夹（推荐）",
   "storageDownloadFolderHint": "在 Android 文件夹选择器中，打开 Download 并选择 Froggy。如果它不存在，请使用“新建文件夹”创建它，然后点按“使用此文件夹”授予访问权限。",
   "downloadFolderAccessLostTitle": "下载文件夹访问丢失",

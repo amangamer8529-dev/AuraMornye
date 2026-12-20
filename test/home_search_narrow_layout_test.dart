@@ -60,18 +60,20 @@ String _paintFingerprint(WidgetTester tester) {
 /// under the status bar and the desktop search bar cleared the title bar.
 /// The Mornye phone and tablet values were re-recorded for the reference
 /// phone's 20pt margin, 44pt search field and higher tab title.
+/// Froggy adds the Stream and Extensions choices and a separate
+/// download action. These baselines include those controls.
 /// A narrow layout must paint exactly these.
 /// A deliberate change to
 /// the phone rows records new values; the failure prints the fingerprint.
 const _baseFingerprints = {
-  'phone Material': '204a86619c8ca221608ac2b91683b7c6058df265',
-  'phone Mornye': '369a1e52dab54be7c111c77ca4a8492835e977df',
-  'landscape phone Material': '48da310e2d21f007e96f312b2f8086afc93a7a37',
-  'landscape phone Mornye': '4de032059aa7e963f099582911381f895a73f210',
-  'portrait tablet Material': '748e753957c7b4d253afdd6e2ba6e97310b05640',
-  'portrait tablet Mornye': '527db0c4d98ad9d1f0ab3aa0b72916f44ee5714e',
-  'narrow desktop window Material': 'c8382dbf1a9de137e68eb17799561f71ddcb3045',
-  'narrow desktop window Mornye': 'e851920fd474f7aedab6ef95098845b178f96dd6',
+  'phone Material': '92d2cdcada403b9456134ef16f349727ed62414e',
+  'phone Mornye': '59770dd151f8d90605bdd646eda1eeb5b7ceedbe',
+  'landscape phone Material': 'f4f2fb685286425fefbff46b4e78a8125c2cb399',
+  'landscape phone Mornye': 'b01b0f98fcc755e1f3dde5797dd161bec5e9b694',
+  'portrait tablet Material': '8621137d51d1268c9f9c6e343259248cc8fd485e',
+  'portrait tablet Mornye': '38f3d8752a3a28e8b92e7415dd1568129609158d',
+  'narrow desktop window Material': '7438c363d3c2a6b38c38ee77f3d4feeff47aaf9e',
+  'narrow desktop window Mornye': '2afa75efc54a0319be9c2a2b2ae07994be723d7f',
 };
 
 void main() {

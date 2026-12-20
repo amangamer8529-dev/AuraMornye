@@ -406,8 +406,8 @@
   "appearanceFullLiquidGlass": "Liquid Glass penuh",
   "appearanceFullLiquidGlassSubtitle": "Biaskan latar navbar dan mini-player jika renderer perangkat mendukungnya.",
   "appearanceGlassOutlines": "Garis tepi kaca",
-  "appearanceGlassOutlinesSubtitle": "Tampilkan garis dekoratif di tepi kaca Mornye. Mematikannya tetap mempertahankan blur dan pembiasan.",
-  "appearanceGlassClaritySubtitle": "Atur kebeningan kaca menu dan navigasi Mornye. Kontras teks tetap terjaga.",
+  "appearanceGlassOutlinesSubtitle": "Tampilkan garis dekoratif di tepi kaca Froggy. Mematikannya tetap mempertahankan blur dan pembiasan.",
+  "appearanceGlassClaritySubtitle": "Atur kebeningan kaca menu dan navigasi Froggy. Kontras teks tetap terjaga.",
   "appearanceGlassTinted": "Berwarna",
   "appearanceGlassClear": "Bening",
   "appearanceGlassClearPerformance": "Kaca yang terlalu bening dapat memperlambat performa perangkat lama. Kurangi kebeningan jika perlu.",
@@ -436,6 +436,12 @@
   },
   "@@locale": "id",
   "@@last_modified": "2026-04-28",
+  "streamMusic": "Streaming",
+  "streamUnavailable": "Sumber ini tidak menyediakan lagu lengkap.",
+  "streamTrending": "Populer di Audius",
+  "streamSongs": "Lagu di Audius",
+  "streamCatalogOffline": "Tidak dapat terhubung ke Audius.",
+  "streamCannotPlay": "Streaming tidak dapat dimulai.",
   "appName": "Froggy",
   "@appName": {
     "description": "App name - DO NOT TRANSLATE"
@@ -807,7 +813,7 @@
     "description": "Subtitle for the primary-artist tag mode. Applies when downloading and re-enriching; manual edits keep what the user typed."
   },
   "optionsStartupTab": "Tab awal",
-  "optionsStartupTabSubtitle": "Pilih tab yang terbuka saat memulai Mornye.",
+  "optionsStartupTabSubtitle": "Pilih tab yang terbuka saat memulai Froggy.",
   "optionsExtensionStore": "Repo",
   "@optionsExtensionStore": {
     "description": "Show/hide repo tab"
@@ -1703,7 +1709,7 @@
   "@snackbarFileNotFound": {
     "description": "Snackbar - file doesn't exist"
   },
-  "snackbarSelectExtFile": "Harap pilih file .mornye-ext",
+  "snackbarSelectExtFile": "Pilih file ekstensi",
   "@snackbarSelectExtFile": {
     "description": "Snackbar - wrong file type selected"
   },
@@ -2862,7 +2868,7 @@
   "@extensionsNoExtensions": {
     "description": "Empty state - no extensions"
   },
-  "extensionsNoExtensionsSubtitle": "Pasang file .mornye-ext untuk menambahkan provider baru",
+  "extensionsNoExtensionsSubtitle": "Pasang ekstensi untuk menambahkan penyedia baru",
   "@extensionsNoExtensionsSubtitle": {
     "description": "Empty state subtitle"
   },
@@ -3966,7 +3972,7 @@
   "@tutorialWelcomeTitle": {
     "description": "Tutorial welcome page title"
   },
-  "tutorialWelcomeDesc": "Pelajari cara menemukan musik dengan ekstensi, pilih kualitas yang kamu mau, dan atur downloadnya di Mornye.",
+  "tutorialWelcomeDesc": "Pelajari cara menemukan musik dengan ekstensi, pilih kualitas yang kamu mau, dan atur downloadnya di Froggy.",
   "@tutorialWelcomeDesc": {
     "description": "Tutorial welcome page description"
   },
@@ -4352,7 +4358,7 @@
   "@playbackOffWhileExclusiveOutput": {
     "description": "Playback setting subtitle line: why AutoMix is greyed out while desktop exclusive output is on"
   },
-  "playbackNotUsedByMornyeStyle": "Tidak dipakai di gaya Mornye.",
+  "playbackNotUsedByMornyeStyle": "Tidak dipakai di gaya Froggy.",
   "@playbackNotUsedByMornyeStyle": {
     "description": "Playback setting subtitle line: why a Material-only player option is greyed out in the Mornye style"
   },
@@ -5615,9 +5621,9 @@
     "description": "Subtitle shown in the download location picker sheet"
   },
   "storageAutomaticFolder": "Folder bawaan",
-  "storageAutomaticDownloadFolder": "Menyimpan di folder Download/Mornye, atau di data aplikasi",
+  "storageAutomaticDownloadFolder": "Menyimpan di folder Download/Froggy, atau di data aplikasi",
   "storageSafRecommended": "Pilih folder (Disarankan)",
-  "storageDownloadFolderHint": "Begitu pemilih folder Android terbuka, buka folder Download dan pilih Mornye. Jika belum ada, buat folder baru, lalu ketuk Gunakan folder ini untuk memberi akses.",
+  "storageDownloadFolderHint": "Begitu pemilih folder Android terbuka, buka folder Download dan pilih Froggy. Jika belum ada, buat folder baru, lalu ketuk Gunakan folder ini untuk memberi akses.",
   "downloadFolderAccessLostTitle": "Akses folder download hilang",
   "@downloadFolderAccessLostTitle": {
     "description": "Title of the warning banner shown in Files settings when the saved SAF folder grant is no longer valid"
@@ -11216,7 +11222,7 @@
   "audioInfoBluetoothFormat": "Format codec Bluetooth",
   "audioInfoAndroidNotReported": "Tidak dilaporkan oleh Android",
   "audioInfoBluetoothUnavailable": "Tidak tersedia untuk aplikasi ini",
-  "audioInfoBluetoothUnavailableHint": "Android dapat menampilkan codec aktif di pengaturan Bluetooth tanpa menyediakan informasinya ke Mornye. Codec ini terpisah dari format file lagu.",
+  "audioInfoBluetoothUnavailableHint": "Android dapat menampilkan codec aktif di pengaturan Bluetooth tanpa menyediakan informasinya ke Froggy. Codec ini terpisah dari format file lagu.",
   "audioAnalysisFileBitrate": "Bitrate file rata-rata",
   "audioAnalysisFileBitrateHint": "Termasuk tag dan overhead container. Nilainya dapat berbeda dari bitrate stream audio dan bukan bitrate Bluetooth.",
   "audioCompareAction": "Bandingkan dengan file lain",
@@ -11465,7 +11471,7 @@
   "desktopRecordKey": "Tekan pintasan baru. Tekan Esc untuk batal.",
   "desktopUnassigned": "Belum diatur",
   "desktopKeyReserved": "Pilih pintasan lain. Untuk pintasan global, sertakan Ctrl, Alt atau Command, atau gunakan tombol fungsi.",
-  "desktopKeyConflict": "Pintasan ini sudah dipakai Mornye. Hapus dulu atau pilih kombinasi lain.",
+  "desktopKeyConflict": "Pintasan ini sudah dipakai Froggy. Hapus dulu atau pilih kombinasi lain.",
   "desktopKeyUnavailable": "Sistem gagal mendaftarkan pintasan ini. Periksa pengaturan sistem atau coba kombinasi lain.",
   "desktopPlayerApi": "API pemutar lokal",
   "desktopPlayerApiHint": "Izinkan alat di komputer ini membaca lagu saat ini dan mengontrol pemutaran dengan token.",
@@ -11999,7 +12005,7 @@
   "lastfmConnect": "Hubungkan Last.fm",
   "lastfmConnecting": "Menghubungkan ke Last.fm...",
   "lastfmFinishConnection": "Selesaikan koneksi",
-  "lastfmAuthorizeHelp": "Izinkan akses di browser, lalu kembali ke Mornye. Jika belum tersambung sendiri, pilih Selesaikan koneksi.",
+  "lastfmAuthorizeHelp": "Izinkan akses di browser, lalu kembali ke Froggy. Jika belum tersambung sendiri, pilih Selesaikan koneksi.",
   "lastfmScrobbling": "Scrobbling",
   "lastfmScrobblingDescription": "Kirim lagu yang Anda dengarkan lewat pemutar bawaan ke Last.fm.",
   "lastfmNowPlaying": "Tampilkan lagu yang diputar",
@@ -12022,7 +12028,7 @@
   "scrobbleServiceConnectionError": "{service} tidak dapat dihubungi. Scrobble yang tersimpan akan dikirim ulang secara otomatis.",
   "scrobbleServiceStorageError": "Pengaturan {service} tidak dapat disimpan. Periksa akses penyimpanan aman perangkat ini lalu coba lagi.",
   "scrobbleServiceReauthenticate": "Koneksi {service} Anda kedaluwarsa. Hubungkan kembali untuk melanjutkan scrobbling.",
-  "scrobbleServiceUnavailable": "{service} sedang tidak menerima scrobble dari Mornye.",
+  "scrobbleServiceUnavailable": "{service} sedang tidak menerima scrobble dari Froggy.",
   "scrobbleServiceRejected": "{service} menolak scrobble. Periksa tag judul dan artis lagu tersebut.",
   "listenBrainzConnectHelp": "Tempel token pengguna dari halaman pengaturan ListenBrainz Anda.",
   "listenBrainzToken": "Token pengguna",

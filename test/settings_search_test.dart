@@ -97,7 +97,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('support row sits beside About without goal progress '
+    testWidgets('settings show About and omit support links and goals '
         '($mornye)', (tester) async {
       SharedPreferences.setMockInitialValues({
         'app_remote_config_cached_json': jsonEncode(goalConfig),
@@ -127,10 +127,8 @@ void main() {
           )
           .dy;
 
-      final support = top(l10n.settingsDonate);
-      expect(support, greaterThan(top(l10n.logTitle)));
-      expect(support, lessThan(top(l10n.settingsAbout)));
-      // The goal and its percentage belong to the page the row opens.
+      expect(find.text(l10n.settingsDonate), findsNothing);
+      expect(top(l10n.settingsAbout), greaterThan(top(l10n.logTitle)));
       expect(find.byType(AppProgressIndicator), findsNothing);
       expect(find.text('9%'), findsNothing);
       expect(requests, 0);

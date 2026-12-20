@@ -145,7 +145,7 @@ void main() {
       );
       AppSettings settings() => container.read(settingsProvider);
       expect(
-        find.text('Inside the app, where only Mornye plays them'),
+        find.text('Inside the app, where only Froggy plays them'),
         findsOne,
       );
 

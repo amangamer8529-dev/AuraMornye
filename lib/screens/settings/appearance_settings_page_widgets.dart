@@ -329,7 +329,7 @@ class _MornyeGlassClaritySlider extends ConsumerWidget {
           children: [
             const AppIcon.adaptive(Icons.music_note_rounded),
             const SizedBox(width: 12),
-            Expanded(child: Text('Mornye', style: theme.textTheme.titleMedium)),
+            Expanded(child: Text('Froggy', style: theme.textTheme.titleMedium)),
             const AppIcon.adaptive(Icons.play_arrow_rounded),
           ],
         ),

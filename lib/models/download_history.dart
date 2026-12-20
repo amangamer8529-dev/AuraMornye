@@ -57,7 +57,7 @@ class DownloadHistoryItem {
   /// The legacy spotifyId column also stores foreign ids from other sources.
   bool get _offlineLibraryFile =>
       originFilePath != null &&
-      const {'Network offline', 'Mornye Link'}.contains(service);
+      const {'Network offline', 'Froggy Link', 'Mornye Link'}.contains(service);
   String get collectionTrackId => _offlineLibraryFile ? spotifyId ?? id : id;
   String get collectionTrackSource => _offlineLibraryFile ? 'local' : service;
 

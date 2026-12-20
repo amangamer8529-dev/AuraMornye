@@ -27,21 +27,21 @@ void main() {
   });
 
   group('default theme style', () {
-    test('stays Material on mobile', () {
+    test('starts in Froggy style on mobile', () {
       for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
         debugDefaultTargetPlatformOverride = platform;
-        expect(defaultAppThemeStyle(), AppThemeStyle.material);
-        expect(themeStyleFromString(null), AppThemeStyle.material);
+        expect(defaultAppThemeStyle(), AppThemeStyle.mornye);
+        expect(themeStyleFromString(null), AppThemeStyle.mornye);
       }
     });
 
-    test('is Mornye on macOS and Material on Windows and Linux', () {
+    test('starts in Froggy style on all desktop platforms', () {
       simulateDesktop(TargetPlatform.macOS);
       expect(themeStyleFromString(null), AppThemeStyle.mornye);
       simulateDesktop(TargetPlatform.windows);
-      expect(themeStyleFromString(null), AppThemeStyle.material);
+      expect(themeStyleFromString(null), AppThemeStyle.mornye);
       simulateDesktop(TargetPlatform.linux);
-      expect(themeStyleFromString(null), AppThemeStyle.material);
+      expect(themeStyleFromString(null), AppThemeStyle.mornye);
     });
 
     test('applies only when no style is stored', () async {

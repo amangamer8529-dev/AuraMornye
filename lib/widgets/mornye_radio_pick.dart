@@ -39,7 +39,7 @@ class MornyeRadioPick extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final pixelRatio = MediaQuery.devicePixelRatioOf(context);
-    final logoWidth = width * 0.3;
+    final logoWidth = width * 0.16;
     final ring = mornyeBannerFieldColor(seed);
     // Pointer layouts use a compact caption, as the banners do.
     final captionSize = isDesktopPlatform ? 12.0 : null;

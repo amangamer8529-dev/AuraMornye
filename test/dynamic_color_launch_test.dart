@@ -65,7 +65,12 @@ class _Launch {
   late ProviderContainer container;
 
   Future<void> pump(WidgetTester tester, {DynamicColors? colors}) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({
+      kThemeStyleKey: 'material',
+      kUseDynamicColorKey: true,
+      kThemeModeKey: 'light',
+      kUseAmoledKey: false,
+    });
     final prefs = await SharedPreferences.getInstance();
     container = ProviderContainer(
       overrides: [

@@ -12,10 +12,10 @@ void main() {
 
         expect(
           strings.tutorialWelcomeTitle,
-          contains('Mornye'),
+          contains('Froggy'),
           reason: 'Unexpected app name for $locale',
         );
-        expect(strings.appName, 'Mornye', reason: 'App name for $locale');
+        expect(strings.appName, 'Froggy', reason: 'App name for $locale');
         expect(
           setupTagline,
           isNot(contains('spotify')),

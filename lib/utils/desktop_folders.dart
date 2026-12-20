@@ -12,7 +12,7 @@ typedef DesktopProcessRunner =
 
 /// Folder created inside the OS Music folder for desktop downloads, matching
 /// the mobile `Download/Mornye` and `Documents/Mornye` defaults.
-const desktopOutputFolderName = 'Mornye';
+const desktopOutputFolderName = 'Froggy';
 
 /// Replaces the host Music folder in widget tests, which must not depend on
 /// the test machine's OS or run `xdg-user-dir`.

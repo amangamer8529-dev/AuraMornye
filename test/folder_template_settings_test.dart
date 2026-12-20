@@ -401,8 +401,8 @@ void main() {
     }
     await tester.tap(row.last);
     await tester.pumpAndSettle();
-    expect(find.text('Mornye/Nama Artis/Lagu.flac'), findsOneWidget);
-    expect(find.text('Mornye/Artis/Album/Lagu.flac'), findsOneWidget);
+    expect(find.text('Froggy/Nama Artis/Lagu.flac'), findsOneWidget);
+    expect(find.text('Froggy/Artis/Album/Lagu.flac'), findsOneWidget);
     expect(find.textContaining('Artist Name'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
