@@ -457,7 +457,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       iconColor: Colors.grey,
       title: l10n.settingsAbout,
       subtitle: '${l10n.aboutVersion} ${AppInfo.displayVersion}',
-      keywords: const ['version', 'license', 'contributor'],
+      keywords: const ['version', 'license', 'source'],
       searchEntries: searchCatalog.about,
       pageBuilder: () => const AboutPage(),
     );

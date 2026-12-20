@@ -117,28 +117,14 @@ extension _DownloadQueueVerificationGate on DownloadQueueNotifier {
     final targetService = (verificationService ?? '').trim().isNotEmpty
         ? verificationService!.trim()
         : item.service;
-    if (_verificationRetryGuard.hasRetriedAfterGrant(item.id, targetService)) {
-      _log.e(
-        'Verification was already completed once for ${item.track.name} on $targetService; not opening another challenge',
-      );
-      _recordFailedDownload(
-        item.id,
-        error: errorMsg,
-        errorType: DownloadErrorType.verificationRequired,
-      );
-      return true;
-    }
-    _log.i(
-      'Download for ${item.track.name} requires verification; waiting for $targetService grant',
-    );
-    updateItemStatus(
+    // The provider denied access. Do not automatically launch a browser or
+    // claim a grant; the user may choose another provider or explicitly
+    // authorize this provider from a notification.
+    _recordFailedDownload(
       item.id,
-      DownloadStatus.downloading,
-      // The queue row names the extension from the id after the colon.
-      error: 'Waiting for verification: $targetService',
+      error: errorMsg,
       errorType: DownloadErrorType.verificationRequired,
     );
-
     try {
       await _notificationService.showVerificationRequired(
         extensionId: targetService,
@@ -153,61 +139,6 @@ extension _DownloadQueueVerificationGate on DownloadQueueNotifier {
     } catch (error) {
       _log.w('Failed to show the verification-required notification: $error');
     }
-
-    late final bool verified;
-    try {
-      verified = await _openVerificationAndWait(item.id, targetService);
-    } finally {
-      try {
-        await _notificationService.cancelVerificationRequired();
-      } catch (error) {
-        _log.w(
-          'Failed to clear the verification-required notification: $error',
-        );
-      }
-    }
-    final current = _findItemById(item.id);
-    if (current == null || _isLocallyCancelled(item.id, item: current)) {
-      _log.i('Verification wait stopped after item was removed or cancelled');
-      return true;
-    }
-    if (_isPausePending(item.id)) {
-      _requeueItemForPause(item.id);
-      _pausePendingItemIds.remove(item.id);
-      _log.i('Verification wait stopped because the queue was paused');
-      return true;
-    }
-
-    // Only a completed grant consumes the automatic retry. If bootstrap or
-    // browser launch failed before a challenge opened, a later attempt must
-    // still be allowed after the network changes.
-    _verificationRetryGuard.recordVerificationResult(
-      item.id,
-      targetService,
-      granted: verified,
-    );
-    if (verified) {
-      _log.i(
-        'Verification complete for $targetService; retrying ${item.track.name}',
-      );
-      updateItemStatus(
-        item.id,
-        DownloadStatus.queued,
-        progress: 0,
-        speedMBps: 0,
-        error: 'Retrying after verification',
-        errorType: DownloadErrorType.verificationRequired,
-      );
-      _saveQueueToStorage();
-      return true;
-    }
-
-    _log.e('Verification did not complete for $targetService');
-    _recordFailedDownload(
-      item.id,
-      error: errorMsg,
-      errorType: DownloadErrorType.verificationRequired,
-    );
     return true;
   }
 

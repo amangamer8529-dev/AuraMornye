@@ -424,7 +424,7 @@ void main() {
         '($style)', (tester) async {
       await _open(tester, _home(mornye: mornye, finishedToday: 4));
       expect(tester.takeException(), isNull);
-      expect(find.text('Downloads'), findsNothing);
+      expect(find.widgetWithText(ActionChip, 'Downloads'), findsOneWidget);
       expect(find.text('Nothing downloading'), findsNothing);
     });
 

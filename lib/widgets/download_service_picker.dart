@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,7 @@ import 'package:mornye/providers/extension_provider.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/providers/settings_provider.dart';
+import 'package:mornye/services/provider_quality.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/theme/mornye_icons.dart';
 import 'package:mornye/theme/mornye_theme.dart';
@@ -92,6 +94,7 @@ class DownloadServicePicker extends ConsumerStatefulWidget {
 
 class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
   late String _selectedService;
+  bool _manuallySelected = false;
 
   @override
   void initState() {
@@ -105,11 +108,11 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
         }
       }
     });
-    _selectedService = resolveEffectiveDownloadService(
-      ref.read(settingsProvider).defaultService,
+    _selectedService = bestDownloadChoice(
       ref.read(extensionProvider),
-      recommendedService: widget.recommendedService,
-    );
+      preferred: ref.read(settingsProvider).defaultService,
+      recommended: widget.recommendedService,
+    ).service;
   }
 
   List<QualityOption> _getQualityOptions(List<Extension> downloadExtensions) {
@@ -117,15 +120,18 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
         .where((e) => e.id == _selectedService)
         .firstOrNull;
     if (ext != null && ext.qualityOptions.isNotEmpty) {
-      return ext.qualityOptions;
+      return rankedDownloadQualities(ext);
     }
 
     return const [];
   }
 
   void _selectService(Extension extension) {
-    if (_selectedService == extension.id) return;
-    setState(() => _selectedService = extension.id);
+    if (_selectedService == extension.id && _manuallySelected) return;
+    setState(() {
+      _manuallySelected = true;
+      _selectedService = extension.id;
+    });
     if (extension.hasServiceHealth) {
       unawaited(
         ref.read(extensionProvider.notifier).checkExtensionHealth(extension.id),
@@ -138,16 +144,20 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
     final colorScheme = Theme.of(context).colorScheme;
     // Health updates belong to the individual service rows.
     ref.watch(
-      extensionProvider.select((s) => (s.extensions, s.providerPriority)),
+      extensionProvider.select(
+        (s) => (s.extensions, s.providerPriority, s.healthStatuses),
+      ),
     );
     final state = ref.read(extensionProvider);
     final downloadExtensions = state.downloadProviders();
-    if (!downloadExtensions.any((ext) => ext.id == _selectedService)) {
-      _selectedService = resolveEffectiveDownloadService(
-        ref.read(settingsProvider).defaultService,
+    if (!_manuallySelected ||
+        !downloadExtensions.any((ext) => ext.id == _selectedService)) {
+      _manuallySelected = false;
+      _selectedService = bestDownloadChoice(
         state,
-        recommendedService: widget.recommendedService,
-      );
+        preferred: ref.read(settingsProvider).defaultService,
+        recommended: widget.recommendedService,
+      ).service;
     }
     final hasProviders = downloadExtensions.isNotEmpty;
     final qualityOptions = _getQualityOptions(downloadExtensions);

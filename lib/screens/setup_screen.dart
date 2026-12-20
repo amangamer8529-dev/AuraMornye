@@ -874,7 +874,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
                 )
               else
                 const SizedBox(width: 48),
-              if (_offersStreaming && _currentStep >= 2)
+              if (_offersStreaming && _currentStep >= 1)
                 Expanded(
                   child: TextButton(
                     onPressed: _isLoading ? null : _startStreaming,

@@ -120,10 +120,17 @@ extension ExtensionNotifierProviderPriority on ExtensionNotifier {
   }
 
   void _reconcileDefaultDownloadService() {
-    final current = ref.read(settingsProvider).defaultService;
-    final resolved = resolveEffectiveDownloadService(current, state);
-    if (current != resolved) {
-      ref.read(settingsProvider.notifier).setDefaultService(resolved);
+    final settings = ref.read(settingsProvider);
+    final choice = bestDownloadChoice(
+      state,
+      preferred: settings.defaultService,
+    );
+    if (settings.defaultService != choice.service) {
+      ref.read(settingsProvider.notifier).setDefaultService(choice.service);
+    }
+    final quality = choice.quality;
+    if (quality != null && settings.audioQuality != quality) {
+      ref.read(settingsProvider.notifier).setAudioQuality(quality);
     }
   }
 
