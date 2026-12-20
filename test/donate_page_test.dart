@@ -75,9 +75,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: DonatePage(remoteConfigService: _OfflineConfig()),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DonatePage(remoteConfigService: _OfflineConfig()),
         ),
       ),
     );
@@ -116,18 +116,16 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-        locale: const Locale('id'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: DonatePage(remoteConfigService: _OfflineConfig()),
+          locale: const Locale('id'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DonatePage(remoteConfigService: _OfflineConfig()),
         ),
       ),
     );
     await tester.pump();
 
-    final method = _fixture.methods.firstWhere(
-      (method) => method.isWallet,
-    );
+    final method = _fixture.methods.firstWhere((method) => method.isWallet);
     final row = find.text(method.title);
     await tester.ensureVisible(row);
     await tester.pump();

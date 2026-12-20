@@ -225,56 +225,50 @@ void main() {
       ),
     );
 
-    test(
-      'desktop and Android read Froggy releases',
-      () async {
-        final requested = <Uri>[];
-        UpdateChecker recording(UpdateHost host) => UpdateChecker(
-          installedVersion: '5.2.1',
-          host: host,
-          client: MockClient((request) async {
-            requested.add(request.url);
-            return http.Response('[]', 200);
-          }),
-        );
-        await recording(_appImageHost).checkForUpdate();
-        await recording(UpdateHost.android).checkForUpdate();
-        expect(requested.map((url) => url.path), [
-          '/repos/amangamer8529-dev/AuraMornye/releases',
-          '/repos/amangamer8529-dev/AuraMornye/releases',
-        ]);
-      },
-    );
+    test('desktop and Android read Froggy releases', () async {
+      final requested = <Uri>[];
+      UpdateChecker recording(UpdateHost host) => UpdateChecker(
+        installedVersion: '5.2.1',
+        host: host,
+        client: MockClient((request) async {
+          requested.add(request.url);
+          return http.Response('[]', 200);
+        }),
+      );
+      await recording(_appImageHost).checkForUpdate();
+      await recording(UpdateHost.android).checkForUpdate();
+      expect(requested.map((url) => url.path), [
+        '/repos/amangamer8529-dev/AuraMornye/releases',
+        '/repos/amangamer8529-dev/AuraMornye/releases',
+      ]);
+    });
 
-    test(
-      'an upstream repository list is not reused for Froggy',
-      () async {
-        // Saved by an earlier desktop build, which read the main repository.
-        SharedPreferences.setMockInitialValues({
-          'update_checker_releases_repo': 'mornyeapp/Mornye',
-          'update_checker_releases_json': jsonEncode([release()]),
-          'update_checker_releases_etag': '"main"',
-        });
-        final headers = <Map<String, String>>[];
-        final offline = UpdateChecker(
-          installedVersion: '5.2.1',
-          host: _appImageHost,
-          client: MockClient((request) async {
-            headers.add(request.headers);
-            throw http.ClientException('Offline');
-          }),
-        );
-        expect(await offline.checkForUpdate(), isNull);
-        expect(headers.single.containsKey('If-None-Match'), isFalse);
+    test('an upstream repository list is not reused for Froggy', () async {
+      // Saved by an earlier desktop build, which read the main repository.
+      SharedPreferences.setMockInitialValues({
+        'update_checker_releases_repo': 'mornyeapp/Mornye',
+        'update_checker_releases_json': jsonEncode([release()]),
+        'update_checker_releases_etag': '"main"',
+      });
+      final headers = <Map<String, String>>[];
+      final offline = UpdateChecker(
+        installedVersion: '5.2.1',
+        host: _appImageHost,
+        client: MockClient((request) async {
+          headers.add(request.headers);
+          throw http.ClientException('Offline');
+        }),
+      );
+      expect(await offline.checkForUpdate(), isNull);
+      expect(headers.single.containsKey('If-None-Match'), isFalse);
 
-        // A list fetched from the desktop repository is reused offline.
-        await checker(_appImageHost).checkForUpdate();
-        expect(
-          (await offline.checkForUpdate())?.assetName,
-          'Mornye-$_version-linux-x86_64.AppImage',
-        );
-      },
-    );
+      // A list fetched from the desktop repository is reused offline.
+      await checker(_appImageHost).checkForUpdate();
+      expect(
+        (await offline.checkForUpdate())?.assetName,
+        'Mornye-$_version-linux-x86_64.AppImage',
+      );
+    });
 
     test('an AppImage gets its package, checksums and target path', () async {
       final update = await checker(_appImageHost).checkForUpdate();

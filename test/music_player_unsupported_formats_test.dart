@@ -253,27 +253,24 @@ void main() {
     expect(native.resumedSources.last, _output(p.conversions.single));
   });
 
-  test(
-    'a failed web stream never creates a local FLAC copy',
-    () async {
-      const url = 'http://127.0.0.1/music/123';
-      const track = PlayableMedia(
-        id: 'apple-lossless',
-        source: url,
-        title: 'Song',
-        artist: 'Artist',
-        format: 'alac',
-      );
-      final p = await player();
-      await p.handler.setQueueAndPlay([track]);
-      expect(p.conversions, isEmpty);
-      expect(native.resumedSources, [url]);
-      native.sourceFailures.add(url);
-      await p.handler.skipToQueueItem(0);
-      expect(p.conversions, isEmpty);
-      expect(native.resumedSources, [url]);
-    },
-  );
+  test('a failed web stream never creates a local FLAC copy', () async {
+    const url = 'http://127.0.0.1/music/123';
+    const track = PlayableMedia(
+      id: 'apple-lossless',
+      source: url,
+      title: 'Song',
+      artist: 'Artist',
+      format: 'alac',
+    );
+    final p = await player();
+    await p.handler.setQueueAndPlay([track]);
+    expect(p.conversions, isEmpty);
+    expect(native.resumedSources, [url]);
+    native.sourceFailures.add(url);
+    await p.handler.skipToQueueItem(0);
+    expect(p.conversions, isEmpty);
+    expect(native.resumedSources, [url]);
+  });
 
   test('unplayable songs name their format and give way', () async {
     final ape = await song('one.ape');
