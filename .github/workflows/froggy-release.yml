@@ -65,6 +65,13 @@ jobs:
           flutter pub get
           dart run flutter_launcher_icons
 
+      - name: Verify Froggy player, setup and release UI
+        run: |
+          dart scripts/prepare_flutter_sdk.dart
+          dart scripts/gen_l10n.dart
+          flutter analyze
+          flutter test test/provider_quality_test.dart test/instant_stream_quality_test.dart test/froggy_streams_test.dart test/setup_screen_recovery_test.dart test/about_form_translators_test.dart
+
       - name: Build Froggy ARM64 Release APK (Lite - no private Discord SDK)
         env:
           MORNYE_DISCORD_SDK: "0"
@@ -149,6 +156,12 @@ jobs:
               echo "3. For future updates, use Settings → App → Check now or the update prompt, tap Download & Install and confirm in Android."
             else
               echo "Use Settings → App → Check now or the Froggy update prompt. Tap Download & Install and confirm in Android."
+              if [[ "$VERSION" == 5.6.0 ]]; then
+                echo
+                echo "- Automatic best available streaming and download quality across enabled providers."
+                echo "- Faster-access streaming Home, with compact song tiles and navigation shortcuts."
+                echo "- Streaming-first setup without mandatory file access, no automatic verification browser, and a simplified About page."
+              fi
             fi
             echo
             echo "Built from commit $GITHUB_SHA"

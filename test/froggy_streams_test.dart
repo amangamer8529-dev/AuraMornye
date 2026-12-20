@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mornye/l10n/app_localizations.dart';
 import 'package:mornye/models/track.dart';
 import 'package:mornye/providers/music_player_provider.dart';
+import 'package:mornye/providers/extension_provider.dart';
 import 'package:mornye/services/music_player_service.dart'
     show MusicPlayerHandler;
 import 'package:mornye/widgets/froggy_streams.dart';
@@ -15,6 +16,11 @@ import 'package:http/testing.dart';
 import 'package:mornye/services/froggy_catalog.dart';
 import 'package:mornye/services/playable_media.dart';
 import 'package:mornye/utils/album_track_metadata.dart';
+
+class _NoExtensions extends ExtensionNotifier {
+  @override
+  ExtensionState build() => const ExtensionState(isInitialized: true);
+}
 
 class _Handler extends Fake implements MusicPlayerHandler {}
 
@@ -150,6 +156,7 @@ void main() {
         ProviderScope(
           overrides: [
             musicPlayerControllerProvider.overrideWithValue(player),
+            extensionProvider.overrideWith(_NoExtensions.new),
             currentMediaItemProvider.overrideWithBuild(
               (ref, notifier) => Stream.value(null),
             ),
