@@ -30,7 +30,9 @@ void main() {
     () async {
       final resolved = <String>[];
       messenger.setMockMethodCallHandler(channel, (call) async {
-        final args = Map<String, dynamic>.from(call.arguments as Map<Object?, Object?>);
+        final args = Map<String, dynamic>.from(
+          call.arguments as Map<Object?, Object?>,
+        );
         final id = args['extension_id'] as String;
         switch (call.method) {
           case 'searchTracksWithMetadataProvider':
