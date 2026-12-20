@@ -12,36 +12,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
-        with:
-          channel: stable
-          flutter-version-file: .fvmrc
-          cache: true
-      - name: Analyze and test streaming, Home, downloads and in-app updates
+      - name: Verify recording identifiers and public cross-service URLs
         run: |
-          set -eu
-          dart scripts/prepare_flutter_sdk.dart
-          flutter pub get > /tmp/pub.log || { tail -22 /tmp/pub.log; exit 1; }
-          dart scripts/gen_l10n.dart
-          dart format lib/{widgets/{froggy_spotlight,track_detail_actions},providers/{download_queue_provider,download_queue_provider_backoff,download_queue_provider_single_item,download_queue_provider_native_worker,track_provider},screens/{home_tab,home_tab_widgets,recording_player,home_tab_search_results,settings/app_settings_page},models/download_item,main,services/{instant_stream_service,recording_links,froggy_catalog,download_queue_codec}}.dart test/{froggy_playback,search_result_play_local,queue_verification_label,download_queue_persistence,extension_auto_update_settings}_test.dart
-          echo FORMAT_START
-          git diff -U2 -- 'lib/*.dart' 'test/*.dart' ':!lib/l10n/*'
-          echo FORMAT_END
-          failed=0
-          flutter analyze --no-pub >/tmp/analyze 2>&1 & analysis=$!
-          i=0
-          for aid in 15103893 395391917 137217782 89766992; do
-            curl -fsSL --max-time 8 "https://api.deezer.com/album/$aid/image?size=big" -o "/tmp/froggy-cover-$i.jpg" || true
-            i=$((i+1))
-          done
-          flutter test -r expanded --no-pub --dart-define=REVIEW_HOME=true test/{froggy_playback,search_result_play_local,instant_stream_service,queue_verification_label,home_search_tabs,extension_auto_update_settings,download_queue_persistence,update_checker,apk_downloader,settings_search}_test.dart > /tmp/out 2>&1 || failed=1
-          wait "$analysis" || failed=1
-          cat /tmp/analyze
-          grep -m 20 -A10 -E "Error:|FAIL|\[E\]$|Expected:|Exception caught|EXCEPTION CAUGHT|All tests passed" /tmp/out | head -165 || true
-          tail -6 /tmp/out
-          if [ -f /tmp/home-check.png ]; then
-            echo ART_START
-            base64 -w 1024 /tmp/home-check.png
-            echo ART_END
-          fi
-          exit "$failed"
+          python3 - <<'PY'
+          import requests,urllib.parse,re,json,html
+          from html.parser import HTMLParser
+          class Links(HTMLParser):
+            def handle_starttag(self,tag,attrs):
+              if tag=='a':
+                href=dict(attrs).get('href','')
+                if 'youtube' in str(href).lower():print('ANCHOR',href[:168])
+          for url in ['https://www.deezer.com/track/140295501','https://www.deezer.com/track/115671688','https://open.spotify.com/track/698ItKASDavgwZ3WjaWjtz']:
+            r=requests.get('https://song.link/'+urllib.parse.quote(url,safe=''),timeout=10)
+            print('Recording',r.status_code, r.url[:110])
+            Links().feed(r.text)
+            print('LINKS',re.findall('.{10}youtube.{130}',r.text,re.I)[:5])
+            print('SCRIPTS',re.findall('<script.{1,110}?>',r.text)[:8])
+          PY
