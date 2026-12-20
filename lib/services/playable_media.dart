@@ -266,10 +266,10 @@ String? normalizeArtUri(String cover) {
 /// A collection or catalog [track] that plays the file at [path]. A
 /// `network://` cover stays the reference, its [PlayableMedia.coverReference],
 /// while a network [path] plays; a local file shows its own cover instead.
-PlayableMedia playableFromTrack(Track track, String path) {
+PlayableMedia playableFromTrack(Track track, String path, {String? mediaId}) {
   final cover = track.coverUrl ?? '';
   return PlayableMedia(
-    id: path,
+    id: mediaId ?? path,
     source: path,
     title: track.name,
     artist: track.artistName,
