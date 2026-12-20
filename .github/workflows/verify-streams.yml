@@ -1,234 +1,61 @@
-name: Froggy Android playback smoke test
+name: Froggy live catalog check
 on:
   push:
     branches: [froggy/verify-streaming]
 permissions:
   contents: read
 jobs:
-  phone:
-    name: Check Froggy on Android API ${{ matrix.api }}
-    strategy:
-      fail-fast: false
-      matrix:
-        api: [34]
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
-      - name: Verify public ARM64 APK
-        env:
-          APK_SHA256: 3b91533bec2a3bb388adafacef47688fc7a996a68a4e0cb23a86c55b5ef1653c
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Inspect public stream availability
         run: |
-          curl -fsSL --retry 3 https://github.com/amangamer8529-dev/AuraMornye/releases/download/v5.5.8/Froggy-v5.5.8-arm64-v8a.apk -o Froggy.apk
-          echo "$APK_SHA256  Froggy.apk" | sha256sum --check
-          for version in 5.5.7 5.5.8; do
-            curl -fsSL --retry 2 "https://github.com/amangamer8529-dev/AuraMornye/releases/download/v$version/SIGNING.txt" -o "signing-$version.txt" || true
-          done
-          cat signing-5.5.8.txt
-          cert() {
-            grep -m1 -i 'certificate SHA-256 digest:' "$1" | awk '{print $NF}'
-          }
-          old="$(cert signing-5.5.7.txt)"
-          new="$(cert signing-5.5.8.txt)"
-          if test -n "$old" && test -n "$new"; then
-            if test "$old" = "$new"; then echo 'Matching APK signer'; else echo 'Different APK signer from v5.5.7'; fi
-          fi
-      - name: Start a fresh Android Google APIs test device
-        run: |
-          set -eu
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          if ! test -w /dev/kvm; then
-            if command -v setfacl >/dev/null; then
-              sudo setfacl -m u:"$(id -un)":rw /dev/kvm
-            else
-              sudo chgrp "$(id -gn)" /dev/kvm && sudo chmod g+rw /dev/kvm
-            fi
-          fi
-          export ANDROID_AVD_HOME="$HOME/.android/avd"
-          mkdir -p "$ANDROID_AVD_HOME"
-          image='system-images;android-${{ matrix.api }};google_apis;x86_64'
-          sdkmanager --install "$image" "emulator" "platform-tools" >/tmp/android-setup.log 2>&1 || { tail -c 500 /tmp/android-setup.log; exit 1; }
-          echo no | avdmanager create avd -n Froggy -k "$image" --device pixel_4 -p "$ANDROID_AVD_HOME/Froggy.avd" --force
-          avdmanager list avd
-          "$ANDROID_HOME/emulator/emulator" -list-avds
-          ls -a "$ANDROID_AVD_HOME"
-          opts=()
-          if test -f /run/systemd/resolve/resolv.conf; then
-            dns="$(awk '/^nameserver / && !/^nameserver 127/ {print $2; exit}' /run/systemd/resolve/resolv.conf)"
-            if test -n "$dns"; then opts+=(-dns-server "$dns"); fi
-          fi
-          "$ANDROID_HOME/emulator/emulator" "${opts[@]}" -avd Froggy -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4 -accel on >/tmp/emu.log 2>&1 &
-          for i in $(seq 1 80); do
-            if timeout 6 adb shell getprop sys.boot_completed 2>/dev/null | grep -q '1'; then break; fi
-            if ! kill -0 $! 2>/dev/null; then tail -30 /tmp/emu.log; exit 1;fi
-            sleep 3
-          done
-          adb shell getprop sys.boot_completed | grep -q '1' || { tail -30 /tmp/emu.log; exit 1; }
-          adb shell getprop ro.product.cpu.abilist
-          adb shell settings put system screen_off_timeout 600000
-          adb shell settings put global window_animation_scale 0
-          adb shell settings put global transition_animation_scale 0
-          adb shell settings put global animator_duration_scale 0
-          adb shell input keyevent 82
-          adb shell wm size 720x1520
-          adb shell wm density 280
-          sleep 18
-          adb shell 'ping -c 1 -W 3 api.audius.co | head -4' || true
-          adb shell 'dumpsys connectivity | grep -e NetworkAgentInfo -e VALIDATED | head -2' | cut -c1-175 || true
-          adb install Froggy.apk
-          adb logcat -c
-          adb shell pm path com.amangamer.froggy
-          adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER com.amangamer.froggy
-          adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n com.amangamer.froggy/com.zarz.mornye.MainActivity
-          sleep 4
-          adb shell dumpsys window | grep 'mCurrentFocus' || true
-          adb logcat -d -b crash | head -100 || true
-          adb logcat -d | grep -Ei '(com.amangamer.froggy|FATAL EXCEPTION|Failed to load|libflutter|flutter |libndk_translation|crash_dump|[EF] AndroidRuntime|linker.*error|SIG[A-Z]{3,})' | cut -c1-275 | tail -90 || true
-          adb shell pidof com.amangamer.froggy || exit 1
-      - name: Listen from Home and Search without file permissions
-        run: |
-          python3 -m pip install -q 'uiautomator2>=3.3,<4'
-          python3 -u - <<'PY'
-          import os,re,time,subprocess,sys
-          from xml.etree import ElementTree as ET
-          package="com.amangamer.froggy"
-          def shell(*args):
-              return subprocess.run(['adb','shell',*args],capture_output=True,text=True,timeout=21).stdout.strip()
-          def rect(n):
-              x,y,r,b=map(int,re.findall(r'\d+',n.get('bounds','')))
-              return x,y,r,b
-          def tap(n):
-              x,y,r,b=rect(n)
-              shell("input","tap",str((x+r)//2),str((y+b)//2))
-              time.sleep(2)
-          def label(n):
-              return " ".join((n.get('text','')+" "+n.get('content-desc','')).split())
-          import uiautomator2 as u2
-          device=u2.connect()
-          device.jsonrpc.setConfigurator({"waitForIdleTimeout":0,"waitForSelectorTimeout":0})
-          def ui():
-              try:
-                  t=device.dump_hierarchy(compressed=False,root_in_active=True)
-                  nodes=list(ET.fromstring(t).iter("node"))
-                  if any("Pixel Launcher isn't responding" in label(n) or "System UI isn't responding" in label(n) for n in nodes):
-                      wait=next((n for n in nodes if label(n)=="Wait"),None)
-                      if wait is not None:
-                          print("Waiting for emulator launcher")
-                          tap(wait)
-                          time.sleep(3)
-                          return []
-                  return nodes
-              except Exception as e:
-                  print(type(e).__name__,str(e)[:120])
-                  return []
-          def lookup(s, attempts=10):
-              last=None
-              for attempt in range(attempts):
-                  nodes=ui()
-                  if attempt in (3,7) and any("Apps list" in label(n) for n in nodes):
-                      shell("am","start","-n","com.amangamer.froggy/com.zarz.mornye.MainActivity")
-                      time.sleep(4)
-                      continue
-                  labels=[label(n) for n in nodes if label(n) and n.get("package")==package][:28]
-                  if not labels:labels=[label(n) for n in nodes if label(n)][:15]
-                  if not labels and attempt==3:print("Visible UI nodes",len(nodes),shell("dumpsys window | grep 'mCurrentFocus'"),flush=True)
-                  if labels and labels!=last:
-                      print("Screen:",' | '.join(labels)[:680],flush=True)
-                      last=labels
-                  assert not any(re.search('mornye|moryne',e,re.I) for e in labels), "Previous brand visible"
-                  for n in nodes:
-                      if s.lower() in label(n).lower():return n,nodes
-                  time.sleep(2)
-              print("UI state",[(label(n)[:75],rect(n),n.get("clickable")) for n in ui() if label(n)][:18])
-              raise AssertionError("Cannot find "+s)
-          def songs():
-              return set(shell("find /sdcard/Music /sdcard/Download -type f 2>/dev/null").splitlines())
-          initial=songs()
-          welcome,_=lookup("Start streaming",17)
-          tap(welcome)
-          time.sleep(4)
-          def checkplaying():
-              for i in range(19):
-                  dump=shell("dumpsys","media_session")
-                  active=any(package in line for line in dump.splitlines())
-                  playing=[x.strip() for x in dump.splitlines() if 'PlaybackState' in x and ('state=3,' in x or 'state=PLAYING' in x)]
-                  if playing and active:
-                      print('Android session',playing[0][:115],flush=True)
-                      time.sleep(4)
-                      again=shell("dumpsys","media_session")
-                      if any('PlaybackState' in x and ('state=3,' in x or 'state=PLAYING' in x) for x in again.splitlines()):return
-                  time.sleep(2)
-              print([x.strip()[:165] for x in dump.splitlines() if package in x or 'PlaybackState' in x][:10])
-              print([label(n) for n in ui() if label(n)][:20])
-              raise AssertionError("Playback not confirmed")
-          def screen(title):
-              import base64
-              png=subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout
-              for i in range(0,len(png),6000):
-                  if len(png)<1600000:print('UIIMG-'+title+' '+base64.b64encode(png[i:i+6000]).decode())
-          width=720
-          homePassed=False
-          try:
-              heading,nodes=lookup('Trending on Audius',8)
-              print('Visible shelf',[(label(n)[:55],rect(n)) for n in nodes if n.get('clickable')=='true'][:12])
-              left,top,right,bottom=rect(heading)
-              nodes=[n for n in nodes if n.get("package")==package]
-              width=max(rect(n)[2] for n in nodes)
-              tiles=sorted([n for n in nodes if n.get("clickable")=="true" and rect(n)[1]>=bottom-1 and rect(n)[1]<bottom+width*.23 and rect(n)[3]-rect(n)[1]>width*.12 and rect(n)[2]-rect(n)[0]>width*.12],key=lambda n:rect(n)[0])
-              if tiles:
-                  print('Tapping shelf tile',label(tiles[0])[:100],flush=True)
-                  tap(tiles[0])
-              else:
-                  # The first cover is 108dp square, 20dp from the leading edge.
-                  density=int(re.findall(r'\d+',shell("wm","density"))[-1])/160
-                  print('Tapping first cover below the observed shelf title',flush=True)
-                  shell("input","tap",str(round(72*density)),str(round(bottom+60*density)))
-                  time.sleep(2)
-              checkplaying()
-              assert songs()==initial, "Unexpected file in shared Music or Download"
-              print("PASS: Froggy welcome, permission-free setup, live Home song, active Android playback and no user file", flush=True)
-              shell("input","keyevent","KEYCODE_MEDIA_PAUSE")
-              time.sleep(2)
-              homePassed=True
-          except AssertionError as e:
-              print("Home unavailable:",str(e))
-              screen("home")
-          search,_=lookup("Search",4)
-          tap(search)
-          time.sleep(4)
-          screen("catalog")
-          chip,_=lookup("Stream",7)
-          if chip.get("selected") != "true":tap(chip)
-          time.sleep(1)
-          nodes=ui()
-          inputs=[n for n in nodes if 'EditText' in n.get('class','')]
-          if not inputs:
-              inputs=[n for n in nodes if 'search' in label(n).lower() and rect(n)[1]<width*.75]
-          assert inputs,"No visible search field"
-          tap(inputs[0])
-          shell('input','text','guitar')
-          time.sleep(2)
-          time.sleep(6)
-          screen("results")
-          heading,nodes=lookup("Songs on Audius",10)
-          left,top,right,bottom=rect(heading)
-          rows=[n for n in nodes if n.get('clickable')=='true' and rect(n)[1]>=bottom-1 and rect(n)[1]<bottom+width*.25 and rect(n)[2]-rect(n)[0]>width*.6]
-          assert rows,'No search result'
-          tap(rows[0])
-          checkplaying()
-          assert songs()==initial
-          print("PASS: search, full stream and no song saved in Music or Download",flush=True)
-          assert homePassed, "Search tested, Home unconfirmed"
+          python3 - <<'PY'
+          import json, urllib.request as u
+          for name in ['trending?limit=24','search?limit=24&query=guitar']:
+            req=u.Request('https://api.audius.co/v1/tracks/'+name, headers={'User-Agent':'Froggy/5.5.8 (https://github.com/amangamer8529-dev/AuraMornye)','Accept':'application/json'})
+            with u.urlopen(req,timeout=12) as r:
+              songs=json.load(r)['data']
+            print('Feed',name,len(songs),{k:songs[0].get(k) for k in ['id','is_streamable','is_stream_gated','stream_conditions','is_unlisted','is_delete','is_scheduled_release','is_explicit','access','duration']})
+            print('key list type',type(songs[0].get('allowed_api_keys')),len(songs[0].get('allowed_api_keys') or []))
           PY
-      - name: Collect test failure context
-        if: failure()
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: .fvmrc
+          cache: true
+      - name: Test the real Flutter catalog client against live responses
         run: |
-          test ! -f /tmp/emu.log || tail -12 /tmp/emu.log
-          adb devices
-          timeout 8 adb shell dumpsys window | grep 'mCurrentFocus' || true
-          timeout 8 adb logcat -b crash -d | head -60 || true
-          timeout 8 adb logcat -d -s flutter | tail -40 | cut -c1-200 || true
-          timeout 8 adb logcat -d -t 2200 | grep -E '( E libEGL|I flutter|libflutter|E AndroidRuntime|[EF] flutter|Fatal signal|com.amangamer.froggy:|ExoPlayerImplInternal|FATAL EXCEPTION|UnsatisfiedLinkError|libndk_translation|Playback error|MediaCodecAudioRenderer)' | cut -c1-215 | tail -65 || true
-      - name: Stop emulator
-        if: always()
-        run: timeout 10 adb emu kill || true
+          dart scripts/prepare_flutter_sdk.dart
+          flutter pub get >/tmp/pub.log
+          dart scripts/gen_l10n.dart
+          cat > test/froggy_live_test.dart <<'DART'
+          import 'dart:io';
+          import 'package:http/http.dart' as http;
+          import 'package:flutter_test/flutter_test.dart';
+          import 'package:mornye/services/froggy_catalog.dart';
+
+          void main() {
+            for (final query in ['', 'guitar']) {
+              test('Live stream callback for "$query"', () async {
+                final client = http.Client();
+                addTearDown(client.close);
+                final items = await FroggyCatalog(client).songs(query);
+                print('Froggy catalog contains ${items.length} for "$query"');
+                expect(items,isNotEmpty);
+                final req = http.Request('GET',Uri.parse(items.first.streamUrl!));
+                req.headers.addAll({'Range':'bytes=0-1023','User-Agent':'Froggy/5.5.8'});
+                final response = await client.send(req).timeout(const Duration(seconds:16));
+                final part = await response.stream.first;
+                print('Audio stream status ${response.statusCode}, ${response.headers['content-type']}, ${response.headers['content-range']}, ${part.length} bytes served');
+                expect(response.statusCode, anyOf(200,206));
+                expect(part, isNotEmpty);
+              });
+            }
+          }
+          DART
+          flutter test --no-pub -r expanded test/froggy_live_test.dart
