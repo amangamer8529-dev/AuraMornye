@@ -1200,6 +1200,8 @@ class _HomeTabState extends ConsumerState<HomeTab>
               AppRefreshIndicator.sliver(enabled: showExplore || showFeedError),
               if (_showsHome) const SliverToBoxAdapter(child: AppCrashBanner()),
               if (_showsSearch && !searchToolbar) _buildSearchBarSliver(),
+              if (_showsHome && builtIn && !isDesktopPlatform)
+                SliverToBoxAdapter(child: _buildHomeShortcuts()),
               if (showStreamsShelf) const FroggyStreams(shelf: true),
               if (_showsSearch && canStream && !_searchingLibrary)
                 SliverToBoxAdapter(
@@ -1457,6 +1459,46 @@ class _HomeTabState extends ConsumerState<HomeTab>
       shelves: true,
       onOpenArtist: (artist) =>
           pushPage<void>(context, (_) => LibraryArtistScreen(artist: artist)),
+    );
+  }
+
+  Widget _buildHomeShortcuts() {
+    final l10n = context.l10n;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20 + homeContentInset(context),
+        4,
+        20 + homeContentInset(context),
+        10,
+      ),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          ActionChip(
+            avatar: const Icon(Icons.search_rounded),
+            label: Text(l10n.mornyeSearch),
+            onPressed: () => ShellNavigationService.requestSearch(),
+          ),
+          ActionChip(
+            avatar: const Icon(Icons.library_music_outlined),
+            label: Text(l10n.navLibrary),
+            onPressed: () =>
+                ShellNavigationService.requestTab(ShellTab.library),
+          ),
+          ActionChip(
+            avatar: const Icon(Icons.download_rounded),
+            label: Text(l10n.libraryDownloads),
+            onPressed: () => _openHomeDownloads(context),
+          ),
+          ActionChip(
+            avatar: const Icon(Icons.podcasts),
+            label: Text(l10n.podcastTitle),
+            onPressed: () =>
+                pushPage<void>(context, (_) => const PodcastsScreen()),
+          ),
+        ],
+      ),
     );
   }
 

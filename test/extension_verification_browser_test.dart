@@ -288,7 +288,11 @@ void main() {
       addTearDown(container.dispose);
       await container
           .read(trackProvider.notifier)
-          .customSearch('sample-provider', 'fallback verification');
+          .customSearch(
+            'sample-provider',
+            'fallback verification',
+            allowVerificationRetry: true,
+          );
       final state = container.read(trackProvider);
       expect(state.error, isNull);
       expect(state.isLoading, isFalse);

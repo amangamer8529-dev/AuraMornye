@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mornye/models/extension.dart';
 import 'package:mornye/models/settings.dart';
 import 'package:mornye/services/platform_bridge.dart';
+import 'package:mornye/services/provider_quality.dart';
 import 'package:mornye/services/extension_storage_service.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/file_access.dart';

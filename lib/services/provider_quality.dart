@@ -14,8 +14,9 @@ int audioQualityRank(String? quality) {
     return 4000;
   }
   if (RegExp(r'(^|_)(HI_RES|HIRES|24_BIT)(_|$)').hasMatch(value)) return 3000;
-  if (RegExp(r'(^|_)(LOSSLESS|FLAC|ALAC|WAV|PCM)(_|$)').hasMatch(value))
+  if (RegExp(r'(^|_)(LOSSLESS|FLAC|ALAC|WAV|PCM)(_|$)').hasMatch(value)) {
     return 2000;
+  }
   final rate = RegExp(
     r'(?:^|_)(64|96|128|160|192|224|256|320)(?:_?KBPS|_|$)',
   ).firstMatch(value);

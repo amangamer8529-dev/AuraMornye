@@ -55,58 +55,107 @@ class FroggyStreams extends ConsumerWidget {
         ),
       );
     }
+    final quickCount = songs.length > 6 ? 6 : songs.length;
+    final columns = MediaQuery.sizeOf(context).width >= 720 ? 3 : 2;
+    Widget heading(String label) => SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+        child: Text(
+          label,
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+        ),
+      ),
+    );
     return SliverMainAxisGroup(
       slivers: [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
-            child: Text(
-              query.isEmpty
-                  ? context.l10n.streamTrending
-                  : context.l10n.streamSongs,
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-            ),
-          ),
-        ),
-        if (shelf)
-          SliverToBoxAdapter(
-            child: SizedBox(
-              height: 158,
-              child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                scrollDirection: Axis.horizontal,
-                itemCount: songs.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 14),
-                itemBuilder: (_, i) =>
-                    _StreamTile(songs: songs, index: i, shelf: true),
+        if (shelf) ...[
+          heading(context.l10n.streamTrending),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            sliver: SliverGrid(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                mainAxisExtent: 72,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+              ),
+              delegate: SliverChildBuilderDelegate(
+                (_, i) => _StreamTile(
+                  key: ValueKey(songs[i].id),
+                  songs: songs,
+                  index: i,
+                  compact: true,
+                ),
+                childCount: quickCount,
               ),
             ),
-          )
-        else
+          ),
+          if (songs.length > quickCount) ...[
+            heading(context.l10n.streamSongs),
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: 180,
+                child: ListView.separated(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  scrollDirection: Axis.horizontal,
+                  itemCount: songs.length - quickCount,
+                  separatorBuilder: (_, _) => const SizedBox(width: 14),
+                  itemBuilder: (_, i) => _StreamTile(
+                    key: ValueKey(songs[i + quickCount].id),
+                    songs: songs,
+                    index: i + quickCount,
+                    shelf: true,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ] else ...[
+          heading(
+            query.isEmpty
+                ? context.l10n.streamTrending
+                : context.l10n.streamSongs,
+          ),
           SliverList.builder(
             itemCount: songs.length,
-            itemBuilder: (_, i) => _StreamTile(songs: songs, index: i),
+            itemBuilder: (_, i) =>
+                _StreamTile(key: ValueKey(songs[i].id), songs: songs, index: i),
           ),
+        ],
       ],
     );
   }
 }
 
-class _StreamTile extends ConsumerWidget {
+class _StreamTile extends ConsumerStatefulWidget {
   const _StreamTile({
+    super.key,
     required this.songs,
     required this.index,
     this.shelf = false,
+    this.compact = false,
   });
 
   final List<Track> songs;
   final int index;
   final bool shelf;
+  final bool compact;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_StreamTile> createState() => _StreamTileState();
+}
+
+class _StreamTileState extends ConsumerState<_StreamTile> {
+  bool _resolving = false;
+  List<Track> get songs => widget.songs;
+  int get index => widget.index;
+  bool get shelf => widget.shelf;
+  bool get compact => widget.compact;
+
+  @override
+  Widget build(BuildContext context) {
     final song = songs[index];
     final source = song.streamUrl!;
     final playback = ref.watch(
@@ -117,9 +166,13 @@ class _StreamTile extends ConsumerWidget {
     final active = playback.isCurrent;
 
     Future<void> play() async {
+      if (_resolving) return;
+      final selectedSongs = songs;
+      final selectedIndex = index;
       final selection = InstantStreamService.beginSelection();
       FocusManager.instance.primaryFocus?.unfocus();
       final player = ref.read(musicPlayerControllerProvider);
+      setState(() => _resolving = true);
       try {
         if (active) {
           await player.togglePlayPause(playback.isPlaying);
@@ -129,46 +182,58 @@ class _StreamTile extends ConsumerWidget {
           throw StateError('Player unavailable');
         }
         if (!context.mounted ||
-            !InstantStreamService.isCurrentSelection(selection))
+            !InstantStreamService.isCurrentSelection(selection)) {
           return;
+        }
         final candidates = await InstantStreamService.candidates(
           song,
           ref.read(extensionProvider),
         );
         if (!context.mounted ||
-            !InstantStreamService.isCurrentSelection(selection))
+            !InstantStreamService.isCurrentSelection(selection)) {
           return;
+        }
         for (final candidate in candidates) {
           try {
             await player.playAll([
-              for (var i = 0; i < songs.length; i++)
-                if (i == index)
+              for (var i = 0; i < selectedSongs.length; i++)
+                if (i == selectedIndex)
                   playableFromTrack(
                     candidate.track,
                     candidate.url,
                     mediaId: source,
                   )
                 else
-                  playableFromTrack(songs[i], songs[i].streamUrl!),
-            ], initialIndex: index);
+                  playableFromTrack(
+                    selectedSongs[i],
+                    selectedSongs[i].streamUrl!,
+                  ),
+            ], initialIndex: selectedIndex);
             return;
           } catch (_) {
             if (!context.mounted ||
-                !InstantStreamService.isCurrentSelection(selection))
+                !InstantStreamService.isCurrentSelection(selection)) {
               return;
+            }
           }
         }
         throw StateError('No matching stream could start');
       } catch (_) {
         if (!context.mounted) return;
         showAppSnackBar(context, content: Text(context.l10n.streamCannotPlay));
+      } finally {
+        if (mounted) setState(() => _resolving = false);
       }
     }
 
     final art = ClipRRect(
       borderRadius: BorderRadius.circular(shelf ? 14 : 9),
       child: SizedBox.square(
-        dimension: shelf ? 108 : 50,
+        dimension: shelf
+            ? 128
+            : compact
+            ? 48
+            : 50,
         child: PlayerArtwork(
           artUri: song.coverUrl,
           colorScheme: colors,
@@ -177,7 +242,7 @@ class _StreamTile extends ConsumerWidget {
         ),
       ),
     );
-    final transport = playback.isLoading
+    final transport = (_resolving || playback.isLoading)
         ? const SizedBox.square(
             dimension: 18,
             child: CircularProgressIndicator(strokeWidth: 2),
@@ -202,6 +267,37 @@ class _StreamTile extends ConsumerWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
+    if (compact) {
+      return Material(
+        color: active ? colors.primaryContainer : colors.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(13),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: play,
+          child: Padding(
+            padding: const EdgeInsets.all(7),
+            child: Row(
+              children: [
+                art,
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Flexible(child: title),
+                      Flexible(child: artist),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 2),
+                SizedBox(width: 24, child: transport),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     if (!shelf) {
       return ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
@@ -213,7 +309,7 @@ class _StreamTile extends ConsumerWidget {
       );
     }
     return SizedBox(
-      width: 108,
+      width: 128,
       child: InkWell(
         onTap: play,
         borderRadius: BorderRadius.circular(14),
