@@ -67,10 +67,16 @@ class InstantStreamService {
     final video = RecordingLinks.youtubeId(stream);
     if (stream == null || video != null) {
       if (!Platform.isAndroid) return false;
-      final selected = video == null ? track : track.copyWith(streamUrl: stream);
-      unawaited(Navigator.of(context, rootNavigator: true).push<void>(
-        MaterialPageRoute<void>(builder: (_) => RecordingPlayer(track: selected)),
-      ));
+      final selected = video == null
+          ? track
+          : track.copyWith(streamUrl: stream);
+      unawaited(
+        Navigator.of(context, rootNavigator: true).push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => RecordingPlayer(track: selected),
+          ),
+        ),
+      );
       return true;
     }
     try {

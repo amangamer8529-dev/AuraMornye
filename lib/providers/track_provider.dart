@@ -401,14 +401,20 @@ class TrackNotifier extends Notifier<TrackState> {
     try {
       final includeExtensions = settings.useExtensionProviders;
 
-      final allowCatalog = Platform.isAndroid &&
-          settings.usesBuiltInPlayer && (requestFilter == null || requestFilter == 'track') &&
-          !query.contains('://') && !query.startsWith('spotify:');
+      final allowCatalog =
+          Platform.isAndroid &&
+          settings.usesBuiltInPlayer &&
+          (requestFilter == null || requestFilter == 'track') &&
+          !query.contains('://') &&
+          !query.startsWith('spotify:');
       List<Map<String, dynamic>> metadataTrackResults;
       try {
-        metadataTrackResults = await PlatformBridge.searchTracksWithMetadataProviders(
-          query, limit: 20, includeExtensions: includeExtensions,
-        );
+        metadataTrackResults =
+            await PlatformBridge.searchTracksWithMetadataProviders(
+              query,
+              limit: 20,
+              includeExtensions: includeExtensions,
+            );
       } catch (_) {
         if (!allowCatalog) rethrow;
         metadataTrackResults = const [];

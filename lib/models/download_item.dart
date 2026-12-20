@@ -152,8 +152,7 @@ class DownloadItem {
       DownloadErrorType.network => 'Connection failed, check your internet',
       DownloadErrorType.permission =>
         'Cannot write to folder, check storage permission',
-      DownloadErrorType.verificationRequired =>
-        downloadSourceUnavailable,
+      DownloadErrorType.verificationRequired => downloadSourceUnavailable,
       _ => error ?? 'An error occurred',
     };
   }

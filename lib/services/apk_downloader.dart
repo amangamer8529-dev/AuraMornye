@@ -15,6 +15,7 @@ enum ApkInstallResult {
   launched,
   permission,
   invalid,
+  storage,
   signerMismatch,
   notNewer,
   retry,
@@ -26,6 +27,15 @@ class ApkDownloader {
   static const _updates = MethodChannel('com.amangamer.froggy/updates');
   static const _streamIdleTimeout = Duration(seconds: 60);
   static const _progressInterval = Duration(milliseconds: 500);
+
+  static Future<Directory> _updateDirectory() async {
+    if (Platform.isAndroid) {
+      final path = await _updates.invokeMethod<String>('directory');
+      if (path == null || path.isEmpty) throw const FileSystemException();
+      return Directory(path);
+    }
+    return Directory('${(await getTemporaryDirectory()).path}/froggy-updates');
+  }
 
   static Future<String?> downloadApk({
     required String url,
@@ -46,9 +56,7 @@ class ApkDownloader {
     IOSink? sink;
 
     try {
-      final dir =
-          downloadDirectory ??
-          Directory('${(await getTemporaryDirectory()).path}/froggy-updates');
+      final dir = downloadDirectory ?? await _updateDirectory();
       await dir.create(recursive: true);
 
       final safeVersion = version.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
@@ -84,6 +92,18 @@ class ApkDownloader {
         if (await metadataFile.exists()) await metadataFile.delete();
       }
 
+      Future<String?> restart() async {
+        await _discardPartial(partFile, metadataFile);
+        return downloadApk(
+          url: url,
+          version: version,
+          expectedSha256: expectedSha256,
+          onProgress: onProgress,
+          downloadDirectory: dir,
+          client: effectiveClient,
+        );
+      }
+
       final request = http.Request('GET', uri);
       if (resumeOffset > 0) {
         request.headers['Range'] = 'bytes=$resumeOffset-';
@@ -97,21 +117,14 @@ class ApkDownloader {
       final isResume = resumeOffset > 0 && response.statusCode == 206;
       if (response.statusCode == 206 &&
           !_contentRangeStartsAt(response, resumeOffset)) {
-        _log.w('Server returned an invalid Content-Range; clearing partial');
+        await response.stream.drain<void>().timeout(_streamIdleTimeout);
+        if (resumeOffset > 0) return await restart();
         await _discardPartial(partFile, metadataFile);
         return null;
       }
       if (response.statusCode == 416 && resumeOffset > 0) {
-        await response.stream.drain<void>();
-        await _discardPartial(partFile, metadataFile);
-        return await downloadApk(
-          url: url,
-          version: version,
-          expectedSha256: expectedSha256,
-          onProgress: onProgress,
-          downloadDirectory: dir,
-          client: effectiveClient,
-        );
+        await response.stream.drain<void>().timeout(_streamIdleTimeout);
+        return await restart();
       }
       if (response.statusCode == 416) {
         _log.w('Server rejected the saved download range; clearing partial');
@@ -163,6 +176,7 @@ class ApkDownloader {
         return null;
       }
       if (!await _looksLikeApk(partFile)) {
+        if (isResume) return await restart();
         _log.e('Downloaded update is not a valid APK/ZIP payload');
         await _discardPartial(partFile, metadataFile);
         return null;
@@ -171,6 +185,7 @@ class ApkDownloader {
       if (expected.isNotEmpty) {
         final actual = await _hashApk(partFile);
         if (actual != expected) {
+          if (isResume) return await restart();
           _log.e('APK SHA-256 verification failed');
           await _discardPartial(partFile, metadataFile);
           return null;

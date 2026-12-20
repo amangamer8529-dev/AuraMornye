@@ -204,6 +204,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
       _installerOpened = status == ApkInstallResult.launched;
       _notice = switch (status) {
         ApkInstallResult.launched => l10n.updateConfirmAndroid,
+        ApkInstallResult.storage => l10n.updateStorage,
         ApkInstallResult.permission => l10n.updateAllowFroggy,
         ApkInstallResult.invalid => l10n.updateInvalidApk,
         ApkInstallResult.signerMismatch => l10n.updateSigningMismatch,

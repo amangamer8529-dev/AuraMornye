@@ -111,10 +111,7 @@ void main() {
         '($mornye)', (tester) async {
       final container = await _pumpPage(tester, mornye: mornye);
       final rowLeft = tester.getTopLeft(find.text('Extension Repo')).dx;
-      for (final title in [
-        'Startup tab',
-        'Update Channel',
-      ]) {
+      for (final title in ['Startup tab', 'Update Channel']) {
         expect(tester.getTopLeft(find.text(title)).dx, rowLeft, reason: title);
       }
 

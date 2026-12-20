@@ -457,7 +457,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       iconColor: Colors.grey,
       title: l10n.settingsAbout,
       subtitle: '${l10n.aboutVersion} ${AppInfo.displayVersion}',
-      keywords: const ['version', 'license', 'contributor'],
+      keywords: const ['version', 'license', AppInfo.mobileAuthor],
       searchEntries: searchCatalog.about,
       pageBuilder: () => const AboutPage(),
     );
@@ -476,7 +476,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
         _Group(destinations: [appearance, playback]),
       ],
       _Group(destinations: [app, ?keyboard, cache, backup]),
-      // Support sits with the pages about the app, after the settings.
       _Group(destinations: [logs, about]),
     ];
     // The list changes with the player choice; the open category stays open.

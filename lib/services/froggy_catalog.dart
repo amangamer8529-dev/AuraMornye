@@ -8,27 +8,40 @@ class FroggyCatalog {
   const FroggyCatalog(this.client);
   final http.Client client;
 
-  static String normalized(String s) => s.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+  static String normalized(String s) =>
+      s.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
   static String? isrc(String? code) {
     final value = (code ?? '').replaceAll('-', '').trim().toUpperCase();
-    return RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$').hasMatch(value) ? value : null;
+    return RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$').hasMatch(value)
+        ? value
+        : null;
   }
 
   static bool sameRecording(Track wanted, Track found) {
     if (wanted.isCollection || found.isCollection) return false;
     final a = isrc(wanted.isrc), b = isrc(found.isrc);
     if (a != null && b != null) return a == b;
-    if (wanted.name.trim().isEmpty || wanted.artistName.trim().isEmpty ||
+    if (wanted.name.trim().isEmpty ||
+        wanted.artistName.trim().isEmpty ||
         normalized(wanted.name) != normalized(found.name) ||
-        normalized(wanted.artistName) != normalized(found.artistName)) return false;
-    return wanted.duration <= 0 || found.duration <= 0 ||
+        normalized(wanted.artistName) != normalized(found.artistName)) {
+      return false;
+    }
+    return wanted.duration <= 0 ||
+        found.duration <= 0 ||
         (wanted.duration - found.duration).abs() <= 4;
   }
 
-  Future<Map<String, dynamic>> _get(String path, [Map<String, String>? query]) async {
-    final response = await client.get(Uri.https('api.deezer.com', path, query))
+  Future<Map<String, dynamic>> _get(
+    String path, [
+    Map<String, String>? query,
+  ]) async {
+    final response = await client
+        .get(Uri.https('api.deezer.com', path, query))
         .timeout(const Duration(seconds: 5));
-    if (response.statusCode != 200) throw http.ClientException('Catalog unavailable');
+    if (response.statusCode != 200) {
+      throw http.ClientException('Catalog unavailable');
+    }
     final json = jsonDecode(utf8.decode(response.bodyBytes));
     if (json is! Map<String, dynamic> || json['error'] != null) {
       throw const FormatException('Unexpected catalog result');
@@ -41,18 +54,36 @@ class FroggyCatalog {
     final id = data['id']?.toString() ?? '';
     final title = data['title'];
     final duration = data['duration'];
-    if (!RegExp(r'^\d+$').hasMatch(id) || artist is! Map || album is! Map ||
-        title is! String || title.trim().isEmpty ||
-        duration is! num || duration <= 0) return null;
+    if (!RegExp(r'^\d+$').hasMatch(id) ||
+        artist is! Map ||
+        album is! Map ||
+        title is! String ||
+        title.trim().isEmpty ||
+        duration is! num ||
+        duration <= 0) {
+      return null;
+    }
     final name = artist['name']?.toString().trim() ?? '';
     if (name.isEmpty) return null;
-    final image = Uri.tryParse((album['cover_big'] ?? album['cover_medium'] ?? '').toString());
+    final image = Uri.tryParse(
+      (album['cover_big'] ?? album['cover_medium'] ?? '').toString(),
+    );
     return Track(
-      id: 'deezer:$id', deezerId: id, source: 'deezer',
-      name: title.trim(), artistName: name,
+      id: 'deezer:$id',
+      deezerId: id,
+      source: 'deezer',
+      name: title.trim(),
+      artistName: name,
       albumName: album['title']?.toString() ?? '',
-      coverUrl: image != null && image.scheme == 'https' && image.host.isNotEmpty && image.userInfo.isEmpty ? image.toString() : null,
-      duration: duration.round(), isrc: isrc(data['isrc']?.toString()),
+      coverUrl:
+          image != null &&
+              image.scheme == 'https' &&
+              image.host.isNotEmpty &&
+              image.userInfo.isEmpty
+          ? image.toString()
+          : null,
+      duration: duration.round(),
+      isrc: isrc(data['isrc']?.toString()),
       explicit: data['explicit_lyrics'] == true,
     );
   }
@@ -74,16 +105,23 @@ class FroggyCatalog {
   Future<String?> lookupIsrc(Track track) async {
     final known = isrc(track.isrc);
     if (known != null) return known;
-    String? id = track.deezerId ?? (track.id.startsWith('deezer:') ? track.id.substring(7) : null);
+    String? id =
+        track.deezerId ??
+        (track.id.startsWith('deezer:') ? track.id.substring(7) : null);
     if (id == null && track.source?.toLowerCase() == 'deezer') id = track.id;
     if (id == null || !RegExp(r'^\d+$').hasMatch(id)) {
       final artist = track.artistName, title = track.name;
       final matches = await songs('artist:"$artist" track:"$title"');
-      id = matches.where((found) => sameRecording(track,found)).firstOrNull?.deezerId;
+      id = matches
+          .where((found) => sameRecording(track, found))
+          .firstOrNull
+          ?.deezerId;
     }
     if (id == null) return null;
     final found = _track(await _get('/track/$id'));
-    if (found == null || found.deezerId != id || !sameRecording(track,found)) return null;
+    if (found == null || found.deezerId != id || !sameRecording(track, found)) {
+      return null;
+    }
     return found.isrc;
   }
 

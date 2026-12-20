@@ -447,6 +447,7 @@
   "updateInstallAgain": "Instal pembaruan",
   "updateConfirmAndroid": "Konfirmasikan pembaruan di Android. Ketuk Instal pembaruan untuk membuka penginstal lagi.",
   "updateAllowFroggy": "Izinkan Froggy menginstal aplikasi di setelan Android, lalu coba lagi.",
+  "updateStorage": "Kosongkan sebagian ruang lalu ketuk Instal pembaruan lagi.",
   "updateInvalidApk": "Froggy tidak dapat memverifikasi APK ini. Periksa pembaruan lagi.",
   "updateSigningMismatch": "Kunci penandatanganan berbeda. Cadangkan pustaka sebelum mengganti aplikasi lama.",
   "updateOldPackage": "APK ini sudah terinstal atau lebih lama dari versi saat ini.",

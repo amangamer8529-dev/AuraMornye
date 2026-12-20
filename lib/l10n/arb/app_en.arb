@@ -873,6 +873,7 @@
   "updateInstallAgain": "Install update",
   "updateConfirmAndroid": "Confirm the update in Android. If you closed the installer, tap Install update to reopen it.",
   "updateAllowFroggy": "Allow Froggy to install apps in Android settings, then tap Install update.",
+  "updateStorage": "Free up some space, then tap Install update again.",
   "updateInvalidApk": "Froggy could not verify this APK. Check for updates again.",
   "updateSigningMismatch": "This update uses a different signing key. Back up your library before replacing the old installation.",
   "updateOldPackage": "This APK is already installed or older than your current version.",

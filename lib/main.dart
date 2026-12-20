@@ -142,6 +142,7 @@ void main() {
         yield LicenseEntryWithLineBreaks(
           const [AppInfo.appName],
           '${AppInfo.copyright}\n\n${AppInfo.license}\n\n'
+          '${await rootBundle.loadString('NOTICE')}\n\n'
           '${await rootBundle.loadString('LICENSE')}\n\n'
           '${await rootBundle.loadString('COPYING')}',
         );

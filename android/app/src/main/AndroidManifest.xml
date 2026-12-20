@@ -52,6 +52,8 @@
             android:value="com.zarz.mornye.MornyeCastOptionsProvider" />
         <!-- Presence uses RPC only; do not expose unused SDK voice/auth components. -->
         <service android:name="com.discord.socialsdk.ForegroundService" tools:node="remove" />
+        <receiver android:name="com.zarz.mornye.FroggyInstallStatusReceiver"
+            android:exported="false" />
         <activity android:name="com.discord.socialsdk.AuthenticationActivity" tools:node="remove" />
         <activity
             android:name=".AudioOutputActivity"

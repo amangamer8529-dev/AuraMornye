@@ -1,4 +1,4 @@
-name: Verify Froggy playback
+name: Verify in-app Android update
 on:
   push:
     branches: [froggy/player-checks]
@@ -7,18 +7,121 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 19
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Test artist, recording and official video metadata
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          channel: stable
+          flutter-version-file: .fvmrc
+          cache: true
+      - name: Compile both sides of an isolated update with the production installer
         run: |
+          set -euo pipefail
+          root=$PWD
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/maven.gradle" <<'GRADLE'
+          beforeSettings { settings ->
+            settings.pluginManagement.repositories {
+              mavenCentral()
+              google()
+              gradlePluginPortal()
+            }
+          }
+          GRADLE
+          project="$RUNNER_TEMP/froggy"
+          flutter create --no-pub --project-name froggy --org com.amangamer --platforms android "$project"
+          cd "$project"
+          cp "$root/android/gradle/wrapper/gradle-wrapper.properties" android/gradle/wrapper/gradle-wrapper.properties
+          kt=android/app/src/main/kotlin/com/amangamer/froggy
+          for file in "$root"/android/app/src/main/kotlin/com/zarz/mornye/FroggyUpdate*.kt; do
+            sed 's/^package com.zarz.mornye/package com.amangamer.froggy/' "$file" >"$kt/$(basename "$file")"
+          done
+          sed -i 's|<application|<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/><application|;s|</application>|<receiver android:name=".FroggyInstallStatusReceiver" android:exported="false"/></application>|' android/app/src/main/AndroidManifest.xml
+          cat > "$kt/MainActivity.kt" <<'KT'
+          package com.amangamer.froggy
+          import io.flutter.embedding.android.FlutterFragmentActivity
+          import io.flutter.embedding.engine.FlutterEngine
+          import kotlinx.coroutines.CoroutineScope
+          import kotlinx.coroutines.Dispatchers
+          import kotlinx.coroutines.SupervisorJob
+          class MainActivity : FlutterFragmentActivity() {
+              internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+              private val installer = FroggyUpdateInstaller(this)
+              override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+                  super.configureFlutterEngine(flutterEngine)
+                  installer.attach(flutterEngine.dartExecutor.binaryMessenger)
+              }
+              override fun onDestroy() {
+                  installer.detach()
+                  super.onDestroy()
+              }
+          }
+          KT
+          cat > lib/main.dart <<'DART'
+          import 'package:flutter/material.dart';
+          import 'package:flutter/services.dart';
+          void main() => runApp(const MaterialApp(home: TestPage()));
+          class TestPage extends StatelessWidget {
+            const TestPage({super.key});
+            @override
+            Widget build(BuildContext context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () async {
+                    const c = MethodChannel('com.amangamer.froggy/updates');
+                    final d = await c.invokeMethod<String>('directory');
+                    final result = await c.invokeMethod<String>('install',{'version':'5.6.1','path':'$d/Froggy-5.6.1.apk'});
+                    debugPrint('FROGGY_INSTALL $result');
+                  },
+                  child: const Text('Install update'),
+                ),
+              ),
+            );
+          }
+          DART
+          echo 'dependencies { implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0") }' >> android/app/build.gradle.kts
+          flutter pub get >/dev/null
+          for ver in 0 1; do
+            flutter build apk --debug --target-platform android-x64 --build-name="5.6.$ver" --build-number="$((189+ver))" >/tmp/froggy-build-log 2>&1 || { tail -70 /tmp/froggy-build-log; exit 1; }
+            cp build/app/outputs/flutter-apk/app-debug.apk "/tmp/test$ver.apk"
+          done
+      - name: Tap Install update and confirm the real Android 14 system prompt
+        run: |
+          set -euo pipefail
+          source <(sed '/^adb install upgrade-test.apk/,$d' scripts/verify_froggy_upgrade.sh)
+          app=com.amangamer.froggy
+          adb install /tmp/test0.apk
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          adb shell appops set "$app" REQUEST_INSTALL_PACKAGES allow
+          adb shell run-as "$app" mkdir -p cache/froggy-updates files
+          adb shell run-as "$app" touch files/library-marker
+          adb exec-in run-as "$app" sh -c "'cat >cache/froggy-updates/Froggy-5.6.1.apk'" < /tmp/test1.apk
+          adb shell run-as "$app" ls -l cache/froggy-updates/
+          adb logcat -c
+          adb shell am start -W -n "$app/.MainActivity"
+          sleep 8
+          adb shell input tap 540 1140
+          sleep 9
+          adb logcat -d -s flutter:I Froggy:W AndroidRuntime:E PackageInstaller:E | tail -35 | cut -c1-205
+          adb shell uiautomator dump /sdcard/window.xml
+          adb exec-out cat /sdcard/window.xml > /tmp/window.xml
           python3 - <<'PY'
-          import requests
-          for artist,track in [('Sia','Cheap Thrills'),('Alan Walker','Faded'),('Coldplay','Yellow'),('Pritam','Kesariya'),('The Weeknd','Save Your Tears'),('Imagine Dragons','Believer')]:
-            try:
-              r=requests.get("https://www.theaudiodb.com/api/v1/json/123/searchtrack.php",params={'s':artist,'t':track},timeout=6)
-              print('TRACK',artist,track,r.status_code,[(i.get('strArtist'),i.get('strTrack'),i.get('strMusicVid'),i.get('intDuration'),i.get('strISRC')) for i in (r.json().get('track') or [])][:2])
-            except Exception as e: print('MISS',artist,str(e)[:55])
+          import xml.etree.ElementTree as ET,re,subprocess
+          for node in ET.parse('/tmp/window.xml').iter('node'):
+              t=node.get('text','').strip()
+              if t:print(t[:144])
+              if t.lower() in ('update','install') and 'packageinstaller' in node.get('package',''):
+                  x,y,r,b=map(int,re.findall(r'\d+',node.get('bounds')))
+                  subprocess.run(['adb','shell','input','tap',str((x+r)//2),str((y+b)//2)],check=True)
+                  break
+          else:raise SystemExit('No Android confirmation prompt')
           PY
+          sleep 12
+          adb shell dumpsys package "$app" | grep -E 'versionName=|versionCode='
+          adb shell dumpsys package "$app" | grep 'versionName=5.6.1'
+          adb shell run-as "$app" ls files/library-marker
+          echo 'PASS: Froggy launched the system installer from its own update button and Android preserved the data file.'

@@ -44,9 +44,12 @@ void downloadSingleTrack(
   }
 
   final configured = resolveEffectiveDownloadService(
-      settings.defaultService, ref.read(extensionProvider));
+    settings.defaultService,
+    ref.read(extensionProvider),
+  );
   if (forceQualityPicker ||
-      (settings.askQualityBeforeDownload && (!useSavedQuality || configured.isEmpty))) {
+      (settings.askQualityBeforeDownload &&
+          (!useSavedQuality || configured.isEmpty))) {
     // A context menu may be disposed before the quality picker is submitted.
     final container = ProviderScope.containerOf(context, listen: false);
     DownloadServicePicker.show(

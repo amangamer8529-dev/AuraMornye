@@ -11,7 +11,7 @@ void main() {
   setUp(() => debugDesktopPlatformOverride = true);
   tearDown(() => debugDesktopPlatformOverride = null);
 
-  testWidgets('the form lists translators as names in two columns', (
+  testWidgets('About shows Froggy, SuperAMAN, version and license access', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1200, 2400);
@@ -36,27 +36,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Plain 13 pt names, no chips: the first two share a line, side by
-    // side.
-    final first = find.text('Pedro Marcondes');
-    final second = find.text('Credits 125');
-    expect(tester.widget<Text>(first).style?.fontSize, 13);
-    expect(tester.getTopLeft(first).dy, tester.getTopLeft(second).dy);
-    expect(
-      tester.getTopLeft(second).dx,
-      greaterThan(tester.getTopRight(first).dx),
-    );
-    final scheme = Theme.of(tester.element(first)).colorScheme;
-    expect(
-      find.ancestor(
-        of: first,
-        matching: find.byWidgetPredicate(
-          (widget) =>
-              widget is Material && widget.color == scheme.secondaryContainer,
-        ),
-      ),
-      findsNothing,
-    );
+    expect(find.text('Froggy'), findsOneWidget);
+    expect(find.textContaining('Created by SuperAMAN'), findsWidgets);
+    expect(find.text('Contributors'), findsNothing);
+    expect(find.text('Translators'), findsNothing);
+    expect(find.text('Special Thanks'), findsNothing);
+    expect(find.text('LGPL-3.0-only'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

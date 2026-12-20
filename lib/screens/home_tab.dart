@@ -580,7 +580,9 @@ class _HomeTabState extends ConsumerState<HomeTab>
       extState.extensions,
     );
 
-    if (searchProvider == null || searchProvider.isEmpty) return settings.usesBuiltInPlayer;
+    if (searchProvider == null || searchProvider.isEmpty) {
+      return Platform.isAndroid && settings.usesBuiltInPlayer;
+    }
 
     final extension = extState.extensions
         .where((e) => e.id == searchProvider && e.enabled)
@@ -1023,7 +1025,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
         _showsSearch &&
         !searchToolbar &&
         !isSearchProviderLoading &&
-        !builtIn &&
+        !(Platform.isAndroid && builtIn) &&
         !hasSearchProvider &&
         !hasHomeFeedExtension &&
         !hasExploreContent;
@@ -1156,8 +1158,12 @@ class _HomeTabState extends ConsumerState<HomeTab>
               AppRefreshIndicator.sliver(enabled: showExplore || showFeedError),
               if (_showsHome) const SliverToBoxAdapter(child: AppCrashBanner()),
               if (_showsSearch && !searchToolbar) _buildSearchBarSliver(),
-              if (_showsHome && builtIn && Platform.isAndroid &&
-                  !ref.watch(homeOfflineProvider.select((s) => s.value ?? false)))
+              if (_showsHome &&
+                  builtIn &&
+                  Platform.isAndroid &&
+                  !ref.watch(
+                    homeOfflineProvider.select((s) => s.value ?? false),
+                  ))
                 const SliverToBoxAdapter(child: FroggySpotlight()),
               _buildHomeIntroSliver(
                 sectionMotion: sectionMotion,
@@ -1189,9 +1195,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
                     ),
                   ),
                 ),
-              if (showRecentAccess &&
-                  !showLibraryResults &&
-                  !showLibraryPrompt)
+              if (showRecentAccess && !showLibraryResults && !showLibraryPrompt)
                 _buildRecentAccessSliver(colorScheme: colorScheme),
               if (showLibraryResults) _buildLibrarySearchSliver(),
               if (showLibraryPrompt) _buildLibraryPromptSliver(),

@@ -83,65 +83,62 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test(
-    'active transfers restart but blocked sources remain failed',
-    () async {
-      final store = _Store();
-      var items = [
-        _item(
-          'waiting',
-          status: DownloadStatus.downloading,
-        ).copyWith(errorType: DownloadErrorType.verificationRequired),
-        _item(
-          'timeout',
-          status: DownloadStatus.failed,
-        ).copyWith(errorType: DownloadErrorType.verificationRequired),
-        _item(
-          'unavailable',
-          status: DownloadStatus.failed,
-        ).copyWith(errorType: DownloadErrorType.notFound, error: 'No match'),
-        _item('done', status: DownloadStatus.completed),
-        _item('cancelled', status: DownloadStatus.skipped),
-      ];
-      DownloadQueuePersistence create() => DownloadQueuePersistence(
-        currentItems: () => items,
-        onError: (error) => fail('$error'),
-        loadRows: store.load,
-        applyChanges: store.apply,
-      );
-      final first = create();
-      await first.flush(requireDurable: true);
-      first.dispose();
-      items = [];
-      final restarted = create();
-      addTearDown(restarted.dispose);
-      items = await restarted.restore();
-      expect(items.map((item) => item.id), [
+  test('active transfers restart but blocked sources remain failed', () async {
+    final store = _Store();
+    var items = [
+      _item(
         'waiting',
+        status: DownloadStatus.downloading,
+      ).copyWith(errorType: DownloadErrorType.verificationRequired),
+      _item(
         'timeout',
+        status: DownloadStatus.failed,
+      ).copyWith(errorType: DownloadErrorType.verificationRequired),
+      _item(
         'unavailable',
-        'cancelled',
-      ]);
-      expect(items.map((item) => item.status), [
-        DownloadStatus.queued,
-        DownloadStatus.failed,
-        DownloadStatus.failed,
-        DownloadStatus.skipped,
-      ]);
-      expect(items[2].errorType, DownloadErrorType.notFound);
-      expect(items[2].error, 'No match');
-      expect(store.rows['timeout']!['status'], 'failed');
-      expect(store.rows['unavailable']!['status'], 'failed');
-      // Dismissing the failed song removes it for good.
-      items = [
-        for (final item in items)
-          if (item.id != 'unavailable') item,
-      ];
-      await restarted.flush(requireDurable: true);
-      expect(store.rows.keys, isNot(contains('unavailable')));
-      expect(items.first.qualityOverride, 'HI_RES');
-    },
-  );
+        status: DownloadStatus.failed,
+      ).copyWith(errorType: DownloadErrorType.notFound, error: 'No match'),
+      _item('done', status: DownloadStatus.completed),
+      _item('cancelled', status: DownloadStatus.skipped),
+    ];
+    DownloadQueuePersistence create() => DownloadQueuePersistence(
+      currentItems: () => items,
+      onError: (error) => fail('$error'),
+      loadRows: store.load,
+      applyChanges: store.apply,
+    );
+    final first = create();
+    await first.flush(requireDurable: true);
+    first.dispose();
+    items = [];
+    final restarted = create();
+    addTearDown(restarted.dispose);
+    items = await restarted.restore();
+    expect(items.map((item) => item.id), [
+      'waiting',
+      'timeout',
+      'unavailable',
+      'cancelled',
+    ]);
+    expect(items.map((item) => item.status), [
+      DownloadStatus.queued,
+      DownloadStatus.failed,
+      DownloadStatus.failed,
+      DownloadStatus.skipped,
+    ]);
+    expect(items[2].errorType, DownloadErrorType.notFound);
+    expect(items[2].error, 'No match');
+    expect(store.rows['timeout']!['status'], 'failed');
+    expect(store.rows['unavailable']!['status'], 'failed');
+    // Dismissing the failed song removes it for good.
+    items = [
+      for (final item in items)
+        if (item.id != 'unavailable') item,
+    ];
+    await restarted.flush(requireDurable: true);
+    expect(store.rows.keys, isNot(contains('unavailable')));
+    expect(items.first.qualityOverride, 'HI_RES');
+  });
 
   test(
     'browser handoff flush reports disk failure and a later flush retries',
