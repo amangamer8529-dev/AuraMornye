@@ -47,14 +47,16 @@ class InstantStreamService {
       (extension.capabilities['streamPlayback'] == true ||
           _metadataReleases[extension.id] != extension.version);
 
+  // Without a recording ID, title, artist and duration are all necessary
+  // to establish a match. Never search every catalog for a bare feed title.
+  static bool _canMatch(Track track) =>
+      (track.isrc ?? '').trim().isNotEmpty ||
+      (track.duration > 0 &&
+          track.artistName.trim().isNotEmpty &&
+          track.name.trim().isNotEmpty);
+
   static Future<Track?> _publicMatch(Track track) async {
-    // An incomplete feed tile cannot be identified by title alone.
-    if ((track.isrc ?? '').trim().isEmpty &&
-        (track.duration <= 0 ||
-            track.artistName.trim().isEmpty ||
-            track.name.trim().isEmpty)) {
-      return null;
-    }
+    if (!_canMatch(track)) return null;
     final client = http.Client();
     try {
       final rows = await FroggyCatalog(client)
@@ -178,7 +180,9 @@ class InstantStreamService {
         enabled.where((ext) => ext.id == track.source).firstOrNull,
       ),
       for (final extension in enabled)
-        if (extension.id != track.source && _searchable(extension))
+        if (extension.id != track.source &&
+            _canMatch(track) &&
+            _searchable(extension))
           fromProvider(extension).timeout(_timeout, onTimeout: () => null),
     ]);
     final seen = <String>{};
@@ -208,6 +212,11 @@ class InstantStreamService {
     try {
       final streams = await candidates(track, providers);
       if (!current()) return true;
+      if (streams.isEmpty &&
+          !_canMatch(track) &&
+          !RecordingLookup.hasPlatformId(track)) {
+        return false;
+      }
       final player = ref.read(musicPlayerControllerProvider);
 
       Future<bool> play(Track song, String url) async {

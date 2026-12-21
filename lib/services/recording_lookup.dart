@@ -9,6 +9,14 @@ abstract final class RecordingLookup {
   static const youtube = 'ytmusic-spotiflac';
   static final _videoId = RegExp(r'^[a-zA-Z0-9_-]{11}$');
 
+  static bool _isSpotifyTrack(Track track) =>
+      (track.source == 'spotify-web' || track.source == 'spotify') &&
+      RegExp(r'^[a-zA-Z0-9]{22}$').hasMatch(track.id);
+
+  static bool hasPlatformId(Track track) =>
+      (track.source == youtube && _videoId.hasMatch(track.id)) ||
+      _isSpotifyTrack(track);
+
   static String? videoIdFromLink(String? value) {
     final uri = Uri.tryParse(value ?? '');
     if (uri == null ||
@@ -34,11 +42,7 @@ abstract final class RecordingLookup {
       return null;
     }
     if (track.source == youtube && _videoId.hasMatch(track.id)) return track.id;
-    final spotify =
-        (track.source == 'spotify-web' || track.source == 'spotify') &&
-            RegExp(r'^[a-zA-Z0-9]{22}$').hasMatch(track.id)
-        ? track.id
-        : '';
+    final spotify = _isSpotifyTrack(track) ? track.id : '';
     final isrc = track.isrc?.trim() ?? '';
     Future<String?> linkedVideo() async {
       if (spotify.isEmpty && isrc.isEmpty) return null;
