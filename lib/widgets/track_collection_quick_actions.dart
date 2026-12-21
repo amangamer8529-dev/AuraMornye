@@ -537,6 +537,19 @@ class _TrackOptionsSheet extends ConsumerWidget {
               padding: EdgeInsets.only(bottom: context.tokens.gapLg),
               child: SettingsGroup(
                 children: [
+                  SettingsItem(
+                    icon: Icons.download_rounded,
+                    title: context.l10n.dialogDownload,
+                    onTap: () {
+                      final root = Navigator.of(
+                        context,
+                        rootNavigator: true,
+                      ).context;
+                      Navigator.pop(context);
+                      onAction?.call(SuggestionAction.downloaded);
+                      downloadSingleTrack(root, ref, track);
+                    },
+                  ),
                   if (qualityVariantAction ==
                       QualityVariantMenuAction.playLocal)
                     SettingsItem(

@@ -438,7 +438,8 @@ void main() {
         deduplicateDownloads: false,
         searchViewMode: 'grid',
       );
-      const notice = 'No full stream is available from this source.';
+      const notice =
+          'No full recording found. Try a different version of this song.';
 
       await pumpSearchFixture(
         tester,

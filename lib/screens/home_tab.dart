@@ -246,13 +246,11 @@ class _HomeTabState extends ConsumerState<HomeTab>
       context.isMornye &&
       isDesktopPlatform;
   bool _searchesLibrary = false;
-  bool? _streamsSelected;
 
   bool get _streamSearch {
     if (!_showsSearch || _searchingLibrary) return false;
     final settings = ref.read(settingsProvider);
     if (!settings.usesBuiltInPlayer) return false;
-    if (_streamsSelected case final selected?) return selected;
     final extensions = ref.read(extensionProvider);
     return (extensions.isInitialized || extensions.error != null) &&
         (settings.searchProvider ?? '').isEmpty &&
@@ -261,22 +259,6 @@ class _HomeTabState extends ConsumerState<HomeTab>
           extensions.extensions,
         ) &&
         ref.read(homeFeedExtensionProvider) == null;
-  }
-
-  void _selectStreamSearch(bool enabled) {
-    if (_streamSearch == enabled) return;
-    _liveSearchDebounce?.cancel();
-    _searchGeneration++;
-    final text = _urlController.text.trim();
-    setState(() {
-      _streamsSelected = enabled;
-      _lastSearchQuery = null;
-      _activeSearchInput = null;
-    });
-    if (text.length >= _minSubmitSearchChars &&
-        !looksLikeUrlOrSpotifyUri(text)) {
-      _performSearch(text);
-    }
   }
 
   String _libraryQuery = '';
@@ -1048,8 +1030,25 @@ class _HomeTabState extends ConsumerState<HomeTab>
     final builtIn = ref.watch(
       settingsProvider.select((s) => s.usesBuiltInPlayer),
     );
-    final canStream = builtIn && !looksLikeUrlOrSpotifyUri(searchText);
-    final streamSearch = canStream && _streamSearch;
+    final searchFilter = _showsSearch
+        ? ref.watch(trackProvider.select((s) => s.selectedSearchFilter))
+        : null;
+    final useCatalogFallback =
+        _showsSearch &&
+        !_searchingLibrary &&
+        hasSearchInput &&
+        _activeSearchInput == searchText &&
+        !isLoading &&
+        !hasActualResults &&
+        searchError == null &&
+        const {null, 'all', 'track', 'tracks', 'songs'}.contains(searchFilter);
+    final streamSearch =
+        builtIn &&
+        !looksLikeUrlOrSpotifyUri(searchText) &&
+        (_streamSearch ||
+            (useCatalogFallback &&
+                (ref.watch(froggySongsProvider(searchText)).value?.isNotEmpty ??
+                    false)));
     final showStreamsShelf =
         _showsHome &&
         builtIn &&
@@ -1203,31 +1202,12 @@ class _HomeTabState extends ConsumerState<HomeTab>
               if (_showsHome && builtIn && !isDesktopPlatform)
                 SliverToBoxAdapter(child: _buildHomeShortcuts()),
               if (showStreamsShelf) const FroggyStreams(shelf: true),
-              if (_showsSearch && canStream && !_searchingLibrary)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      children: [
-                        AppChoiceChip(
-                          label: Text(context.l10n.streamMusic),
-                          selected: streamSearch,
-                          singleChoice: true,
-                          onSelected: (_) => _selectStreamSearch(true),
-                        ),
-                        AppChoiceChip(
-                          label: Text(context.l10n.extensionsTitle),
-                          selected: !streamSearch,
-                          singleChoice: true,
-                          onSelected: (_) => _selectStreamSearch(false),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
               if (streamSearch) ...[
+                if (!_streamSearch && hasActiveSearchSurface)
+                  _buildSearchFilterSliver(
+                    colorScheme: colorScheme,
+                    defaultSearchTab: defaultSearchTab,
+                  ),
                 if (!hasSearchInput || _activeSearchInput == searchText)
                   FroggyStreams(query: searchText),
               ] else ...[
@@ -1464,39 +1444,80 @@ class _HomeTabState extends ConsumerState<HomeTab>
 
   Widget _buildHomeShortcuts() {
     final l10n = context.l10n;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20 + homeContentInset(context),
-        4,
-        20 + homeContentInset(context),
-        10,
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final shortcuts = <(IconData, String, VoidCallback)>[
+      (
+        Icons.search_rounded,
+        l10n.mornyeSearch,
+        () => ShellNavigationService.requestSearch(),
       ),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 4,
+      (
+        Icons.library_music_outlined,
+        l10n.navLibrary,
+        () => ShellNavigationService.requestTab(ShellTab.library),
+      ),
+      (
+        Icons.download_rounded,
+        l10n.libraryDownloads,
+        () => _openHomeDownloads(context),
+      ),
+      (
+        Icons.podcasts,
+        l10n.podcastTitle,
+        () => pushPage<void>(context, (_) => const PodcastsScreen()),
+      ),
+    ];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.symmetric(
+        horizontal: 18 + homeContentInset(context),
+        vertical: 6,
+      ),
+      child: Row(
         children: [
-          ActionChip(
-            avatar: const Icon(Icons.search_rounded),
-            label: Text(l10n.mornyeSearch),
-            onPressed: () => ShellNavigationService.requestSearch(),
-          ),
-          ActionChip(
-            avatar: const Icon(Icons.library_music_outlined),
-            label: Text(l10n.navLibrary),
-            onPressed: () =>
-                ShellNavigationService.requestTab(ShellTab.library),
-          ),
-          ActionChip(
-            avatar: const Icon(Icons.download_rounded),
-            label: Text(l10n.libraryDownloads),
-            onPressed: () => _openHomeDownloads(context),
-          ),
-          ActionChip(
-            avatar: const Icon(Icons.podcasts),
-            label: Text(l10n.podcastTitle),
-            onPressed: () =>
-                pushPage<void>(context, (_) => const PodcastsScreen()),
-          ),
+          for (final (icon, label, action) in shortcuts)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 8),
+              child: Material(
+                color: icon == Icons.search_rounded
+                    ? colors.primary
+                    : colors.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(14),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: action,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          icon,
+                          size: 18,
+                          color: icon == Icons.search_rounded
+                              ? colors.onPrimary
+                              : colors.onSurface,
+                        ),
+                        const SizedBox(width: 7),
+                        Text(
+                          label,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: icon == Icons.search_rounded
+                                ? colors.onPrimary
+                                : colors.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );

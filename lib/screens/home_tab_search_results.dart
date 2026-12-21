@@ -915,7 +915,7 @@ extension _HomeTabSearchResultsUI on _HomeTabState {
   }
 
   String _getSearchHint() {
-    if (_streamSearch) return context.l10n.homeSearchHintProvider('Audius');
+    if (_streamSearch) return context.l10n.homeSearchHintDefault;
     final settings = ref.read(settingsProvider);
     final extState = ref.read(extensionProvider);
     final searchProvider = HomeSearchProviderPolicy.resolveProvider(

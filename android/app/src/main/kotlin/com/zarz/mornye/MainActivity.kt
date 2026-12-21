@@ -567,6 +567,9 @@ class MainActivity: DiscordRpcActivity() {
 
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         froggyUpdates.attach(messenger)
+        flutterEngine.platformViewsController.registry.registerViewFactory(
+            "froggy/official-video", FroggyVideoFactory()
+        )
         registerConcertCalendarChannel(messenger)
         registerAudioOutputChannel(messenger)
         registerSystemBarsChannel(messenger)

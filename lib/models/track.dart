@@ -146,7 +146,7 @@ class Track {
       audioQuality: data['audio_quality']?.toString(),
       audioModes: data['audio_modes']?.toString(),
       previewUrl: data['preview_url']?.toString(),
-      streamUrl: normalizeRemoteHttpUrl(data['stream_url']?.toString()),
+      streamUrl: fullStreamFromMetadata(data),
       explicit: parseExplicitFlag(data['explicit']),
       upc: normalizeOptionalString(
         (data['upc'] ?? data['barcode'])?.toString(),

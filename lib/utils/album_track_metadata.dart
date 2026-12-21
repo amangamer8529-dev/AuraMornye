@@ -59,7 +59,7 @@ Track albumTrackFromMetadata(
   audioQuality: data['audio_quality']?.toString(),
   audioModes: data['audio_modes']?.toString(),
   previewUrl: data['preview_url']?.toString(),
-  streamUrl: normalizeRemoteHttpUrl(data['stream_url']?.toString()),
+  streamUrl: fullStreamFromMetadata(data),
   source: (data['provider_id'] ?? data['source'])?.toString(),
   explicit: parseExplicitFlag(data['explicit']),
 );

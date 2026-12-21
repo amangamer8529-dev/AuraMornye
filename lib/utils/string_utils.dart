@@ -65,6 +65,18 @@ String? normalizeStoredCoverReference(String? value) {
   return normalizeCoverReference(normalized);
 }
 
+/// An excerpt, including a preview sent in both fields, never counts as a song.
+String? fullStreamFromMetadata(Map<String, dynamic> data) {
+  if (data['is_preview'] == true || data['isPreview'] == true) return null;
+  final url = normalizeRemoteHttpUrl(
+    (data['stream_url'] ?? data['streamUrl'])?.toString(),
+  );
+  final preview = normalizeRemoteHttpUrl(
+    (data['preview_url'] ?? data['previewUrl'])?.toString(),
+  );
+  return url == preview ? null : url;
+}
+
 String? normalizeRemoteHttpUrl(String? value) {
   final normalized = normalizeCoverReference(value);
   if (normalized == null) return null;

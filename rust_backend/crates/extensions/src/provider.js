@@ -143,6 +143,7 @@
         ["artist_id","s","artistId"],["artist_url","s","artistUrl"],
         ["external_urls","s","externalUrls","external_url","externalUrl","url"],
         ["duration_ms","i","durationMs"],["cover_url","s","coverUrl"],["preview_url","s","previewUrl"],
+        ["stream_url","s","streamUrl"],["is_preview","b","isPreview"],
         ["images","s"],["release_date","s","releaseDate"],["track_number","i","trackNumber"],
         ["total_tracks","i","totalTracks"],["disc_number","i","discNumber"],["total_discs","i","totalDiscs"],
         ["isrc","s"],["provider_id","s","providerId"],["item_type","s","itemType"],

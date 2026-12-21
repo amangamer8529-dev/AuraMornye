@@ -1,3 +1,8 @@
+import 'dart:io';
+import 'package:http/http.dart' as http;
+import 'package:mornye/services/froggy_catalog.dart';
+import 'package:mornye/services/recording_lookup.dart';
+import 'package:mornye/widgets/official_video_player.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mornye/models/track.dart';
@@ -11,13 +16,65 @@ import 'package:mornye/utils/logger.dart';
 
 final _log = AppLogger('InstantStream');
 
-/// Play only a full stream supplied by the selected provider. Short
+/// Play only full streams supplied by enabled providers. Short
 /// excerpts are exclusively available through the separate preview button.
 class InstantStreamService {
-  static const _timeout = Duration(seconds: 8);
+  static const _timeout = Duration(seconds: 5);
+  static final resolving = ValueNotifier<Track?>(null);
+
+  // These registry releases expose metadata or download actions only.
+  // Don't fan out every tap to all of them. A new version or a declared
+  // playback capability gets probed normally.
+  static const _metadataReleases = {
+    'spotify-web': '1.10.9',
+    'amazon': '2.3.24',
+    'apple-music': '1.5.9',
+    'soundcloud': '1.0.16',
+    'ytmusic-spotiflac': '2.4.10',
+    'deezer': '1.3.13',
+    'qobuz-web': '1.2.31',
+    'tidal-web': '1.2.23',
+    'bugs-music': '2.0.7',
+    'genie-music': '2.0.7',
+    'melon-music': '2.0.7',
+    'jiosaavn': '1.0.10',
+    'beatport': '1.0.2',
+    'jellyfin': '1.1.1',
+  };
+
+  static bool _searchable(Extension extension) =>
+      (extension.hasMetadataProvider || extension.hasCustomSearch) &&
+      (extension.capabilities['streamPlayback'] == true ||
+          _metadataReleases[extension.id] != extension.version);
+
+  static Future<Track?> _publicMatch(Track track) async {
+    // An incomplete feed tile cannot be identified by title alone.
+    if ((track.isrc ?? '').trim().isEmpty &&
+        (track.duration <= 0 ||
+            track.artistName.trim().isEmpty ||
+            track.name.trim().isEmpty)) {
+      return null;
+    }
+    final client = http.Client();
+    try {
+      final rows = await FroggyCatalog(client)
+          .songs('${track.name} ${primaryPerformer(track.artistName)}')
+          .timeout(const Duration(seconds: 3));
+      return rows.where((song) => sameRecording(track, song)).firstOrNull;
+    } catch (_) {
+      return null;
+    } finally {
+      client.close();
+    }
+  }
+
   static int _selection = 0;
 
-  static int beginSelection() => ++_selection;
+  static int beginSelection() {
+    resolving.value = null;
+    return ++_selection;
+  }
+
   static bool isCurrentSelection(int selection) => selection == _selection;
 
   static String? playableUrl(String? value) {
@@ -37,27 +94,30 @@ class InstantStreamService {
     Track track,
     ExtensionState state,
   ) async {
-    final enabled = state.extensions.where(
-      (extension) =>
-          extension.enabled && extension.capabilities['streamPlayback'] == true,
-    );
+    final enabled = state.extensions.where((extension) => extension.enabled);
     Future<({Track track, String url, int rank})?> resolve(
       Track candidate,
       Extension? extension,
     ) async {
       var url = playableUrl(candidate.streamUrl);
       var quality = candidate.audioQuality;
-      if (url == null && extension != null) {
+      if (url == null &&
+          extension != null &&
+          extension.capabilities['streamPlayback'] == true) {
         try {
           final result = await PlatformBridge.invokeExtensionAction(
             extension.id,
             'resolveStream',
             input: {'id': candidate.id},
           ).timeout(_timeout);
-          if (result['success'] == false || result['is_preview'] == true) {
+          if (result['success'] == false ||
+              result['is_preview'] == true ||
+              result['isPreview'] == true) {
             return null;
           }
-          url = playableUrl(result['stream_url']?.toString());
+          url = playableUrl(
+            (result['stream_url'] ?? result['streamUrl'])?.toString(),
+          );
           quality =
               result['audio_quality']?.toString() ??
               result['quality']?.toString() ??
@@ -74,11 +134,19 @@ class InstantStreamService {
       Extension extension,
     ) async {
       try {
-        final rows = await PlatformBridge.searchTracksWithMetadataProvider(
-          extension.id,
-          '${track.name} ${track.artistName}',
-          limit: 12,
-        ).timeout(_timeout);
+        final query = '${track.name} ${track.artistName}';
+        final rows =
+            await (extension.hasMetadataProvider
+                    ? PlatformBridge.searchTracksWithMetadataProvider(
+                        extension.id,
+                        query,
+                        limit: 12,
+                      )
+                    : PlatformBridge.customSearchWithExtension(
+                        extension.id,
+                        query,
+                      ))
+                .timeout(_timeout);
         final matches = <Track>[];
         for (final row in rows) {
           try {
@@ -110,8 +178,8 @@ class InstantStreamService {
         enabled.where((ext) => ext.id == track.source).firstOrNull,
       ),
       for (final extension in enabled)
-        if (extension.id != track.source && extension.hasMetadataProvider)
-          fromProvider(extension),
+        if (extension.id != track.source && _searchable(extension))
+          fromProvider(extension).timeout(_timeout, onTimeout: () => null),
     ]);
     final seen = <String>{};
     final ordered = results.nonNulls.toList().asMap().entries.toList();
@@ -134,26 +202,59 @@ class InstantStreamService {
       return false;
     }
     final selection = beginSelection();
-    final streams = await candidates(track, ref.read(extensionProvider));
-    if (!context.mounted || !isCurrentSelection(selection)) return true;
-    if (streams.isEmpty) return false;
+    final providers = ref.read(extensionProvider);
+    resolving.value = track;
+    bool current() => context.mounted && isCurrentSelection(selection);
     try {
+      final streams = await candidates(track, providers);
+      if (!current()) return true;
       final player = ref.read(musicPlayerControllerProvider);
-      if (player.remote == null && await player.ensureInitialized() == null) {
-        return false;
-      }
-      for (final stream in streams) {
-        if (!context.mounted || !isCurrentSelection(selection)) return true;
+
+      Future<bool> play(Track song, String url) async {
         try {
-          await player.playSingle(playableFromTrack(stream.track, stream.url));
-          return true;
+          if (player.remote == null &&
+              await player.ensureInitialized() == null) {
+            return false;
+          }
+          if (!current()) return true;
+          await player.playSingle(playableFromTrack(song, url));
+          return !player.streamStartFailed;
         } catch (_) {
           _log.w('Playback could not start; trying the next available stream');
+          return false;
         }
       }
+
+      for (final stream in streams) {
+        if (!current() || await play(stream.track, stream.url)) return true;
+      }
+      if (!current()) return true;
+      // For catalog-only results check the same recording, never a preview,
+      // a download operation or the first unrelated text-search result.
+      final video = Platform.isAndroid && player.remote == null
+          ? RecordingLookup.video(track, providers)
+          : Future<String?>.value(null);
+      if (track.source != 'audius' && track.source != RecordingLookup.youtube) {
+        final publicSong = await _publicMatch(track);
+        if (!current()) return true;
+        if (publicSong != null &&
+            await play(publicSong, publicSong.streamUrl!)) {
+          return true;
+        }
+      }
+      final videoId = await video;
+      if (!context.mounted || !isCurrentSelection(selection)) return true;
+      if (videoId == null) return false;
+      if (ref.read(playbackPlayingProvider)) await player.togglePlayPause(true);
+      if (!context.mounted || !isCurrentSelection(selection)) return true;
+      resolving.value = null;
+      await OfficialVideoPlayer.show(context, track, videoId);
+      return true;
     } catch (_) {
       _log.w('Playback could not start');
+      return false;
+    } finally {
+      if (isCurrentSelection(selection)) resolving.value = null;
     }
-    return false;
   }
 }

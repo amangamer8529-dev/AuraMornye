@@ -69,6 +69,7 @@ jobs:
         run: |
           dart scripts/prepare_flutter_sdk.dart
           dart scripts/gen_l10n.dart
+          node scripts/test_froggy_provider.mjs
           flutter analyze
           flutter test test/provider_quality_test.dart test/instant_stream_quality_test.dart test/froggy_streams_test.dart test/setup_screen_recovery_test.dart test/about_form_translators_test.dart
 
@@ -156,6 +157,12 @@ jobs:
               echo "3. For future updates, use Settings → App → Check now or the update prompt, tap Download & Install and confirm in Android."
             else
               echo "Use Settings → App → Check now or the Froggy update prompt. Tap Download & Install and confirm in Android."
+              if [[ "$VERSION" == 5.6.1 ]]; then
+                echo
+                echo "- Search has one set of results. Tap a song to play it or use the three-dot menu to download it."
+                echo "- Froggy tries available full audio streams in quality order. With YouTube Music enabled, matching tracks can open in the official visible YouTube player inside Froggy. Availability and quality depend on the provider."
+                echo "- Home has a featured song, quick picks and shortcuts."
+              fi
               if [[ "$VERSION" == 5.6.0 ]]; then
                 echo
                 echo "- Automatic best available streaming and download quality across enabled providers."

@@ -346,19 +346,40 @@ class _TrackItemWithStatus extends ConsumerWidget {
                     ),
                   ),
                   PreviewButton(track: track),
-                  IconButton(
-                    tooltip: context.l10n.dialogDownload,
-                    icon: const Icon(Icons.download_rounded),
-                    onPressed: isQueued
-                        ? null
-                        : () {
-                            final settings = ref.read(settingsProvider);
-                            onDownload(
-                              forceQualityPicker:
-                                  settings.allowQualityVariants &&
-                                  (isInHistory || isInLocalLibrary),
-                            );
-                          },
+                  ValueListenableBuilder<Track?>(
+                    valueListenable: InstantStreamService.resolving,
+                    builder: (context, pending, _) {
+                      final busy =
+                          pending != null &&
+                          pending.id == track.id &&
+                          pending.source == track.source;
+                      return IconButton(
+                        tooltip: context.l10n.tooltipPlay,
+                        icon: busy
+                            ? const SizedBox.square(
+                                dimension: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : Icon(
+                                Icons.play_circle_fill_rounded,
+                                size: 30,
+                                color: colorScheme.primary,
+                              ),
+                        onPressed: busy
+                            ? null
+                            : () => activate(
+                                context,
+                                ref,
+                                track,
+                                isQueued: isQueued,
+                                isInHistory: isInHistory,
+                                isInLocalLibrary: isInLocalLibrary,
+                                onDownload: onDownload,
+                              ),
+                      );
+                    },
                   ),
                   TrackCollectionQuickActions(
                     track: track,
@@ -392,7 +413,11 @@ class _TrackItemWithStatus extends ConsumerWidget {
     required bool isInLocalLibrary,
     required void Function({bool forceQualityPicker}) onDownload,
   }) async {
+    if (identical(InstantStreamService.resolving.value, track)) return;
+    final selection = InstantStreamService.beginSelection();
+    FocusManager.instance.primaryFocus?.unfocus();
     if (await playLocalIfAvailable(context, ref, track)) return;
+    if (!InstantStreamService.isCurrentSelection(selection)) return;
     if (!context.mounted) return;
     if (await InstantStreamService.streamTrack(context, ref, track)) return;
     if (!context.mounted) return;

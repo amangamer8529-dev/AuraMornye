@@ -60,20 +60,20 @@ String _paintFingerprint(WidgetTester tester) {
 /// under the status bar and the desktop search bar cleared the title bar.
 /// The Mornye phone and tablet values were re-recorded for the reference
 /// phone's 20pt margin, 44pt search field and higher tab title.
-/// Froggy adds the Stream and Extensions choices and a separate
-/// download action. These baselines include those controls.
+/// Unified Froggy Search has one set of type filters and Play actions.
+/// Downloads are in the track menu.
 /// A narrow layout must paint exactly these.
 /// A deliberate change to
 /// the phone rows records new values; the failure prints the fingerprint.
 const _baseFingerprints = {
-  'phone Material': '92d2cdcada403b9456134ef16f349727ed62414e',
-  'phone Mornye': '59770dd151f8d90605bdd646eda1eeb5b7ceedbe',
-  'landscape phone Material': 'f4f2fb685286425fefbff46b4e78a8125c2cb399',
-  'landscape phone Mornye': 'b01b0f98fcc755e1f3dde5797dd161bec5e9b694',
-  'portrait tablet Material': '8621137d51d1268c9f9c6e343259248cc8fd485e',
-  'portrait tablet Mornye': '38f3d8752a3a28e8b92e7415dd1568129609158d',
-  'narrow desktop window Material': '7438c363d3c2a6b38c38ee77f3d4feeff47aaf9e',
-  'narrow desktop window Mornye': '2afa75efc54a0319be9c2a2b2ae07994be723d7f',
+  'phone Material': '0450d03643187b2bbec8d37abf636f851d6df890',
+  'phone Mornye': '1650c77361eb3e88ab665af63443eff08836b756',
+  'landscape phone Material': '809ab1159f43fd4551eaf570fc32d1d2c18ed5d8',
+  'landscape phone Mornye': '1ec883409a82eb5b89f459c5f1fd4c51f1f0f122',
+  'portrait tablet Material': '1f0622919b9b3a38628b758ff6dbf54136045752',
+  'portrait tablet Mornye': 'd89b8ac8bf324f15838aa8d866320bd465acd7ae',
+  'narrow desktop window Material': 'a00ca1a29d04f6036fe46d0d236fdd95cc4c0899',
+  'narrow desktop window Mornye': '6a1ea9d29f5985d59aa90f7189e37b6ffb996740',
 };
 
 void main() {
@@ -95,6 +95,8 @@ void main() {
           desktop: desktop,
         );
         expect(find.text('Found artist 0'), findsOneWidget);
+        expect(find.text('Stream'), findsNothing);
+        expect(find.text('Extensions'), findsNothing);
         // A Mornye computer sets collections as flat rows in columns.
         expect(
           find.byType(SliverGrid),

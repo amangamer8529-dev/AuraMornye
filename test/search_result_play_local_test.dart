@@ -9,7 +9,8 @@ import 'package:mornye/widgets/desktop/track_list_table.dart';
 import 'support/search_results_fixture.dart';
 
 const _path = 'network://nas/found-track-0.flac';
-const _notice = 'No full stream is available from this source.';
+const _notice =
+    'No full recording found. Try a different version of this song.';
 
 /// The first found song has a download.
 class _History extends DownloadHistoryNotifier {

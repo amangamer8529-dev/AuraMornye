@@ -55,7 +55,10 @@ class FroggyStreams extends ConsumerWidget {
         ),
       );
     }
-    final quickCount = songs.length > 6 ? 6 : songs.length;
+    final featured = shelf && MediaQuery.sizeOf(context).width < 720;
+    final offset = featured ? 1 : 0;
+    final quickCount = (songs.length - offset).clamp(0, 6);
+    final carouselStart = offset + quickCount;
     final columns = MediaQuery.sizeOf(context).width >= 720 ? 3 : 2;
     Widget heading(String label) => SliverToBoxAdapter(
       child: Padding(
@@ -71,41 +74,55 @@ class FroggyStreams extends ConsumerWidget {
     return SliverMainAxisGroup(
       slivers: [
         if (shelf) ...[
-          heading(context.l10n.streamTrending),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            sliver: SliverGrid(
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: columns,
-                mainAxisExtent: 72,
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 8,
-              ),
-              delegate: SliverChildBuilderDelegate(
-                (_, i) => _StreamTile(
-                  key: ValueKey(songs[i].id),
+          if (featured)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 8, 18, 4),
+                child: _StreamTile(
+                  key: ValueKey(songs.first.id),
                   songs: songs,
-                  index: i,
-                  compact: true,
+                  index: 0,
+                  featured: true,
                 ),
-                childCount: quickCount,
               ),
             ),
-          ),
-          if (songs.length > quickCount) ...[
-            heading(context.l10n.streamSongs),
+          if (quickCount > 0) ...[
+            heading(context.l10n.homeQuickPlay),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              sliver: SliverGrid(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  mainAxisExtent: 72,
+                  crossAxisSpacing: 8,
+                  mainAxisSpacing: 8,
+                ),
+                delegate: SliverChildBuilderDelegate(
+                  (_, i) => _StreamTile(
+                    key: ValueKey(songs[i + offset].id),
+                    songs: songs,
+                    index: i + offset,
+                    compact: true,
+                  ),
+                  childCount: quickCount,
+                ),
+              ),
+            ),
+          ],
+          if (songs.length > carouselStart) ...[
+            heading(context.l10n.streamTrending),
             SliverToBoxAdapter(
               child: SizedBox(
                 height: 180,
                 child: ListView.separated(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   scrollDirection: Axis.horizontal,
-                  itemCount: songs.length - quickCount,
+                  itemCount: songs.length - carouselStart,
                   separatorBuilder: (_, _) => const SizedBox(width: 14),
                   itemBuilder: (_, i) => _StreamTile(
-                    key: ValueKey(songs[i + quickCount].id),
+                    key: ValueKey(songs[i + carouselStart].id),
                     songs: songs,
-                    index: i + quickCount,
+                    index: i + carouselStart,
                     shelf: true,
                   ),
                 ),
@@ -115,8 +132,8 @@ class FroggyStreams extends ConsumerWidget {
         ] else ...[
           heading(
             query.isEmpty
-                ? context.l10n.streamTrending
-                : context.l10n.streamSongs,
+                ? context.l10n.homeQuickPlay
+                : context.l10n.searchSongs,
           ),
           SliverList.builder(
             itemCount: songs.length,
@@ -136,12 +153,14 @@ class _StreamTile extends ConsumerStatefulWidget {
     required this.index,
     this.shelf = false,
     this.compact = false,
+    this.featured = false,
   });
 
   final List<Track> songs;
   final int index;
   final bool shelf;
   final bool compact;
+  final bool featured;
 
   @override
   ConsumerState<_StreamTile> createState() => _StreamTileState();
@@ -209,7 +228,7 @@ class _StreamTileState extends ConsumerState<_StreamTile> {
                     selectedSongs[i].streamUrl!,
                   ),
             ], initialIndex: selectedIndex);
-            return;
+            if (!player.streamStartFailed) return;
           } catch (_) {
             if (!context.mounted ||
                 !InstantStreamService.isCurrentSelection(selection)) {
@@ -267,6 +286,83 @@ class _StreamTileState extends ConsumerState<_StreamTile> {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
+    if (widget.featured) {
+      final tint = Color.alphaBlend(
+        colors.primary.withValues(alpha: 0.27),
+        colors.surfaceContainerHigh,
+      );
+      return Material(
+        color: colors.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(24),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: play,
+          child: Ink(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+                colors: [tint, colors.surfaceContainerHigh],
+              ),
+            ),
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 5,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        song.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          height: 1.12,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      artist,
+                      const SizedBox(height: 18),
+                      Semantics(
+                        button: true,
+                        label: playback.isPlaying
+                            ? context.l10n.actionPause
+                            : context.l10n.tooltipPlay,
+                        child: CircleAvatar(
+                          radius: 22,
+                          backgroundColor: colors.primary,
+                          foregroundColor: colors.onPrimary,
+                          child: transport,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 4,
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: PlayerArtwork(
+                        artUri: song.coverUrl,
+                        colorScheme: colors,
+                        cacheWidth: 420,
+                        iconSize: 44,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     if (compact) {
       return Material(
         color: active ? colors.primaryContainer : colors.surfaceContainerHigh,
@@ -290,8 +386,7 @@ class _StreamTileState extends ConsumerState<_StreamTile> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 2),
-                SizedBox(width: 24, child: transport),
+                if (_resolving || active) SizedBox(width: 24, child: transport),
               ],
             ),
           ),
