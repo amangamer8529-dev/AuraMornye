@@ -110,7 +110,10 @@ class InstantStreamService {
           final result = await PlatformBridge.invokeExtensionAction(
             extension.id,
             'resolveStream',
-            input: {'id': candidate.id},
+            input: {
+              'id': candidate.id,
+              if (extension.id == 'amazon') 'quality': 'best',
+            },
           ).timeout(_timeout);
           if (result['success'] == false ||
               result['is_preview'] == true ||
@@ -253,7 +256,19 @@ class InstantStreamService {
       }
       final videoId = await video;
       if (!context.mounted || !isCurrentSelection(selection)) return true;
-      if (videoId == null) return false;
+      if (videoId == null) {
+        if (!Platform.isAndroid ||
+            player.remote != null ||
+            WidgetsBinding.instance.lifecycleState !=
+                AppLifecycleState.resumed) {
+          return false;
+        }
+        final sent = await RecordingLookup.requestInMusicApp(
+          track,
+          ref.read(extensionProvider),
+        );
+        return sent || !current();
+      }
       if (ref.read(playbackPlayingProvider)) await player.togglePlayPause(true);
       if (!context.mounted || !isCurrentSelection(selection)) return true;
       resolving.value = null;

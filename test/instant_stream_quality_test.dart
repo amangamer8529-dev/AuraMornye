@@ -238,6 +238,111 @@ void main() {
     },
   );
 
+  test('matches multi-artist Search credits without playing a remix', () async {
+    const onMyWay = Track(
+      id: 'metadata',
+      name: 'On My Way',
+      artistName: 'Alan Walker, Sabrina Carpenter, Farruko',
+      albumName: 'On My Way',
+      duration: 193,
+      source: 'spotify-web',
+    );
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'customSearchWithExtension');
+      return [
+        for (final (id, title, credits, seconds) in [
+          ('remixID0001', 'On My Way (Remix)', 'Alan Walker', 193),
+          ('coverID0001', 'On My Way', 'Different Artist', 193),
+          ('wrongID0001', 'On My Way', 'Alan Walker, Guest & Farruko', 193),
+          ('shortID0001', 'On My Way', 'Alan Walker', 30),
+          (
+            'trackID0001',
+            'On My Way',
+            'Alan Walker, Sabrina Carpenter & Farruko',
+            193,
+          ),
+        ])
+          {
+            'id': id,
+            'name': title,
+            'artists': credits,
+            'duration_ms': seconds * 1000,
+          },
+      ];
+    });
+    expect(await RecordingLookup.video(onMyWay, installed), 'trackID0001');
+  });
+
+  test('only sends playback requests to enabled music apps', () async {
+    const apps = MethodChannel('froggy/music-apps');
+    final calls = <MethodCall>[];
+    messenger.setMockMethodCallHandler(apps, (call) async {
+      calls.add(call);
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(apps, null));
+    expect(
+      await RecordingLookup.requestInMusicApp(
+        track,
+        ExtensionState(
+          extensions: [
+            provider('amazon').copyWith(enabled: false),
+            provider('other'),
+          ],
+        ),
+      ),
+      isFalse,
+    );
+    expect(calls, isEmpty);
+    final appsEnabled = ExtensionState(
+      extensions: [provider(RecordingLookup.youtube), provider('amazon')],
+    );
+    expect(await RecordingLookup.requestInMusicApp(track, appsEnabled), isTrue);
+    expect(calls.single.method, 'requestPlayback');
+    expect(calls.single.arguments, {
+      'providers': ['amazon', RecordingLookup.youtube],
+      'title': track.name,
+      'artist': track.artistName,
+    });
+    messenger.setMockMethodCallHandler(apps, (call) async => false);
+    expect(
+      await RecordingLookup.requestInMusicApp(track, appsEnabled),
+      isFalse,
+    );
+  });
+
+  test('asks for best Amazon audio only when playback is supported', () async {
+    final inputs = <Object?>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'invokeExtensionAction');
+      final args = call.arguments as Map;
+      expect(args['action'], 'resolveStream');
+      inputs.add(jsonDecode(args['arguments_json'] as String));
+      return jsonEncode({
+        'stream_url': 'https://example.test/full',
+        'audio_quality': 'ULTRA_HD',
+      });
+    });
+    final song = track.copyWith(source: 'amazon');
+    final metadataOnly = provider('amazon').copyWith(capabilities: {});
+    expect(
+      await InstantStreamService.candidates(
+        song,
+        ExtensionState(extensions: [metadataOnly]),
+      ),
+      isEmpty,
+    );
+    expect(inputs, isEmpty);
+    final sources = await InstantStreamService.candidates(
+      song,
+      ExtensionState(extensions: [provider('amazon')]),
+    );
+    expect(sources.single.url, 'https://example.test/full');
+    expect(inputs.single, [
+      {'id': track.id, 'quality': 'best'},
+    ]);
+  });
+
   test('a disabled provider and a preview never become full streams', () async {
     final song = Track.fromBackendMap({
       'id': 'item',

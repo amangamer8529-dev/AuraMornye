@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:mornye/models/extension.dart';
 import 'package:mornye/models/track.dart';
 import 'package:mornye/services/platform_bridge.dart';
@@ -6,6 +7,38 @@ import 'package:mornye/services/provider_quality.dart';
 /// A provider track ID can be passed to the official player. It is never a
 /// direct audio URL. Keep the fallback local to an enabled YouTube Music repo.
 abstract final class RecordingLookup {
+  static const _apps = MethodChannel('froggy/music-apps');
+
+  /// This returns whether a playback request was accepted by Android.
+  /// Only services explicitly enabled in Froggy may receive a query.
+  static Future<bool> requestInMusicApp(
+    Track track,
+    ExtensionState state,
+  ) async {
+    if (track.isCollection ||
+        track.name.trim().isEmpty ||
+        track.artistName.trim().isEmpty) {
+      return false;
+    }
+    final providers = [
+      for (final id in const ['amazon', youtube])
+        if (state.extensions.any((e) => e.enabled && e.id == id)) id,
+    ];
+    if (providers.isEmpty) return false;
+    try {
+      return await _apps.invokeMethod<bool>('requestPlayback', {
+            'providers': providers,
+            'title': track.name.trim(),
+            'artist': track.artistName.trim(),
+          }) ??
+          false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
   static const youtube = 'ytmusic-spotiflac';
   static final _videoId = RegExp(r'^[a-zA-Z0-9_-]{11}$');
 

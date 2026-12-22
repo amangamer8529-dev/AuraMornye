@@ -92,15 +92,24 @@ extension on List<MapEntry<int, QualityOption>> {
 String _normalized(String value) =>
     value.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
 
-String primaryPerformer(String value) => value
-    .split(
-      RegExp(
-        r'\s*(?:,|;|\s&\s|\sfeat\.?\s|\sft\.?\s)\s*',
-        caseSensitive: false,
-      ),
-    )
-    .first
-    .trim();
+final _artistSeparator = RegExp(
+  r'\s*(?:,|;|·|\s&\s|\sfeat\.?\s|\sft\.?\s|\sfeaturing\s)\s*',
+  caseSensitive: false,
+);
+
+String primaryPerformer(String value) =>
+    value.split(_artistSeparator).first.trim();
+
+bool _sameCredits(String a, String b) {
+  if (a == b) return a.isNotEmpty;
+  final left = a.split(_artistSeparator).where((s) => s.isNotEmpty).toList();
+  final right = b.split(_artistSeparator).where((s) => s.isNotEmpty).toList();
+  if (left.isEmpty || right.isEmpty || left.first != right.first) return false;
+  if (left.length == 1 || right.length == 1) return true;
+  return left.length == right.length &&
+      left.toSet().containsAll(right) &&
+      right.toSet().containsAll(left);
+}
 
 String _recordingTitle(String value) => _normalized(value)
     .replaceFirst(
@@ -118,16 +127,10 @@ bool sameRecording(Track wanted, Track candidate) {
   if (a.isNotEmpty && b.isNotEmpty) return a == b;
   final artist = _normalized(wanted.artistName);
   final other = _normalized(candidate.artistName);
-  final primary = primaryPerformer(artist);
-  final sameArtist =
-      artist == other ||
-      (primary.isNotEmpty &&
-          primary == primaryPerformer(other) &&
-          (primary == artist || primary == other));
   return _recordingTitle(wanted.name).isNotEmpty &&
       artist.isNotEmpty &&
       _recordingTitle(wanted.name) == _recordingTitle(candidate.name) &&
-      sameArtist &&
+      _sameCredits(artist, other) &&
       wanted.duration > 0 &&
       candidate.duration > 0 &&
       (wanted.duration - candidate.duration).abs() <= (artist == other ? 4 : 2);

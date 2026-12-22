@@ -161,6 +161,7 @@ jobs:
                 echo
                 echo "- Search has one set of results. Tap a song to play it or use the three-dot menu to download it."
                 echo "- Froggy tries available full audio streams in quality order. With YouTube Music enabled, matching tracks can open in the official visible YouTube player inside Froggy. Availability and quality depend on the provider."
+                echo "- If no matching in-app source is available, Android can ask an installed Amazon Music or YouTube Music app to play the song when its Froggy provider is enabled. The receiving app controls quality and access."
                 echo "- Home has a featured song, quick picks and shortcuts."
               fi
               if [[ "$VERSION" == 5.6.0 ]]; then

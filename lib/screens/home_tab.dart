@@ -1049,9 +1049,10 @@ class _HomeTabState extends ConsumerState<HomeTab>
             (useCatalogFallback &&
                 (ref.watch(froggySongsProvider(searchText)).value?.isNotEmpty ??
                     false)));
+    final showMusicHome =
+        _showsHome && builtIn && ref.watch(playerUiEnabledProvider);
     final showStreamsShelf =
-        _showsHome &&
-        builtIn &&
+        showMusicHome &&
         !ref.watch(homeOfflineProvider.select((s) => s.value ?? false));
     // Search opens on the feed when one shows or may still arrive. The
     // Mornye desktop page turns it into Browse tiles instead.
@@ -1199,7 +1200,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
               AppRefreshIndicator.sliver(enabled: showExplore || showFeedError),
               if (_showsHome) const SliverToBoxAdapter(child: AppCrashBanner()),
               if (_showsSearch && !searchToolbar) _buildSearchBarSliver(),
-              if (_showsHome && builtIn && !isDesktopPlatform)
+              if (showMusicHome && !isDesktopPlatform)
                 SliverToBoxAdapter(child: _buildHomeShortcuts()),
               if (showStreamsShelf) const FroggyStreams(shelf: true),
               if (streamSearch) ...[
@@ -1479,41 +1480,32 @@ class _HomeTabState extends ConsumerState<HomeTab>
           for (final (icon, label, action) in shortcuts)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
-              child: Material(
-                color: icon == Icons.search_rounded
+              child: ActionChip(
+                onPressed: action,
+                elevation: 0,
+                materialTapTargetSize: MaterialTapTargetSize.padded,
+                visualDensity: VisualDensity.standard,
+                side: BorderSide.none,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                backgroundColor: icon == Icons.search_rounded
                     ? colors.primary
                     : colors.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(14),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: action,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          icon,
-                          size: 18,
-                          color: icon == Icons.search_rounded
-                              ? colors.onPrimary
-                              : colors.onSurface,
-                        ),
-                        const SizedBox(width: 7),
-                        Text(
-                          label,
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: icon == Icons.search_rounded
-                                ? colors.onPrimary
-                                : colors.onSurface,
-                          ),
-                        ),
-                      ],
-                    ),
+                avatar: Icon(
+                  icon,
+                  size: 18,
+                  color: icon == Icons.search_rounded
+                      ? colors.onPrimary
+                      : colors.onSurface,
+                ),
+                label: Text(
+                  label,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: icon == Icons.search_rounded
+                        ? colors.onPrimary
+                        : colors.onSurface,
                   ),
                 ),
               ),
