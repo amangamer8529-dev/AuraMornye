@@ -91,7 +91,7 @@ class ExploreItem {
       albumId: json['album_id'] as String?,
       albumName: json['album_name'] as String?,
       releaseDate: json['release_date']?.toString(),
-      streamUrl: normalizeRemoteHttpUrl(json['stream_url']?.toString()),
+      streamUrl: fullStreamFromMetadata(json),
       previewUrl: json['preview_url']?.toString(),
       durationMs: json['duration_ms'] as int? ?? 0,
     );

@@ -723,7 +723,7 @@ class _ArtistScreenState extends ConsumerState<ArtistScreen>
       audioModes: data['audio_modes']?.toString(),
       source: data['provider_id']?.toString() ?? widget.extensionId,
       previewUrl: data['preview_url']?.toString(),
-      streamUrl: normalizeRemoteHttpUrl(data['stream_url']?.toString()),
+      streamUrl: fullStreamFromMetadata(data),
       explicit: parseExplicitFlag(data['explicit']),
     );
   }

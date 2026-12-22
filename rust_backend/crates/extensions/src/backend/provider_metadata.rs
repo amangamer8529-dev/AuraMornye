@@ -372,7 +372,7 @@ fn track(value: &Value, cover: &str, index: usize) -> Value {
         ],
     );
     let stream = text(value, "stream_url");
-    if !stream.is_empty() {
+    if !stream.is_empty() && value["is_preview"].as_bool() != Some(true) {
         result.insert("stream_url".into(), json!(stream));
     }
     let cover = [text(value, "cover_url"), text(value, "images"), cover]
@@ -556,6 +556,14 @@ mod tests {
             RuntimeLimits::default(),
         )
         .unwrap()
+    }
+
+    #[test]
+    fn provider_stream_is_preserved_except_for_previews() {
+        let mut row = serde_json::json!({"stream_url": "https://example.test/song"});
+        assert_eq!(super::track(&row, "", 0)["stream_url"], row["stream_url"]);
+        row["is_preview"] = serde_json::json!(true);
+        assert!(super::track(&row, "", 0).get("stream_url").is_none());
     }
 
     #[test]

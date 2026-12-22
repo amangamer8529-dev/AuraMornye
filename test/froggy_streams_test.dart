@@ -6,6 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/l10n/app_localizations.dart';
 import 'package:mornye/models/track.dart';
+import 'package:mornye/models/settings.dart';
+import 'package:mornye/providers/track_provider.dart';
+
+import 'support/search_results_fixture.dart';
 import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/extension_provider.dart';
 import 'package:mornye/services/music_player_service.dart'
@@ -16,6 +20,33 @@ import 'package:http/testing.dart';
 import 'package:mornye/services/froggy_catalog.dart';
 import 'package:mornye/services/playable_media.dart';
 import 'package:mornye/utils/album_track_metadata.dart';
+
+class _PlayableSearch extends SearchFixtureResults {
+  @override
+  Future<void> customSearch(
+    String extensionId,
+    String query, {
+    Map<String, dynamic>? options,
+    String? selectedFilter,
+    bool allowVerificationRetry = false,
+  }) async {
+    state = TrackState(
+      hasSearchText: true,
+      searchExtensionId: extensionId,
+      selectedSearchFilter: selectedFilter,
+      tracks: [
+        Track.fromBackendMap({
+          'id': 'song',
+          'name': 'Quiet Lake',
+          'artists': 'First Artist',
+          'duration_ms': 180000,
+          'stream_url': 'https://example.test/recording',
+          'preview_url': 'https://example.test/clip',
+        }, source: extensionId),
+      ],
+    );
+  }
+}
 
 class _NoExtensions extends ExtensionNotifier {
   @override
@@ -32,7 +63,13 @@ class _Player extends Fake implements MusicPlayerController {
   Null get remote => null;
 
   @override
+  bool get streamStartFailed => false;
+
+  @override
   Future<MusicPlayerHandler?> ensureInitialized() async => _Handler();
+
+  @override
+  Future<void> playSingle(PlayableMedia item) => playAll([item]);
 
   @override
   Future<void> playAll(
@@ -136,10 +173,44 @@ void main() {
     expect(song.source, 'sample');
   });
 
+  for (final mornye in [true, false]) {
+    testWidgets(
+      'phone search plays an extension result directly, style=$mornye',
+      (tester) async {
+        final player = _Player();
+        await pumpSearchFixture(
+          tester,
+          size: const Size(390, 844),
+          mornye: mornye,
+          results: _PlayableSearch(),
+          settings: const AppSettings(
+            searchProvider: 'example',
+            hasSearchedBefore: true,
+            localLibraryEnabled: false,
+          ),
+          overrides: [musicPlayerControllerProvider.overrideWithValue(player)],
+        );
+        expect(find.text('Stream'), findsNothing);
+        expect(find.text('Extensions'), findsNothing);
+        expect(find.byIcon(Icons.play_circle_fill_rounded), findsOneWidget);
+        expect(player.queue, isEmpty);
+        await tester.tap(find.text('Quiet Lake'));
+        await tester.pumpAndSettle();
+        expect(player.queue.single.source, 'https://example.test/recording');
+        expect(player.queue.single.isNetwork, isTrue);
+        expect(find.text('Download'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   for (final shelf in [false, true]) {
     testWidgets('tap plays the selected stream in the queue, shelf=$shelf', (
       tester,
     ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final player = _Player();
       final songs = [
         for (final i in [1, 2])

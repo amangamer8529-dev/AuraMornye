@@ -1,7 +1,7 @@
 name: mornye
 description: Froggy, extension-enabled high-resolution music player
 publish_to: "none"
-version: 5.6.0+188
+version: 5.6.1+189
 
 environment:
   sdk: ^3.10.0

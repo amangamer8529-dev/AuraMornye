@@ -465,9 +465,11 @@ void main() {
 
       expect(find.text('No search providers yet'), findsNothing);
       expect(find.text('Recently visited artist'), findsOneWidget);
+      expect(find.text('Stream'), findsNothing);
+      expect(find.text('Extensions'), findsNothing);
       expect(
         tester.getTopLeft(find.text('Recently visited artist')).dy -
-            tester.getBottomLeft(find.text('Stream')).dy,
+            tester.getBottomLeft(find.byType(AppSearchField).first).dy,
         lessThan(180),
       );
       await tester.pumpAndSettle();

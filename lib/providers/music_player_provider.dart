@@ -501,6 +501,13 @@ class MusicPlayerController {
 
   Future<void> playSingle(PlayableMedia item) => playAll([item]);
 
+  // The audio service reports preparation failures through playbackState.
+  // A completed queue command alone does not guarantee that audio opened.
+  bool get streamStartFailed =>
+      remote == null &&
+      _handler?.playbackState.value.processingState ==
+          AudioProcessingState.error;
+
   Future<({LocalLibraryItem item, List<LocalLibraryItem> tracks})?>
   localAlbumFor(String mediaId) async {
     final database = _runtime.dependencies.libraryDatabase;
